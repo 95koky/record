@@ -39,3 +39,6 @@ Thumbs.db
 
 # Claude local settings
 .claude/settings.local.json
+
+# NPD secrets
+.npd/.env
