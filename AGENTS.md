@@ -303,4 +303,4 @@ status
 
 ### plan
 - 진행 모드: 단계별 승인
-- 마지막 완료 Phase/Step: Phase 1/Step 2
+- 마지막 완료 Phase/Step: Phase 2/Step 1
