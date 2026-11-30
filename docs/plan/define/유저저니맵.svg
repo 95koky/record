@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1650" viewBox="0 0 1600 1650" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+  <title>방증 고객 여정 맵: 페르소나 한소담(가명)과 계약-입주-퇴거 여정</title>
+  <style>
+    .lbl { font-size: 18px; font-weight: 700; fill: #333333; }
+    .sub { font-size: 11px; fill: #777777; }
+    .fk { font-size: 14px; font-weight: 700; fill: #4A5A8A; }
+    .fv { font-size: 14px; fill: #222222; }
+    .tag { font-size: 11px; fill: #888888; }
+    .vt { font-size: 11px; fill: #8A4FBF; font-weight: 700; }
+    .bg { font-size: 14px; fill: #222222; }
+    .cell { font-size: 13px; fill: #222222; }
+    .rowh { font-size: 15px; font-weight: 700; fill: #333333; }
+    .b { font-weight: 700; }
+  </style>
+  <rect x="0" y="0" width="1600" height="1650" fill="#FFFFFF"/>
+
+  <!-- ===================== 페르소나 카드 ===================== -->
+  <rect x="20" y="20" width="1560" height="640" rx="16" fill="#FFFFFF" stroke="#D5D9E2" stroke-width="2"/>
+
+  <!-- 왼쪽 라벨 열 -->
+  <text x="40" y="140" class="lbl">사진/</text>
+  <text x="40" y="164" class="lbl">그림</text>
+  <path d="M132 82 L124 82 L124 222 L132 222" fill="none" stroke="#9AA3B5" stroke-width="2"/>
+  <text x="40" y="370" class="lbl">필수</text>
+  <path d="M132 246 L124 246 L124 474 L132 474" fill="none" stroke="#9AA3B5" stroke-width="2"/>
+  <text x="40" y="540" class="lbl">제품별</text>
+  <text x="40" y="564" class="lbl">추가</text>
+  <path d="M132 498 L124 498 L124 588 L132 588" fill="none" stroke="#9AA3B5" stroke-width="2"/>
+
+  <!-- 사진/그림: 단순한 사람 아이콘 -->
+  <g>
+    <rect x="410" y="160" width="70" height="52" rx="4" fill="#E8D2A6" stroke="#B8955A" stroke-width="2"/>
+    <line x1="410" y1="176" x2="480" y2="176" stroke="#B8955A" stroke-width="2"/>
+    <circle cx="340" cy="78" r="14" fill="#5A4636"/>
+    <circle cx="340" cy="112" r="34" fill="#5A4636"/>
+    <circle cx="340" cy="118" r="29" fill="#F4D3B5"/>
+    <circle cx="330" cy="116" r="3" fill="#333333"/>
+    <circle cx="350" cy="116" r="3" fill="#333333"/>
+    <path d="M331 130 Q340 136 349 130" fill="none" stroke="#333333" stroke-width="2"/>
+    <path d="M290 212 Q292 160 340 156 Q388 160 390 212 Z" fill="#6E8FD6"/>
+    <rect x="372" y="168" width="16" height="26" rx="3" fill="#333333"/>
+  </g>
+  <text x="340" y="232" text-anchor="middle" class="sub">그림 설명: 이삿짐 상자 옆에서 휴대폰을 든 사람</text>
+
+  <!-- 필수 항목 -->
+  <text x="160" y="266" class="fk">이름</text>
+  <text x="250" y="266" class="fv">한소담 (가명)</text>
+  <text x="160" y="296" class="fk">나이</text>
+  <text x="250" y="296" class="fv">28세 <tspan class="tag">(가정: 실제 3명 연령 범위 안)</tspan></text>
+  <text x="160" y="326" class="fk">성별</text>
+  <text x="250" y="326" class="fv">여성 <tspan class="tag">[실제 2/3]</tspan></text>
+  <text x="160" y="356" class="fk">직업</text>
+  <text x="250" y="356" class="fv">졸업 후 첫 직장 직장인 <tspan class="tag">(가정)</tspan></text>
+  <text x="160" y="386" class="fk">가족</text>
+  <text x="250" y="386" class="fv">1인 가구, 혼자 거주 <tspan class="tag">[실제 2/3]</tspan></text>
+  <text x="160" y="416" class="fk">거주지</text>
+  <text x="250" y="416" class="fv">서울, 빌린 빌라 방 하나짜리 집 <tspan class="tag">[실제 2/3]</tspan></text>
+  <text x="160" y="446" class="fk">성향</text>
+  <text x="250" y="446" class="fv">서류는 꼼꼼, 집 상태는 그냥 넘김 <tspan class="tag">[실제 1/3]</tspan></text>
+  <text x="250" y="466" class="fv">ISTJ <tspan class="tag">(가정)</tspan></text>
+  <line x1="150" y1="484" x2="580" y2="484" stroke="#E3E6EC" stroke-width="1"/>
+
+  <!-- 제품별 추가 -->
+  <text x="160" y="516" class="fk">집·계약</text>
+  <text x="250" y="516" class="fv">방 하나짜리 빌라 / 보증금+월세 <tspan class="tag">(월세 가정)</tspan></text>
+  <text x="160" y="546" class="fk">자취 연차</text>
+  <text x="250" y="546" class="fv">4년 차, 지금 두 번째 집 <tspan class="tag">[실제 1/3]</tspan></text>
+  <text x="160" y="576" class="fk">이사 경험</text>
+  <text x="250" y="576" class="fv">3회 <tspan class="tag">[실제 3/3: 2 ~ 4회의 가운데 값]</tspan></text>
+
+  <!-- 가운데 구분선 -->
+  <line x1="598" y1="50" x2="598" y2="630" stroke="#E3E6EC" stroke-width="2"/>
+
+  <!-- 오른쪽 열: 고객유형 -->
+  <text x="990" y="66" text-anchor="middle" font-size="20" font-weight="700" fill="#E8821E">퇴거 정산에 쓸 입주 당시 집 상태를 남겨 두고 싶지만,</text>
+  <text x="990" y="94" text-anchor="middle" font-size="20" font-weight="700" fill="#E8821E">무엇을 어떻게 남길지 몰라 그냥 지나치는 새로 입주하는 임차인</text>
+
+  <!-- 백그라운드 -->
+  <rect x="620" y="114" width="740" height="256" rx="18" fill="#F2F3F6"/>
+  <text x="644" y="144" class="bg">서울 빌라에서 혼자 사는 4년 차 자취생. 올해 초 두 번째 집에 입주함. <tspan class="tag">[실제 1, 2]</tspan></text>
+  <text x="644" y="170" class="bg">계약 때는 토지 서류·융자·위반 건축물까지 확인할 만큼 <tspan class="b">돈·서류 위험은 꼼꼼히 챙김.</tspan> <tspan class="tag">[실제 1]</tspan></text>
+  <text x="644" y="196" class="bg">들어간 집에서 이전 사람의 냄새, 화장실 배수 문제, 망가진 문고리를 만났지만</text>
+  <text x="644" y="222" class="bg"><tspan class="b">불쾌함으로 넘기고 따로 남겨 두거나 알리지 않음.</tspan> <tspan class="tag">[실제 2, 3]</tspan></text>
+  <text x="644" y="248" class="bg">이전 집을 나올 때 <tspan class="b">몰랐던 블라인드 고장으로 수리비를 냄.</tspan> 보증금은 제때 받음. <tspan class="tag">[실제 1]</tspan></text>
+  <text x="644" y="274" class="bg">두고 간 물건 때문에 <tspan class="b">퇴거 뒤 ‘왜 안 치웠냐’는 전화를 받음.</tspan> <tspan class="tag">[실제 3]</tspan></text>
+  <text x="644" y="300" class="bg">문제점: <tspan class="b">‘언제부터 그랬는지’를 그 자리에서 가릴 근거가 없음.</tspan> <tspan class="tag">[실제 1, 3]</tspan></text>
+  <text x="644" y="326" class="bg">기존 해결책: 그때그때 말로 설명하고 넘어감. 집주인에게 알린 이야기는 없음.</text>
+  <text x="644" y="352" class="bg">출퇴근: 지하철 30분 안팎 <tspan class="tag">(가정)</tspan>  욕구: 퇴거를 당황 없이 깔끔하게 끝내기 <tspan class="tag">[실제 3/3]</tspan></text>
+
+  <!-- 목표 -->
+  <text x="640" y="408" class="fk">목표</text>
+  <text x="740" y="408" class="fv">퇴거 때 <tspan class="b">‘들어올 때부터 그랬다’를 가려 낼 근거</tspan>를 입주 때 남겨 두기</text>
+
+  <!-- 니즈 -->
+  <text x="640" y="446" class="fk">니즈</text>
+  <text x="740" y="446" class="fv">① 퇴거 때 <tspan class="b">‘이건 들어올 때부터 그랬다’를 가려 낼 수 있으면</tspan> 좋겠다 <tspan class="tag">[실제 1, 3]</tspan></text>
+  <text x="740" y="472" class="fv">② 들어갈 때 <tspan class="b">집 상태(청소·고장)가 분명히 남아 있으면</tspan> 좋겠다 <tspan class="tag">[실제 2, 3]</tspan></text>
+  <text x="740" y="498" class="fv">③ <tspan class="b">집에 딸린 물건이 무엇인지</tspan> 처음부터 정해져 있으면 좋겠다 <tspan class="tag">[실제 3]</tspan></text>
+  <text x="740" y="524" class="fv">④ 퇴거 때 <tspan class="b">무엇을 해야 하는지 순서대로</tspan> 알면 좋겠다 <tspan class="tag">[실제 2]</tspan></text>
+  <text x="740" y="546" class="tag">니즈는 대상자의 불편에서 팀이 거꾸로 짐작한 것임</text>
+
+  <!-- 디지털 친화도 -->
+  <text x="640" y="590" class="fk">디지털</text>
+  <text x="640" y="610" class="fk">친화도</text>
+  <text x="740" y="590" class="fv">휴대폰 카메라·카카오톡은 매일 무리 없이 씀 <tspan class="tag">(가정)</tspan></text>
+  <text x="740" y="614" class="fv">사진을 따로 정리하거나 다른 곳에 복사해 두지 않음 <tspan class="vt">[가상]</tspan></text>
+
+  <!-- 오른쪽 라벨 열 -->
+  <path d="M1378 50 L1386 50 L1386 104 L1378 104" fill="none" stroke="#9AA3B5" stroke-width="2"/>
+  <text x="1400" y="84" class="lbl">고객유형</text>
+  <path d="M1378 114 L1386 114 L1386 370 L1378 370" fill="none" stroke="#9AA3B5" stroke-width="2"/>
+  <text x="1400" y="220" class="lbl">백그라운드</text>
+  <text x="1400" y="242" class="sub">거주지, 직업, 출퇴근, 욕구,</text>
+  <text x="1400" y="258" class="sub">문제점, 기존 해결책 등</text>
+  <text x="1400" y="274" class="sub">자세히 적음</text>
+  <path d="M1378 390 L1386 390 L1386 556 L1378 556" fill="none" stroke="#9AA3B5" stroke-width="2"/>
+  <text x="1400" y="466" class="lbl">목표, 니즈는</text>
+  <text x="1400" y="490" class="lbl">필수</text>
+  <path d="M1378 572 L1386 572 L1386 624 L1378 624" fill="none" stroke="#9AA3B5" stroke-width="2"/>
+  <text x="1400" y="604" class="lbl">제품별 추가</text>
+
+  <!-- ===================== 고객 여정 맵 ===================== -->
+  <text x="20" y="706" font-size="22" font-weight="700" fill="#222222">고객 여정 맵 — 지금 방식 (방증을 쓰기 전, 계약부터 보증금 정산까지)</text>
+  <text x="1580" y="706" text-anchor="end" font-size="13" fill="#666666">주 근거: 실제 인터뷰 3건 · 보조: AI 가상 조사 [가상]</text>
+
+  <!-- 단계 머리 -->
+  <rect x="162" y="724" width="232" height="44" rx="8" fill="#5B7BD5"/>
+  <text x="278" y="752" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">① 계약</text>
+  <rect x="398" y="724" width="468" height="44" rx="8" fill="#2E9E8F"/>
+  <text x="632" y="752" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">② 입주</text>
+  <rect x="870" y="724" width="704" height="44" rx="8" fill="#D9822B"/>
+  <text x="1222" y="752" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">③ 퇴거</text>
+
+  <!-- 세부 여정 -->
+  <g font-size="14" font-weight="700" fill="#222222" text-anchor="middle">
+    <rect x="162" y="774" width="232" height="40" rx="6" fill="#E6ECFA"/>
+    <text x="278" y="799">1. 계약서·특약 쓰기</text>
+    <rect x="398" y="774" width="232" height="40" rx="6" fill="#DFF2EF"/>
+    <text x="514" y="799">2. 이사 들어가기</text>
+    <rect x="634" y="774" width="232" height="40" rx="6" fill="#DFF2EF"/>
+    <text x="750" y="799">3. 원래 있던 흠 확인·알리기</text>
+    <rect x="870" y="774" width="232" height="40" rx="6" fill="#FBEBDB"/>
+    <text x="986" y="799">4. 살면서 지내기</text>
+    <rect x="1106" y="774" width="232" height="40" rx="6" fill="#FBEBDB"/>
+    <text x="1222" y="799">5. 퇴거 점검받기</text>
+    <rect x="1342" y="774" width="232" height="40" rx="6" fill="#FBEBDB"/>
+    <text x="1458" y="799">6. 보증금 정산받기</text>
+  </g>
+
+  <!-- 행 머리 -->
+  <rect x="20" y="820" width="136" height="120" rx="6" fill="#EEF0F4"/>
+  <text x="88" y="885" text-anchor="middle" class="rowh">행동</text>
+  <rect x="20" y="946" width="136" height="130" rx="6" fill="#FBE3E3"/>
+  <text x="88" y="1016" text-anchor="middle" class="rowh">Pain Points</text>
+  <text x="88" y="1036" text-anchor="middle" class="sub">불편·고통</text>
+  <rect x="20" y="1082" width="136" height="80" rx="6" fill="#DDF1E1"/>
+  <text x="88" y="1120" text-anchor="middle" class="rowh">Gain Points</text>
+  <text x="88" y="1140" text-anchor="middle" class="sub">좋았던 점</text>
+
+  <!-- 행동 칸 -->
+  <g fill="#F7F8FA" stroke="#E3E6EC">
+    <rect x="162" y="820" width="232" height="120" rx="6"/>
+    <rect x="398" y="820" width="232" height="120" rx="6"/>
+    <rect x="634" y="820" width="232" height="120" rx="6"/>
+    <rect x="870" y="820" width="232" height="120" rx="6"/>
+    <rect x="1106" y="820" width="232" height="120" rx="6"/>
+    <rect x="1342" y="820" width="232" height="120" rx="6"/>
+  </g>
+  <text x="172" y="842" class="cell">
+    <tspan x="172" dy="0">조건을 정해 집을 보고</tspan>
+    <tspan x="172" dy="19">가계약을 빨리 함</tspan>
+    <tspan x="172" dy="19">서류·융자 확인 <tspan class="tag">[실제 1/3]</tspan></tspan>
+    <tspan x="172" dy="19">부모님이 대신 계약</tspan>
+    <tspan x="172" dy="19" class="tag">[실제 1/3]</tspan>
+  </text>
+  <text x="408" y="842" class="cell">
+    <tspan x="408" dy="0">처음으로 용달·포장이사를</tspan>
+    <tspan x="408" dy="19">알아봄 <tspan class="tag">[실제 1/3]</tspan></tspan>
+    <tspan x="408" dy="19">엘리베이터 없이 짐을</tspan>
+    <tspan x="408" dy="19">직접 옮김 <tspan class="tag">[실제 1/3]</tspan></tspan>
+  </text>
+  <text x="644" y="842" class="cell">
+    <tspan x="644" dy="0">청소 안 된 집, 냄새, 배수,</tspan>
+    <tspan x="644" dy="19">망가진 문고리를 만남</tspan>
+    <tspan x="644" dy="19" class="tag">[실제 2/3]</tspan>
+    <tspan x="644" dy="19">사진·알리기 이야기 없음</tspan>
+    <tspan x="644" dy="19" class="tag">[실제 0/3]</tspan>
+  </text>
+  <text x="880" y="842" class="cell">
+    <tspan x="880" dy="0">얼마 안 돼 조명 고장</tspan>
+    <tspan x="880" dy="19">두고 간 물건을 집에 딸린</tspan>
+    <tspan x="880" dy="19">물건으로 알고 씀 <tspan class="tag">[실제 1/3]</tspan></tspan>
+    <tspan x="880" dy="19">블라인드 고장을 모르고</tspan>
+    <tspan x="880" dy="19">지냄 <tspan class="tag">[실제 1/3]</tspan></tspan>
+  </text>
+  <text x="1116" y="842" class="cell">
+    <tspan x="1116" dy="0">집주인이 블라인드 고장을</tspan>
+    <tspan x="1116" dy="19">알려 줌 <tspan class="tag">[실제 1/3]</tspan></tspan>
+    <tspan x="1116" dy="19">무엇을 해야 할지 몰라</tspan>
+    <tspan x="1116" dy="19">막막함 <tspan class="tag">[실제 1/3]</tspan></tspan>
+  </text>
+  <text x="1352" y="842" class="cell">
+    <tspan x="1352" dy="0">수리비·입주청소비를 냄</tspan>
+    <tspan x="1352" dy="19" class="tag">[실제 2/3]</tspan>
+    <tspan x="1352" dy="19">퇴거 뒤 물건·전기요금</tspan>
+    <tspan x="1352" dy="19">전화를 받음 <tspan class="tag">[실제 1/3]</tspan></tspan>
+  </text>
+
+  <!-- Pain 칸 -->
+  <g fill="#FDF1F1" stroke="#F1CACA">
+    <rect x="162" y="946" width="232" height="130" rx="6"/>
+    <rect x="398" y="946" width="232" height="130" rx="6"/>
+    <rect x="634" y="946" width="232" height="130" rx="6"/>
+    <rect x="870" y="946" width="232" height="130" rx="6"/>
+    <rect x="1106" y="946" width="232" height="130" rx="6"/>
+    <rect x="1342" y="946" width="232" height="130" rx="6"/>
+  </g>
+  <text x="172" y="968" class="cell">
+    <tspan x="172" dy="0">가계약 결정 고민이 많아</tspan>
+    <tspan x="172" dy="19">즐겁지 않음 <tspan class="tag">[실제 2/3]</tspan></tspan>
+    <tspan x="172" dy="19">집 상태·특약은 신경 쓰지</tspan>
+    <tspan x="172" dy="19">않음 <tspan class="tag">[실제 1/3]</tspan></tspan>
+    <tspan x="172" dy="19">특약 뜻 모른 채 서명</tspan>
+    <tspan x="172" dy="19" class="vt">[가상]</tspan>
+  </text>
+  <text x="408" y="968" class="cell">
+    <tspan x="408" dy="0">업체 가격 비교가 어렵고</tspan>
+    <tspan x="408" dy="19">1인 가구엔 비쌈 <tspan class="tag">[실제 1/3]</tspan></tspan>
+    <tspan x="408" dy="19">짐 옮기기 힘듦 <tspan class="tag">[실제 1/3]</tspan></tspan>
+    <tspan x="408" dy="19">짐 정리가 급해 집을</tspan>
+    <tspan x="408" dy="19">꼼꼼히 못 봄 <tspan class="vt">[가상]</tspan></tspan>
+  </text>
+  <text x="644" y="968" class="cell">
+    <tspan x="644" dy="0" class="b">흠을 만나도 불쾌함으로</tspan>
+    <tspan x="644" dy="19" class="b">끝나고 남기지 않음</tspan>
+    <tspan x="644" dy="19" class="tag">[실제 2/3]</tspan>
+    <tspan x="644" dy="19">어디를 찍을지 모름,</tspan>
+    <tspan x="644" dy="19">알려도 ‘읽음’만 남음</tspan>
+    <tspan x="644" dy="19" class="vt">[가상]</tspan>
+  </text>
+  <text x="880" y="968" class="cell">
+    <tspan x="880" dy="0">고장·물건이 언제부터,</tspan>
+    <tspan x="880" dy="19">누구 것인지 정해 두지</tspan>
+    <tspan x="880" dy="19">않음 <tspan class="tag">[실제 2/3]</tspan></tspan>
+  </text>
+  <text x="1116" y="968" class="cell">
+    <tspan x="1116" dy="0" class="b">원래 흠인지 새 흠인지</tspan>
+    <tspan x="1116" dy="19" class="b">가릴 근거가 없음</tspan>
+    <tspan x="1116" dy="19" class="tag">[실제 1/3]</tspan>
+    <tspan x="1116" dy="19">입주 사진이 없거나</tspan>
+    <tspan x="1116" dy="19">못 찾음 <tspan class="vt">[가상]</tspan></tspan>
+  </text>
+  <text x="1352" y="968" class="cell">
+    <tspan x="1352" dy="0">예상 밖 수리비 <tspan class="tag">[실제 1/3]</tspan></tspan>
+    <tspan x="1352" dy="19">정리했다는 걸 보여 줄 게</tspan>
+    <tspan x="1352" dy="19">없어 전화에 화만 남</tspan>
+    <tspan x="1352" dy="19" class="tag">[실제 1/3]</tspan>
+  </text>
+
+  <!-- Gain 칸 -->
+  <g fill="#F0F8F1" stroke="#C9E5CF">
+    <rect x="162" y="1082" width="232" height="80" rx="6"/>
+    <rect x="398" y="1082" width="232" height="80" rx="6"/>
+    <rect x="634" y="1082" width="232" height="80" rx="6"/>
+    <rect x="870" y="1082" width="232" height="80" rx="6"/>
+    <rect x="1106" y="1082" width="232" height="80" rx="6"/>
+    <rect x="1342" y="1082" width="232" height="80" rx="6"/>
+  </g>
+  <text x="172" y="1106" class="cell">
+    <tspan x="172" dy="0">부동산 경험은 긍정적</tspan>
+    <tspan x="172" dy="19" class="tag">[실제 1/3]</tspan>
+  </text>
+  <text x="408" y="1106" class="cell" fill="#888888">(실제 기록 없음)</text>
+  <text x="644" y="1106" class="cell">
+    <tspan x="644" dy="0">집 상태가 본 그대로라 만족</tspan>
+    <tspan x="644" dy="19" class="tag">[실제 1/3]</tspan>
+  </text>
+  <text x="880" y="1106" class="cell">
+    <tspan x="880" dy="0">동네·생활은 마음에 듦</tspan>
+    <tspan x="880" dy="19" class="tag">[실제 2/3]</tspan>
+  </text>
+  <text x="1116" y="1106" class="cell" fill="#888888">(실제 기록 없음)</text>
+  <text x="1352" y="1106" class="cell">
+    <tspan x="1352" dy="0" class="b">보증금은 제때 받음</tspan>
+    <tspan x="1352" dy="19" class="tag">[실제 3/3]</tspan>
+  </text>
+
+  <!-- 감정 곡선 -->
+  <rect x="20" y="1170" width="136" height="300" rx="6" fill="#EEF0F4"/>
+  <text x="88" y="1206" text-anchor="middle" class="rowh">감정 곡선</text>
+  <text x="88" y="1226" text-anchor="middle" class="sub">1 ~ 5점</text>
+  <rect x="162" y="1170" width="1412" height="300" rx="6" fill="#FFFFFF" stroke="#E3E6EC"/>
+  <rect x="162" y="1170" width="232" height="300" fill="#5B7BD5" fill-opacity="0.05"/>
+  <rect x="398" y="1170" width="468" height="300" fill="#2E9E8F" fill-opacity="0.05"/>
+  <rect x="870" y="1170" width="704" height="300" fill="#D9822B" fill-opacity="0.05"/>
+  <g stroke="#E3E6EC" stroke-width="1">
+    <line x1="162" y1="1194" x2="1574" y2="1194"/>
+    <line x1="162" y1="1259" x2="1574" y2="1259"/>
+    <line x1="162" y1="1389" x2="1574" y2="1389"/>
+    <line x1="162" y1="1454" x2="1574" y2="1454"/>
+  </g>
+  <line x1="162" y1="1324" x2="1574" y2="1324" stroke="#B8BDC8" stroke-width="1" stroke-dasharray="6 4"/>
+  <g font-size="11" fill="#888888" text-anchor="start">
+    <text x="168" y="1190">5 매우 만족</text>
+    <text x="168" y="1255">4 만족</text>
+    <text x="168" y="1320">3 중립</text>
+    <text x="168" y="1385">2 불편</text>
+    <text x="168" y="1450">1 극도로 불편</text>
+  </g>
+  <polyline points="278,1343.5 514,1389 750,1369.5 986,1324 1222,1389 1458,1304.5" fill="none" stroke="#444C5E" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#FFFFFF" stroke-width="2">
+    <circle cx="278" cy="1343.5" r="9" fill="#E0A030"/>
+    <circle cx="514" cy="1389" r="9" fill="#D64545"/>
+    <circle cx="750" cy="1369.5" r="9" fill="#D64545"/>
+    <circle cx="986" cy="1324" r="9" fill="#E0A030"/>
+    <circle cx="1222" cy="1389" r="9" fill="#D64545"/>
+    <circle cx="1458" cy="1304.5" r="9" fill="#E0A030"/>
+  </g>
+  <g font-size="16" font-weight="700" fill="#222222" text-anchor="middle">
+    <text x="278" y="1326">2.7</text>
+    <text x="514" y="1418">2.0</text>
+    <text x="750" y="1352">2.3</text>
+    <text x="986" y="1306">3.0</text>
+    <text x="1222" y="1418">2.0</text>
+    <text x="1458" y="1287">3.3</text>
+  </g>
+  <g font-size="12" font-weight="700" text-anchor="middle">
+    <text x="514" y="1438" fill="#D64545">저점</text>
+    <text x="1222" y="1438" fill="#D64545">저점: 근거 없이 수리비</text>
+    <text x="1458" y="1268" fill="#B8741A">고점: 돈은 받았지만 3.3에 그침</text>
+    <text x="750" y="1406" fill="#D64545">이탈 위험: 흠을 남기지 않고 넘김</text>
+  </g>
+
+  <!-- 감정 근거 -->
+  <rect x="20" y="1476" width="136" height="84" rx="6" fill="#EEF0F4"/>
+  <text x="88" y="1512" text-anchor="middle" class="rowh">감정 근거</text>
+  <text x="88" y="1532" text-anchor="middle" class="sub">대상자 번호: 점수</text>
+  <g fill="#FAFBFC" stroke="#E3E6EC">
+    <rect x="162" y="1476" width="232" height="84" rx="6"/>
+    <rect x="398" y="1476" width="232" height="84" rx="6"/>
+    <rect x="634" y="1476" width="232" height="84" rx="6"/>
+    <rect x="870" y="1476" width="232" height="84" rx="6"/>
+    <rect x="1106" y="1476" width="232" height="84" rx="6"/>
+    <rect x="1342" y="1476" width="232" height="84" rx="6"/>
+  </g>
+  <g font-size="12" fill="#333333">
+    <text x="172" y="1498"><tspan x="172" dy="0">1: 2점 즐겁지 않음</tspan><tspan x="172" dy="19">2: 4점 아직까지 긍정적</tspan><tspan x="172" dy="19">3: 2점 일단은 부정적</tspan></text>
+    <text x="408" y="1498"><tspan x="408" dy="0">1: 2점 비용 부담이 큼</tspan><tspan x="408" dy="19">2: 2점 이사가 힘듦</tspan><tspan x="408" dy="19">3: 기록 없음</tspan></text>
+    <text x="644" y="1498"><tspan x="644" dy="0">1: 4점 상태 그대로라 만족</tspan><tspan x="644" dy="19">2: 2점 냄새·배수 신경 쓰임</tspan><tspan x="644" dy="19">3: 1점 기분이 나쁨</tspan></text>
+    <text x="880" y="1498"><tspan x="880" dy="0">1: 3점 동네 만족, 고장 모름</tspan><tspan x="880" dy="19">3: 3점 살기 좋음, 조명 고장</tspan><tspan x="880" dy="19" fill="#888888">2명뿐이라 근거 약함</tspan></text>
+    <text x="1116" y="1498"><tspan x="1116" dy="0">1: 2점 조금 당황함</tspan><tspan x="1116" dy="19">2: 2점 더 막막했음</tspan><tspan x="1116" dy="19">3: 기록 없음</tspan></text>
+    <text x="1352" y="1498"><tspan x="1352" dy="0">1: 4점 바로 입금됨</tspan><tspan x="1352" dy="19">2: 4점 문제 거의 없음</tspan><tspan x="1352" dy="19">3: 2점 굉장히 화가 남</tspan></text>
+  </g>
+
+  <!-- 범례 -->
+  <line x1="20" y1="1580" x2="1580" y2="1580" stroke="#E3E6EC" stroke-width="1"/>
+  <text x="20" y="1604" font-size="13" fill="#555555">[실제 n/3] 실제 인터뷰 3명 중 n명에게서 나옴 · <tspan class="vt" font-size="13">[가상]</tspan> AI 가상 조사(보조) · (가정) 근거 없이 팀이 채운 값 · 감정 점수는 대상자별 발언을 1 ~ 5점으로 매겨 평균함</text>
+  <text x="20" y="1628" font-size="13" fill="#555555">표본 한계: 실제 대상자 3명, 조건을 온전히 채운 사람은 1명. 임차인 전체의 모습이 아니라 3명에게서 본 모습임 · 기록은 협상용 기록이며 결과를 약속하지 않음</text>
+</svg>
