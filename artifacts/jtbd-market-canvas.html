@@ -1,0 +1,361 @@
+<title>방증 JTBD 시장정의 캔버스</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: 원본 캔버스의 3단 격자(왼쪽 사용자 · 가운데 시장/과업 · 오른쪽 제품 과업)를 그대로 옮기고, 좁은 화면에서는 번호 순 1단으로 쌓음 */
+:root {
+  --bg: #f6f7f4;
+  --paper: #ffffff;
+  --ink: #1d2420;
+  --muted: #5d6862;
+  --line: #c9d0ca;
+  --band: #eceeea;
+  --accent: #2f7a4f;
+  --accent-soft: #dcefe2;
+  --alert: #c2362b;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-num: "Space Grotesk", "IBM Plex Sans KR", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141816; --paper: #1b201d; --ink: #e6ebe7; --muted: #9aa69f; --line: #34403a;
+    --band: #222925; --accent: #6cc28f; --accent-soft: #1f3a2a; --alert: #ff7b70; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141816; --paper: #1b201d; --ink: #e6ebe7; --muted: #9aa69f; --line: #34403a;
+  --band: #222925; --accent: #6cc28f; --accent-soft: #1f3a2a; --alert: #ff7b70; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 40px;
+}
+.wrap { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.eyebrow { font-size: 12px; letter-spacing: .06em; color: var(--muted); }
+h1 { margin: 2px 0 0; font-size: clamp(20px, 3vw, 28px); font-weight: 700; text-wrap: balance; }
+.sub { margin: 4px 0 0; color: var(--muted); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--band); color: var(--muted); white-space: nowrap; }
+.chip.ok { background: var(--accent-soft); color: var(--accent); }
+.chip.warn { color: var(--alert); }
+button {
+  font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.canvas {
+  display: grid; background: var(--line); gap: 1px; border: 1px solid var(--line);
+  grid-template-columns: 1.15fr 1fr 1fr 1.15fr;
+  grid-template-areas:
+    "intro t1  t1  meta"
+    "e2    mkt mkt f5"
+    "e2    e4  e8  f5"
+    "e2    e4  e8  f6"
+    "e3    e4  e8  f6"
+    "e3    e4  e8  f7"
+    "e3    e4  e8  f7";
+}
+.cell { background: var(--paper); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cell.plain { background: var(--bg); }
+.intro h2 { margin: 0; font-size: 16px; }
+.intro p { margin: 0; color: var(--muted); font-size: 13px; }
+.meta { justify-content: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-weight: 600; }
+
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.head h3 { margin: 0; font-size: 15px; line-height: 1.35; }
+.head h3 span { display: block; font-weight: 500; color: var(--muted); font-size: 13px; }
+.num {
+  flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--font-num); font-weight: 700; font-size: 15px;
+  background: var(--accent-soft); color: var(--accent); border: 1.5px solid var(--accent);
+}
+details { font-size: 12.5px; color: var(--muted); }
+summary { cursor: pointer; width: fit-content; }
+details ul { margin: 6px 0 0; padding-left: 18px; }
+details li + li { margin-top: 2px; }
+textarea {
+  width: 100%; flex: 1; min-height: 110px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.6;
+  color: var(--ink); background: var(--bg); border: 1px dashed var(--line); border-radius: 6px; padding: 10px 12px;
+}
+textarea::placeholder { color: var(--muted); opacity: .75; font-style: italic; }
+textarea[readonly] { border-style: solid; }
+.stamp { font-size: 11.5px; color: var(--muted); min-height: 1em; font-variant-numeric: tabular-nums; }
+
+.mkt { background: var(--band); text-align: center; align-items: stretch; }
+.mkt .label { font-weight: 700; font-size: 15px; }
+.mkt .compose { font-size: 12.5px; color: var(--muted); }
+.mkt .compose b { color: var(--ink); font-weight: 600; }
+.mkt textarea { text-align: center; color: var(--alert); font-weight: 700; font-size: 17px; min-height: 64px; background: var(--paper); }
+.mkt textarea::placeholder { font-weight: 500; }
+
+.t1 { grid-area: t1; } .intro { grid-area: intro; } .meta { grid-area: meta; } .mkt { grid-area: mkt; }
+.e2 { grid-area: e2; } .e3 { grid-area: e3; } .e4 { grid-area: e4; } .e8 { grid-area: e8; }
+.f5 { grid-area: f5; } .f6 { grid-area: f6; } .f7 { grid-area: f7; }
+
+footer { font-size: 11.5px; color: var(--muted); }
+footer a { color: inherit; }
+
+@media (max-width: 900px) {
+  .canvas {
+    grid-template-columns: 1fr;
+    grid-template-areas: "intro" "meta" "t1" "e2" "e3" "e4" "f5" "f6" "f7" "e8" "mkt";
+  }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">1-2 · 문제 정의 및 검증 · 고객유형 정의</div>
+      <h1>방증 JTBD 시장정의 캔버스</h1>
+      <p class="sub">칸에 바로 적으면 팀 전체에 저장됨. 칸에서 벗어나거나 잠시 멈추면 자동 저장.</p>
+    </div>
+    <div class="tools">
+      <span id="status" class="chip">연결 중…</span>
+      <button id="copyBtn" type="button">전체 내용 복사</button>
+    </div>
+  </header>
+
+  <section class="canvas" id="canvas" aria-label="JTBD 시장정의 캔버스"></section>
+
+  <footer>
+    원본: Tony Ulwick, The Jobs-to-be-Done Market Definition Canvas (Strategyn) ·
+    <a href="https://medium.com/outcome-driven-innovation-is-jobs-to-be-done/the-jtbd-market-definition-canvas-6c60a6f2baf2" target="_blank" rel="noopener">medium.com</a> ·
+    CC BY-NC-ND 4.0. 팀 내부 작성용 양식.
+  </footer>
+</div>
+
+<script>
+(() => {
+  // 칸 정의: 원본 캔버스의 번호·제목·안내·예시
+  const FIELDS = [
+    { id: "f1", area: "t1", n: 1, en: "Traditional Market Definition", ko: "전통적 시장 정의",
+      guide: ["혁신하고자 하는 제품 또는 서비스명"],
+      ex: "예) 여행, 음식주문, 구독, 시니어 돌봄, Pet Food" },
+    { id: "f2", area: "e2", n: 2, en: "Job Executer Determination", ko: "최종사용자 목록",
+      guide: ["제품·서비스를 실제로 쓰는 최종 사용자 유형",
+              "구매 결정자나 제품 수명주기 관련자가 아닌 최종 사용자만 적음",
+              "최대한 잘게 나누어 적음"],
+      ex: "예) 음식주문 시장: 자취생, 자취직장인, 신혼부부, 동거커플" },
+    { id: "f3", area: "e3", n: 3, en: "Abstracted Job Executer", ko: "일반화한 최종사용자 후보",
+      guide: ["2번 목록을 대표할 수 있는 일반화된 이름"],
+      ex: "예) 음식주문 시장: 음식주문자, 음식소비자" },
+    { id: "f4", area: "e4", n: 4, en: "Job Executer", ko: "사용자군",
+      guide: ["최종 결정된 사용자군"],
+      ex: "예) 음식소비자" },
+    { id: "f8", area: "e8", n: 8, en: "Jobs To Be Done", ko: "완수하려는 과업",
+      guide: ["최종 결정된 JTBD(해내려는 일)",
+              "사용자 경험 표현 없이 기능적으로만 정의",
+              "원하는 결과 표현은 빼기 (예: 빠르게, 싸게)",
+              "회사 목적과 충돌하는 과업은 빼기 (예: 밀키트를 조리한다)"],
+      ex: "예) 집에서 조리된 음식을 먹는다." },
+    { id: "f5", area: "f5", n: 5, en: "Function of the product", ko: "제품·서비스의 과업",
+      guide: ["현재 제공하거나 제공하려는 과업", "'[상황] + 목적어 + 동사' 형식"],
+      ex: "예) 배달비 할인 음식 목록을 제공한다." },
+    { id: "f6", area: "f6", n: 6, en: "Other product & Their functions", ko: "연관된 제품·서비스의 과업",
+      guide: ["제품·서비스를 쓰기 전·중·후에 함께 쓰는 다른 제품·서비스의 과업",
+              "'제품·서비스명 - [상황] + 목적어 + 동사' 형식"],
+      ex: "예) 네이버 - 퇴근길에 저녁 추천 음식을 검색한다." },
+    { id: "f7", area: "f7", n: 7, en: "Abstracted Job Statement", ko: "핵심과업 후보",
+      guide: ["5번과 6번을 참고해 최종 사용자의 궁극적 목적을 담은 과업",
+              "'[상황] + 목적어 + 동사' 형식"],
+      ex: "예) 집에서 배달된 음식을 먹는다.\n거주공간에서 조리가 완료된 음식을 먹는다." },
+  ];
+  const MARKET = { id: "market", label: "시장(MARKET)" };
+  const ORDER = ["f1","f2","f3","f4","f5","f6","f7","f8","market"];
+
+  const canvas = document.getElementById("canvas");
+  const statusEl = document.getElementById("status");
+  const els = {};        // id -> {ta, stamp}
+  const state = {};      // id -> {text, by, at}
+  const dirty = {};      // id -> true while local edits are unsaved
+  const timers = {};
+  const chains = {};
+  let db = null, user = null, myId = null, canWrite = true;
+
+  function setStatus(text, kind) {
+    statusEl.textContent = text;
+    statusEl.className = "chip" + (kind ? " " + kind : "");
+  }
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // 정적 칸
+  const intro = el("div", "cell plain intro");
+  intro.append(el("h2", null, "JTBD Market Definition Canvas"),
+    el("p", null, "해내려는 일(JTBD, Jobs To Be Done) 관점으로 우리가 어떤 시장을 다루는지 정의하는 양식. 1번부터 8번 순서로 채운 뒤 가운데 '시장' 한 줄로 모음."));
+  canvas.append(intro);
+
+  const meta = el("div", "cell plain meta");
+  meta.append(el("div", null, "작성 순서"));
+  const order = el("div"); order.innerHTML = "<b>1 → 2 → 3 → 4</b> 사용자 쪽<br><b>5 → 6 → 7 → 8</b> 과업 쪽<br><b>4 + 8</b> → 시장 한 줄";
+  meta.append(order);
+  canvas.append(meta);
+
+  function makeTextarea(id, placeholder, label) {
+    const ta = el("textarea");
+    ta.id = "ta-" + id;
+    ta.placeholder = placeholder;
+    ta.setAttribute("aria-label", label);
+    ta.addEventListener("input", () => {
+      dirty[id] = true;
+      if (id === "f4" || id === "f8") renderCompose();
+      clearTimeout(timers[id]);
+      timers[id] = setTimeout(() => save(id), 1200);
+    });
+    ta.addEventListener("blur", () => { if (dirty[id]) { clearTimeout(timers[id]); save(id); } });
+    return ta;
+  }
+
+  FIELDS.forEach(f => {
+    const c = el("div", "cell " + f.area);
+    const head = el("div", "head");
+    const h = el("h3", null, f.en);
+    h.append(el("span", null, f.ko));
+    const num = el("div", "num", String(f.n));
+    num.setAttribute("aria-hidden", "true");
+    head.append(h, num);
+    const d = el("details");
+    d.append(el("summary", null, "작성 안내"));
+    const ul = el("ul");
+    f.guide.forEach(g => ul.append(el("li", null, g)));
+    d.append(ul);
+    const ta = makeTextarea(f.id, f.ex, f.n + "번 " + f.ko);
+    const stamp = el("div", "stamp");
+    c.append(head, d, ta, stamp);
+    canvas.append(c);
+    els[f.id] = { ta, stamp };
+  });
+
+  // 가운데 시장 칸
+  const mk = el("div", "cell mkt");
+  mk.append(el("div", "label", "MARKET: 사용자군 + 완수하려는 과업"));
+  const compose = el("div", "compose");
+  mk.append(compose);
+  const mta = makeTextarea("market", "예) 집에서 조리된 음식을 먹고 싶은 음식소비자", "시장 정의 한 줄");
+  mta.rows = 2;
+  const mstamp = el("div", "stamp");
+  mk.append(mta, mstamp);
+  canvas.append(mk);
+  els.market = { ta: mta, stamp: mstamp };
+
+  function firstLine(s) { return (s || "").trim().split("\n")[0].trim(); }
+  function renderCompose() {
+    const a = firstLine(els.f4.ta.value), b = firstLine(els.f8.ta.value);
+    compose.replaceChildren();
+    if (!a && !b) { compose.textContent = "4번과 8번을 채우면 여기에 조합 미리보기가 나옴"; return; }
+    compose.append("미리보기: ");
+    const bb = el("b", null, (b || "(8번 과업)").replace(/[.。]$/, "") + " 싶은 " + (a || "(4번 사용자군)"));
+    compose.append(bb);
+  }
+  renderCompose();
+
+  async function renderStamp(id) {
+    const s = state[id], node = els[id].stamp;
+    if (!s || !s.at) { node.textContent = ""; return; }
+    const t = new Date(s.at);
+    const when = isNaN(t) ? "" : t.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    let who = "";
+    if (user && s.by) {
+      try { const ps = await user.profiles([s.by]); who = (ps && ps[s.by] && ps[s.by].name) || ""; } catch (e) {}
+      if (s.by === myId) who = who ? who + "(나)" : "나";
+    }
+    node.textContent = "마지막 수정 " + when + (who ? " · " + who : "");
+  }
+
+  function save(id) {
+    if (!db || !canWrite) return;
+    const text = els[id].ta.value;
+    dirty[id] = false;
+    const body = { text, at: new Date().toISOString() };
+    if (myId) body.by = myId;
+    setStatus("저장 중…");
+    chains[id] = (chains[id] || Promise.resolve()).then(() =>
+      db.doc("fields/" + id).set(body).then(() => {
+        setStatus("저장됨", "ok");
+      }).catch(err => {
+        if (err && (err.code === "invalid_argument" || err.code === "not_granted")) {
+          setReadOnly("읽기 전용 · 수정 권한 없음");
+        } else if (err && err.code === "quota_exceeded") {
+          setStatus("저장 공간이 가득 참", "warn");
+        } else {
+          dirty[id] = true;
+          setStatus("저장 실패 · 다시 입력하면 재시도", "warn");
+        }
+      })
+    );
+  }
+
+  function setReadOnly(msg) {
+    canWrite = false;
+    ORDER.forEach(id => { els[id].ta.readOnly = true; });
+    setStatus(msg, "warn");
+  }
+
+  function applySnapshot(snap) {
+    snap.docs.forEach(d => {
+      if (!els[d.id]) return;
+      const data = d.data() || {};
+      state[d.id] = { text: typeof data.text === "string" ? data.text : "", by: typeof data.by === "string" ? data.by : null, at: typeof data.at === "string" ? data.at : null };
+      const ta = els[d.id].ta;
+      const focusedDirty = document.activeElement === ta && dirty[d.id];
+      if (!focusedDirty && !dirty[d.id] && ta.value !== state[d.id].text) ta.value = state[d.id].text;
+      renderStamp(d.id);
+    });
+    renderCompose();
+  }
+
+  // 전체 내용 복사 (마크다운)
+  document.getElementById("copyBtn").addEventListener("click", () => {
+    const lines = ["# 방증 JTBD 시장정의 캔버스", ""];
+    const v = id => els[id].ta.value.trim() || "(미작성)";
+    lines.push("**MARKET (사용자군 + 완수하려는 과업)**: " + v("market"), "");
+    FIELDS.slice().sort((a, b) => a.n - b.n).forEach(f => {
+      lines.push("## " + f.n + ". " + f.en + " (" + f.ko + ")", v(f.id), "");
+    });
+    const text = lines.join("\n");
+    const done = () => { const b = document.getElementById("copyBtn"); b.textContent = "복사됨"; setTimeout(() => b.textContent = "전체 내용 복사", 1500); };
+    navigator.clipboard.writeText(text).then(done).catch(() => {
+      const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select();
+      try { document.execCommand("copy"); done(); } catch (e) {} t.remove();
+    });
+  });
+
+  // 공유 저장소 연결
+  (async () => {
+    if (!window.claude || !window.claude.use) { setReadOnly("미리보기 · 저장 안 됨"); return; }
+    db = await window.claude.use("db");
+    user = await window.claude.use("user");
+    if (!db) { setReadOnly("로그인하면 함께 작성 가능"); return; }
+    if (user) {
+      try { myId = await user.id(); } catch (e) {}
+      try { const w = await user.can("data.write"); if (w === false) setReadOnly("읽기 전용 · 수정 권한 없음"); } catch (e) {}
+    }
+    const timer = setTimeout(() => setStatus("저장소에 아직 연결되지 않음", "warn"), 10000);
+    db.collection("fields").onSnapshot(snap => {
+      applySnapshot(snap);
+      if (!snap.metadata.fromCache) {
+        clearTimeout(timer);
+        if (canWrite) setStatus(snap.empty ? "비어 있음 · 첫 칸부터 적어 주세요" : "저장됨 · 팀과 실시간 공유 중", snap.empty ? "" : "ok");
+      }
+    }, err => {
+      clearTimeout(timer);
+      setReadOnly(err && err.code === "revoked" ? "접근 권한이 바뀜" : "저장소 연결 끊김 · 새로고침 필요");
+    });
+  })();
+})();
+</script>

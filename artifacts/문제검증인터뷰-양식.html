@@ -1,0 +1,157 @@
+<title>문제검증 인터뷰 양식</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Gowun+Batang:wght@700&display=swap">
+<style>
+/* 레이아웃: 한 장짜리 인터뷰지. 섹션 순서대로 세로 흐름, 표는 가로 스크롤 */
+:root{
+  --bg:#f6f7f5; --paper:#ffffff; --fg:#1d2420; --muted:#5d6862; --line:#d6ddd8;
+  --accent:#2f6b55; --accent-soft:#e6f0eb; --fill:#f9e9a8;
+  --f-display:"Gowun Batang","Noto Serif KR",serif;
+  --f-body:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --paper:#1c2320; --fg:#e6ebe8; --muted:#9aa6a0; --line:#34403a;
+  --accent:#7cc4a6; --accent-soft:#22332c; --fill:#5a4d1a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --paper:#1c2320; --fg:#e6ebe8; --muted:#9aa6a0; --line:#34403a;
+  --accent:#7cc4a6; --accent-soft:#22332c; --fill:#5a4d1a; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px}
+.sheet{max-width:860px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:6px;
+  padding:clamp(20px,4vw,48px);display:flex;flex-direction:column;gap:36px}
+.notice{font-size:13px;color:var(--muted);background:var(--accent-soft);border-radius:4px;padding:10px 14px}
+h1{font-family:var(--f-display);font-size:clamp(24px,4vw,32px);margin:0;text-wrap:balance}
+h2{font-size:17px;margin:0 0 12px;color:var(--accent);letter-spacing:.02em;display:flex;align-items:baseline;gap:10px}
+h2 small{font-size:12px;color:var(--muted);font-weight:400}
+p{margin:0 0 8px}
+section{min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+th{background:var(--accent-soft);font-weight:500;white-space:nowrap}
+.blank{min-height:1.6em}
+.ex{background:var(--fill);padding:0 4px;border-radius:2px}
+u{text-decoration-color:var(--accent);text-underline-offset:3px}
+ol.q{padding-left:1.4em;margin:8px 0 0;display:flex;flex-direction:column;gap:10px}
+ul.q{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}
+ul.q li::before{content:"ㅇ ";color:var(--accent);font-weight:700}
+.problem{border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.problem header{background:var(--accent-soft);padding:10px 14px;font-weight:700}
+.problem header span{color:var(--accent);margin-right:8px}
+.problem .why{padding:10px 14px;color:var(--muted);font-size:14px;border-bottom:1px solid var(--line)}
+.problem dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:0}
+.problem dl div{padding:10px 14px;border-right:1px solid var(--line)}
+.problem dt{font-size:12px;color:var(--muted);letter-spacing:.03em}
+.problem dd{margin:0;min-height:1.6em}
+.stack{display:flex;flex-direction:column;gap:12px}
+.legend{font-size:13px;color:var(--muted)}
+</style>
+
+<main class="sheet">
+  <div class="notice">원본: <b>02.sample_문제검증인터뷰-{대상자명}-{수행일}.docx</b>. 노란색 칸은 샘플에 적혀 있던 예시 답변이고, 나머지 빈칸은 원본에서도 비어 있음. 샘플의 주제는 '임대관리 서비스'이므로 방증 인터뷰에 쓸 때는 인사말·배경설명·문제 항목을 바꿔 씀.</div>
+
+  <h1>고객 문제 검증 인터뷰</h1>
+
+  <section>
+    <h2>기본 정보</h2>
+    <div class="scroll"><table>
+      <tr><th>인터뷰 일시</th><td colspan="2"><span class="ex">2022-04-11 12:00 ~ 12:30</span></td></tr>
+      <tr><th>장소</th><td colspan="2" class="blank"></td></tr>
+      <tr><th rowspan="4">인터뷰 대상</th><th>이름</th><td class="blank"></td></tr>
+      <tr><th>성별</th><td class="blank"></td></tr>
+      <tr><th>연령대</th><td><span class="ex">30대 중반</span></td></tr>
+      <tr><th>연락처/이메일</th><td><b>{핸드폰}/{이메일}</b></td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>인사</h2>
+    <p>안녕하십니까? 우선, 인터뷰에 응해 주셔서 감사합니다.</p>
+    <p>저희는 <b><u>개인사업과 임대업을 같이 하시는 분들을 위한 임대관리 서비스</u></b>를 개발하고 있습니다.
+      이 서비스는 40대 이상의 개인사업과 임대업을 같이하시는 분들을 주요 대상으로 하고 향후 직장인과 전업주부까지 확대할 계획입니다.</p>
+    <p>이 서비스를 기획하면서 개인사업과 임대업을 겸업하시는 40대 이상 분들이 임대 관리를 하는데 있어 주요 문제가 무엇인지 생각해 보았습니다.</p>
+    <p>이 인터뷰의 목적은 <b><u>저희가 생각한 임대관리의 문제에 대해 얼마나 공감</u></b>하시는지 알아보는 것입니다.
+      정말로 이런 문제를 비슷하게 겪는지 확인해야 <b><u>이 서비스를 만들 가치가 있는지</u></b> 확신할 수 있기 때문입니다.</p>
+    <p>그럼 시작 하겠습니다.</p>
+  </section>
+
+  <section class="stack">
+    <h2>인구통계학적 정보</h2>
+    <p>먼저, 통계 작성을 위해 기본적인 질문을 드리고자 합니다.</p>
+    <ul class="q">
+      <li>부동산 임대업을 하신 지는 몇 년 되셨습니까? <span class="ex">5년</span></li>
+      <li>부동산 임대물은 어떤 유형을 갖고 계시고 몇 개의 물건을 임대하고 계신가요? (상가, 오피스텔, 공장, 지식산업센터, 아파트, 빌라, 연립 등)
+        <span class="ex">오피스텔 1, 아파트 1, 빌라 1</span></li>
+      <li>임대 관리를 위해 사용하고 계신 앱이나 서비스가 있습니까? 주로 어떤 기능을 사용 하십니까? 사용하시면서 불편하거나 추가했으면 하는 기능은 무엇입니까?</li>
+    </ul>
+    <div class="scroll"><table>
+      <tr><th>앱/서비스명 또는 기타 방법</th><th>주요 사용 기능</th><th>불편 또는 추가점</th><th>사용빈도<br>(1주당 사용 횟수와 일회당 사용 시간)</th></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td></tr>
+      <tr><td class="blank"></td><td></td><td></td><td></td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>배경설명</h2>
+    <p>다음으로는 현재 어떻게 임대업을 하시고 계신지 저희가 생각하는 바를 말씀드리겠습니다.
+      들어보시고, 이와 비슷한지 아니라면 어떻게 하고 계신지 말씀해 주십시오.</p>
+    <p>임대업 활동에는 월세 관리, 세금 신고, 임대물 수리/보수, 임차인과의 소통, 임차계약, 임대 관련 정보 취득, 새 투자 매물 찾기가 있다고 생각 합니다.</p>
+    <ol class="q">
+      <li>먼저 월세 관리는 월세 내는 날에 통장에 돈이 들어 왔는지 체크하고 안 들어 왔으면 문자나 전화로 독촉하고 있다고 생각 합니다. 그리고 관리를 위해 앱이나 엑셀을 이용하고요. 어떻게 월세를 관리하고 계신지요?</li>
+      <li>각종 세금 신고는 각 신고 별로 마감일을 핸드폰 달력에 등록해 놓고 알림을 미리 받고 있다고 생각 합니다. 실제 신고는 직접 하기 보다는 세무사에게 맡기고요. 맞나요?</li>
+      <li>도배, 장판, 보일러, 수도, 전기 등 수리/보수가 필요하면 주변 사람들에게 그 일을 잘 하는 업체를 소개 받아 맡기고 있다고 생각 합니다. 어떻게 수리/보수 업체를 찾아 공사를 진행하고 계신가요?</li>
+      <li>임차인과 소통은 월세가 밀리거나 계약이 끝날 때 아니면 먼저 연락은 안하고 있다고 생각 합니다. 연락할 일이 있으면 전화나 문자를 주로 이용하지 직접 만나지는 않을 거라고 생각 합니다. 어떤 일로 어떻게 임차인과 소통하고 계신가요?</li>
+      <li>임차 계약은 그 물건을 취급한 부동산에 연락해서 맡기고 있다고 생각 합니다. 어떠신가요?</li>
+      <li>임대 관련 정보 취득은 필요할 때 인터넷을 검색하거나 세무사에게 물어보지 책을 보거나 강의를 듣지는 않는다고 생각합니다. 어떻게 임대 관련 정보를 취득하고 계신가요?</li>
+      <li>새 투자 매물 소개는 보통 광고 문자나 전단지, 또는 부동산 업자나 지인으로부터 듣고 시간 날 때 현장에 임장 가서 괜찮은지 알아보고 있다고 생각 합니다. 어떤 경로로 매물 정보를 얻고 계신가요?</li>
+    </ol>
+  </section>
+
+  <section class="stack">
+    <h2>문제검증</h2>
+    <p>위와 같은 임대 관리 활동에서 저희는 다음과 같은 문제를 도출했습니다.
+      저희가 생각한 문제에 대해 그 문제가 본인에게 얼마나 중요하다고 느끼는지 5점 만점으로 답해 주십시오. 5점이 매우 중요하다고 느낀다입니다.
+      그리고, 그 문제로 인해 얼마나 불편한지 상, 중, 하로 대답해 주십시오.
+      마지막으로 그 문제를 현재는 어떻게 해결하고 있는지 말씀하여 주십시오.</p>
+
+    <article class="problem">
+      <header><span>문제 1</span>임대료 수납 관리가 어렵다</header>
+      <div class="why">왜냐하면 물건이 많고 임대료 날짜가 달라 월세가 들어 왔는지 체크하기도 어렵고 자주 잊기 때문이다.</div>
+      <dl><div><dt>중요도 순위</dt><dd></dd></div><div><dt>불편함 정도</dt><dd></dd></div><div><dt>현재 해결 방법</dt><dd></dd></div></dl>
+    </article>
+    <article class="problem">
+      <header><span>문제 2</span>임차인과의 소통이 어렵다</header>
+      <div class="why">왜냐하면 임차인에게 연락 오는 건 대부분 듣기 싫은 소리이고 돈이 들어갈 일이어서 대면하기 불편하기 때문이다.</div>
+      <dl><div><dt>중요도 순위</dt><dd></dd></div><div><dt>불편함 정도</dt><dd></dd></div><div><dt>현재 해결 방법</dt><dd></dd></div></dl>
+    </article>
+    <article class="problem">
+      <header><span>문제 3</span>세금 관리가 어렵다</header>
+      <div class="why">왜냐하면 세법은 너무 어렵고 자주 변경 되어 신뢰할 수 있는 정보를 얻기 어렵기 때문이다.</div>
+      <dl><div><dt>중요도 순위</dt><dd></dd></div><div><dt>불편함 정도</dt><dd></dd></div><div><dt>현재 해결 방법</dt><dd></dd></div></dl>
+    </article>
+    <article class="problem">
+      <header><span>문제 4</span>임대 관련 정보 수집과 이해가 어렵다</header>
+      <div class="why">왜냐하면 개인 사업을 하느라 바빠서 정보를 찾을 시간도 없고, 자주 바뀌어 믿을 수 있는 정보를 판단하기도 어렵기 때문이다. 그리고 주변에 내 상황에 맞는 답을 줄 수 있는 임대 사업자도 많지 않기 때문이다.</div>
+      <dl><div><dt>중요도 순위</dt><dd></dd></div><div><dt>불편함 정도</dt><dd></dd></div><div><dt>현재 해결 방법</dt><dd></dd></div></dl>
+    </article>
+    <p class="legend">중요도 순위: 5(매우 중요), 4(중요), 3(보통), 2(조금 중요), 1(매우 조금 중요)<br>불편함 정도: 상(매우 불편), 중(보통), 하(조금 불편)</p>
+  </section>
+
+  <section>
+    <h2>고객관점 탐색</h2>
+    <p>제가 말씀드린 문제점 외에 더 중요하고 불편한 다른 문제점이 있으면 말씀해 주십시오.</p>
+    <p>그리고, 개선 아이디어가 있으시면 자유롭게 말씀하여 주십시오.</p>
+  </section>
+
+  <section>
+    <h2>마무리</h2>
+    <p>오늘 시간 내 주셔서 정말 감사합니다. 저희에게 큰 도움이 되었습니다.</p>
+    <p>저희 서비스는 8월 경에 나올 예정이고, 빠르면 6월 말에 구현될 이미지를 갖고 한번 더 찾아 뵈었으면 합니다. 그때도 인터뷰에 응해 주시면 감사하겠습니다.</p>
+    <p>그리고, 저희는 귀하와 같은 40대 이상의 자영업을 하면서 임대업을 하고 있는 인터뷰 대상자를 더 찾고 있습니다. 혹시 지금 다른 분들을 소개해 주실 수 있으십니까?</p>
+    <p>지금 당장 어려우시면, 저희 팀의 책임자인 ㅇㅇㅇ차장님(010-xxxx-xxxx)에게 나중에 연락 주셨으면 합니다.</p>
+    <p>감사합니다.</p>
+  </section>
+</main>
