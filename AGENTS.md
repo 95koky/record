@@ -220,6 +220,24 @@ QA 엔지니어
 - 표준 섹션 8종(`[목표]`/`[역할]`/`[맥락]`/`[입력]`/`[처리]`/`[출력]`/`[제약조건]`/`[예시]`)으로 구조화
 - 필수 섹션(목표·역할·맥락·처리·출력)을 빠짐없이 채우고, 모호어 대신 검증 가능한 표현 사용
 
+## 이미지 생성 가이드
+- 이미지를 만들어야 할 때는 항상 프로젝트 루트에서 `python3 tools/codex_image.py`를 실행함  
+  Codex CLI의 ChatGPT 구독 로그인을 쓰며 API 키를 쓰지 않음
+- 이 프로젝트에서는 개인 전역 지침(`~/.claude/CLAUDE.md`)의 다른 이미지 생성 방법보다 이 지침을 우선함
+- 처음 쓰는 팀원 준비: Codex CLI 설치(ChatGPT 앱 또는 `npm i -g @openai/codex`) →  
+  `codex login`에서 'Sign in with ChatGPT' 선택 → `python3 tools/codex_image.py --check`로 "✅ 준비됨" 확인
+- 사용법: `python3 tools/codex_image.py "프롬프트" -o {저장 폴더} -n {파일 이름} --timeout 540`
+  - 긴 프롬프트: `--prompt-file {텍스트 파일}`
+  - 참고 이미지로 고치기: `--ref {이미지}` (여러 번 지정 가능)
+  - 여러 장: `--count {1 ~ 4}`, 구도: `--aspect square|landscape|portrait`, 투명 배경: `--transparent`
+  - 상태 점검: `--check`, 자세한 오류: `-v`
+- Bash 도구 timeout은 600000(600초)으로 잡음. 1장에 30초 ~ 2분 정도 걸림
+- 저장된 파일의 절대 경로가 stdout에 한 줄씩 나오므로, 그 파일을 Read 도구로 열어 결과를 확인함
+- 같은 이름 파일이 있으면 덮어쓰지 않고 `-v2`를 붙여 저장함(덮어쓰려면 `--overwrite`)
+- 종료 코드: 0 성공, 2 입력 오류, 3 설치·로그인 문제, 4 Codex 실행 실패, 5 이미지 없음, 6 시간 초과
+- 종료 코드 3이면 사용자에게 `codex login`(Sign in with ChatGPT)을 안내함
+- OpenAI나 다른 이미지 API 직접 호출, API 키 요구, 다른 이미지 생성 도구는 사용자가 따로 요청하지 않으면 쓰지 않음
+
 ## Lessons Learned
 > skill/agent 실행 중 확인된 시행착오와 교훈을 기록한다.
 > 모든 에이전트는 작업 전 이 섹션을 반드시 참고한다.
@@ -304,4 +322,4 @@ status
 
 ### plan
 - 진행 모드: 단계별 승인
-- 마지막 완료 Phase/Step: Phase 3/Step 2
+- 마지막 완료 Phase/Step: Phase 4/Step 1
