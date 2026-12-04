@@ -46,12 +46,12 @@
   <text x="492" y="117" font-size="12" font-weight="bold">2</text>
   <circle cx="230" cy="80" r="8" fill="#e67e22"/>
   <text x="242" y="85" font-size="12" font-weight="bold">15</text>
-  <circle cx="430" cy="336" r="8" fill="#e67e22"/>
-  <text x="442" y="341" font-size="12" font-weight="bold">23</text>
+  <circle cx="530" cy="400" r="8" fill="#e67e22"/>
+  <text x="541" y="405" font-size="12" font-weight="bold">3</text>
 
   <!-- 점: 그 밖의 후보(파랑) -->
-  <circle cx="530" cy="400" r="7" fill="#0066cc"/>
-  <text x="541" y="405" font-size="12">3</text>
+  <circle cx="430" cy="336" r="7" fill="#0066cc"/>
+  <text x="442" y="341" font-size="12">23</text>
   <circle cx="280" cy="400" r="7" fill="#0066cc"/>
   <text x="291" y="405" font-size="12">32</text>
   <circle cx="230" cy="400" r="7" fill="#0066cc"/>
@@ -84,8 +84,8 @@
   <text x="618" y="105" font-size="11">파랑 = 그 밖에 표를 받은 후보</text>
   <text x="600" y="128" font-size="12">2: 빠진 공간 권하기 + 남은 공간이 빈 칸으로 보이는 체크리스트 진행판 (B9·F7)</text>
   <text x="600" y="146" font-size="12">15: 퇴거 때 말 나오는 곳 먼저 보기 (B10·F2)</text>
-  <text x="600" y="164" font-size="12">23: 보내기 전에 집주인이 받을 화면 먼저 보기 (B2·F6)</text>
-  <text x="600" y="182" font-size="12">3: 사진에 상세 기록 + 흠 이름표 버튼 (B0·F8)</text>
+  <text x="600" y="164" font-size="12">3: 사진에 상세 기록 + 흠 이름표 버튼 (B0·F8)</text>
+  <text x="600" y="182" font-size="12">23: 보내기 전에 집주인이 받을 화면 먼저 보기 (B2·F6)</text>
   <text x="600" y="200" font-size="12">4: 사진에 찍은 시각 박기 (B1·F2)</text>
   <text x="600" y="218" font-size="12">32: 퇴거 날 미리보기 (B0·F3)</text>
   <text x="600" y="236" font-size="12">5: 사진 수정 금지 (B0·F2)</text>
