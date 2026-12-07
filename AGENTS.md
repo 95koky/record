@@ -323,5 +323,5 @@ status
 - create: Done
 
 ### plan
-- 진행 모드: 자동 진행
-- 마지막 완료 Phase/Step: Phase 4/Step 2
+- 진행 모드: 단계별 승인
+- 마지막 완료 Phase/Step: Phase 5/Step 1

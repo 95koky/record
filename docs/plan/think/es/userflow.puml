@@ -1,0 +1,59 @@
+@startuml
+!theme mono
+title 방증 유저플로우 연결도 (보드 단계: 입주 / 생활 / 퇴거)\n리뷰 반영본 (2026-12-07). [가정] 표시는 팀 결정 대기 기본안
+
+left to right direction
+
+actor "임차인" as tenant
+actor "임대인" as landlord
+
+rectangle "입주" as phase_in {
+  usecase "02. 입퇴거 정보 입력" as UF02
+  usecase "03. 입주 기록 촬영" as UF03
+  usecase "01. 회원가입·로그인\n(확정 직전·다시 들어올 때)" as UF01
+  usecase "04. 기록 확정·임대인에게 전달" as UF04
+  usecase "05. 임대인 열람·확인·이의" as UF05
+}
+
+rectangle "생활" as phase_live {
+  usecase "06. 추가 기록 (입주일부터 5일)" as UF06
+  usecase "07. 기록 보관·다시 보기" as UF07
+}
+
+rectangle "퇴거" as phase_out {
+  usecase "08. 퇴거 알림 (일정 파일)" as UF08
+  usecase "09. 기록 재확인·퇴거 비교" as UF09
+}
+
+tenant --> UF02
+landlord --> UF05
+
+UF02 --> UF03 : 로그인 없이 시작
+UF03 --> UF01 : 확정 직전 로그인
+UF01 --> UF04
+UF04 --> UF05 : 임차인이 직접 보낸 공유 링크
+UF04 --> UF08 : 확정 직후 일정 파일 받기
+UF04 --> UF06 : 입주일부터 5일 안
+UF06 --> UF05 : 2번째 전달 (같은 링크)
+UF04 --> UF07
+UF06 --> UF07
+UF07 --> UF01 : 다른 날 다시 들어올 때
+UF08 --> UF09 : 한 달 전 캘린더 알림 뒤 다시 들어옴
+
+note bottom of UF01
+  [가정] 로그인 시점 기본안: 확정 직전 로그인 (MVP정의 필수 2).
+  보드 원안(입주 첫 단계 회원가입)과 다름. 팀 결정 대기
+  (리뷰반영결과.md 팀 결정 대기 1번)
+end note
+
+note bottom of UF08
+  [가정] 퇴거 알림 기본안: 일정 파일(캘린더용 파일) 내려받기.
+  보드 원안(카톡·메일)은 이후 단계 후보. 팀 결정 대기 3번
+end note
+
+note bottom of UF09
+  [가정] 퇴거 비교 결과를 임대인에게
+  보내는 흐름은 MVP 범위에서 제외
+end note
+
+@enduml
