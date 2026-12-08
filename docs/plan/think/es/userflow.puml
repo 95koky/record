@@ -8,9 +8,9 @@ actor "임차인\n(임차인 앱)" as tenant
 actor "임대인\n(임대인 웹, 설치 없음)" as landlord
 
 rectangle "입주" as phase_in {
+  usecase "01. 회원가입·로그인\n(앱을 처음 열 때·다시 들어올 때)" as UF01
   usecase "02. 입퇴거 정보 입력" as UF02
   usecase "03. 입주 기록 촬영\n(앱 안 카메라로만)" as UF03
-  usecase "01. 회원가입·로그인\n(확정 직전·다시 들어올 때)" as UF01
   usecase "04. 기록 확정·임대인에게 전달" as UF04
   usecase "05. 임대인 열람·확인·이의\n(임대인 웹)" as UF05
 }
@@ -25,12 +25,12 @@ rectangle "퇴거" as phase_out {
   usecase "09. 기록 재확인·퇴거 비교" as UF09
 }
 
-tenant --> UF02 : 앱 설치 뒤 시작
+tenant --> UF01 : 앱 설치 뒤 처음 열 때
 landlord --> UF05
 
-UF02 --> UF03 : 로그인 없이 시작
-UF03 --> UF01 : 확정 직전 로그인
-UF01 --> UF04
+UF01 --> UF02 : 로그인한 뒤 기록 시작
+UF02 --> UF03
+UF03 --> UF04 : 찍는 대로 계정의 기록 초안에 저장
 UF04 --> UF05 : 임차인이 직접 보낸 공유 링크\n(웹으로 열림)
 UF04 --> UF08 : 확정 직후 퇴거 알림 예약
 UF04 --> UF06 : 입주일부터 5일 안
@@ -47,11 +47,11 @@ note top of tenant
 end note
 
 note bottom of UF01
-  로그인 시점: 확정 직전 로그인 (MVP정의 필수 2).
-  보드 원안(입주 첫 단계 회원가입)과 다름.
-  팀 결정 1번 확정 (2026-12-08).
-  로그인 전 초안은 이 휴대폰의 앱 안에만 있고
-  로그인 때 올림. 앱을 지우면 함께 사라짐
+  로그인 시점: 앱을 처음 열 때 로그인한 뒤 기록 시작
+  (팀 결정 1번 확정, PRD v1.4). 보드 원안과 같은 순서.
+  로그인 없이 찍는 기능은 없음.
+  확정 전 기록도 계정에 보관되어 앱을 다시 깔거나
+  휴대폰을 바꿔도 다시 로그인하면 이어짐
 end note
 
 note bottom of UF08
