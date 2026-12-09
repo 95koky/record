@@ -47,29 +47,37 @@
   const sname = id => SP[id].short || SP[id].name;
   const HOUSE = { addr: '서울 관악구 봉천로12길 34', short: '봉천로12길 34' };
   const LINK = 'bangjeung.kr/r/k7QmX2pa9LwV4tRz8nBc1yHd6sJf3uEq';
-  const T = { moveIn: '12월 9일', addUntil: '12월 14일', confirmed: '12월 9일 오후 3:42', sent: '12월 9일 오후 3:45', opened: '12월 9일 오후 7:12', answered: '12월 9일 오후 7:20' };
+  const T = { moveIn: '12월 9일', addUntil: '12월 14일', confirmed: '12월 9일 오후 3:42', sent: '12월 9일 오후 3:45', opened: '12월 9일 오후 7:12', answered: '12월 9일 오후 7:20', changed: '오후 7:31' };
 
   /* ---------- 화면 목록 ---------- */
+  /* n: 화면목록.md 번호(1 ~ 20). n이 없는 줄은 앞 화면에 딸린 중간 화면 */
   const STEPS = [
-    { ch: 1, id: 'welcome', t: '시작·카카오 로그인', s: 'REC-010 · 040', seed: 0 },
-    { ch: 1, id: 'house', t: '집 정보 2칸', s: 'REC-030', seed: 0 },
-    { ch: 1, id: 'home', t: '진행판', s: 'REC-060 · 100 · 120', seed: 1 },
-    { ch: 1, id: 'camera', t: '공간 촬영', s: 'REC-070', seed: 1 },
+    { ch: 1, n: 1, id: 'welcome', t: '앱 첫 화면·카카오 로그인', s: 'REC-010 · 040', seed: 0 },
+    { ch: 1, n: 2, id: 'house', t: '입주 정보 입력', s: 'REC-030', seed: 0 },
+    { ch: 1, n: 3, id: 'guide', t: '먼저 볼 곳 안내', s: 'REC-050', seed: 1 },
+    { ch: 1, n: 4, id: 'home', t: '진행판(기록 홈)', s: 'REC-060 · 100 · 120', seed: 1 },
+    { ch: 1, n: 5, id: 'camera', t: '공간 촬영', s: 'REC-070', seed: 1 },
     { ch: 1, id: 'spacecheck', t: '흠 있나요? 한 번 고르기', s: 'REC-060 · 110', seed: 2 },
-    { ch: 1, id: 'detail', t: '상세 기록(이름표·100자)', s: 'REC-090', seed: 3 },
-    { ch: 1, id: 'review', t: '최종확인', s: 'REC-130', seed: 4 },
-    { ch: 1, id: 'sealed', t: '확정·집주인에게 알리기', s: 'REC-140 · DLV-010 · 020', seed: 5 },
-    { ch: 1, id: 'status', t: '집주인 상태', s: 'DLV-090 · 100', seed: 6 },
-    { ch: 2, id: 'link', t: '링크 첫 화면(로그인 전)', s: 'DLV-040 · REC-020', seed: 6 },
-    { ch: 2, id: 'view', t: '기록 열람·응답', s: 'DLV-050 · 060 · 070', seed: 7 },
-    { ch: 2, id: 'answered', t: '응답 완료', s: 'DLV-060', seed: 8 },
-    { ch: 3, id: 'status2', t: '응답 도착', s: 'DLV-090', seed: 8 },
+    { ch: 1, n: 6, id: 'detail', t: '상세 기록', s: 'REC-090', seed: 3 },
+    { ch: 1, n: 7, id: 'review', t: '최종확인', s: 'REC-130', seed: 4 },
+    { ch: 1, n: 8, id: 'sealed', t: '확정 완료', s: 'REC-140', seed: 5 },
+    { ch: 1, n: 9, id: 'message', t: '메시지 초안·보내기', s: 'DLV-010 · 020', seed: 5 },
+    { ch: 1, n: 10, id: 'status', t: '집주인 상태 카드', s: 'DLV-030 · 090 · 100 · 110', seed: 6 },
+    { ch: 2, n: 16, id: 'link', t: '링크 첫 화면(로그인 전)', s: 'DLV-040', seed: 6 },
+    { ch: 2, n: 17, id: 'blocked', t: '카카오 로그인과 열 수 없음 안내', s: 'REC-020', seed: 6 },
+    { ch: 2, n: 18, id: 'view', t: '기록 열람', s: 'DLV-050 · 080', seed: 7 },
+    { ch: 2, n: 19, id: 'respond', t: '확인·다른 의견 남기기', s: 'DLV-060 · 070', seed: 7 },
+    { ch: 2, n: 20, id: 'answered', t: '응답 완료와 다시 보기', s: 'DLV-060', seed: 8 },
+    { ch: 3, id: 'status2', t: '응답 도착(상태 카드)', s: 'DLV-090', seed: 8 },
+    { ch: 3, n: 11, id: 'archive', t: '기록 모아 보기', s: 'REC-160', seed: 8 },
+    { ch: 3, n: 12, id: 'addrec', t: '추가 기록', s: 'REC-150', seed: 8 },
+    { ch: 3, n: 13, id: 'settings', t: '내 정보·설정', s: 'REC-170 · 180 · 190', seed: 8 },
     { ch: 3, id: 'notify', t: '퇴거 한 달 전 알림', s: 'REC-190', seed: 8 },
     { ch: 3, id: 'outhome', t: '퇴거 진행판', s: 'REC-200 · 210', seed: 9 },
-    { ch: 3, id: 'outcam', t: '퇴거 촬영(겹쳐 보기)', s: 'REC-200', seed: 9 },
-    { ch: 3, id: 'compare', t: '입주·퇴거 나란히 비교', s: 'REC-220 · 230', seed: 10 }
+    { ch: 3, n: 14, id: 'outcam', t: '퇴거 촬영', s: 'REC-200', seed: 9 },
+    { ch: 3, n: 15, id: 'compare', t: '입주·퇴거 나란히 비교', s: 'REC-220 · 230 · 240', seed: 10 }
   ];
-  const CHAPTERS = { 1: ['입주 기록', '임차인 앱'], 2: ['집주인 확인', '임대인 웹'], 3: ['퇴거 비교', '임차인 앱'] };
+  const CHAPTERS = { 1: ['입주 기록·알리기', '임차인 앱'], 2: ['집주인 확인', '임대인 웹'], 3: ['보관·퇴거 비교', '임차인 앱'] };
 
   const WHY = {
     welcome: ['로그인은 앱을 처음 열 때 한 번. 찍은 뒤에 로그인을 요구하지 않음', '첫 화면에 서비스가 지키는 세 가지(빠짐없이·잃어버리지 않게·알렸다는 것까지)만 둠', '이름·전화번호는 받지 않고 카카오 계정 구분 번호만 받음'],
@@ -79,11 +87,18 @@
     spacecheck: ['공간 상태를 찍기 전이 아니라 전체 사진을 찍은 직후에 물음', '흠 없음이면 바로 마침, 흠 있음이면 가까이 찍기로 이어짐', '필수 3곳에는 "해당 없음"이 없음', '확정 전에는 다시 찍기 가능'],
     detail: ['순서: 사진 → 짧은 글(100자) → 흠 이름표', '이름표 한 번만 눌러도 끝. 글은 건너뛰어도 됨', '냄새·작동 안 됨은 사진으로 알기 어려워 글을 권함(강제 아님)'],
     review: ['채운 곳·사진 수·흠 수를 한 화면에', '찍지 않은 선택 공간 목록을 한 번 확인해야 확정 버튼이 켜짐', '"확정 뒤에는 고칠 수 없어요"가 확정 버튼 바로 위에 있음', '덧붙이기 마지막 날을 날짜로 보여 줌'],
-    sealed: ['확정 화면과 보내기 화면을 하나로 합침. 잠근 직후 바로 알리기로 이어짐', '메시지는 고정 문구에 흠 목록만 채움. 사진·동호수·이름은 넣지 않음', '보내기는 휴대폰 공유하기로 내 손으로. 돌아오면 "보내셨나요?"를 물음'],
-    status: ['앱 맨 위에 집주인 상태. 보냄 → 열람 → 응답 3칸으로 지금 위치를 보여 줌', '"집주인이 봤다"가 아니라 "링크를 연 계정"으로 씀', '"링크에 문제가 있나요?"는 카드 아래 작은 글씨로 늘 있음', '"집주인 화면으로 보기"로 내 기록이 어떻게 보이는지 확인'],
+    guide: ['찍기 전에 한 번만 보는 화면. 퇴거 때 자주 다투는 곳 6가지를 짧게 보여 줌', '어느 공간에서 볼지 함께 적어 찍는 순서와 이어지게 함', '"다시 보지 않기" 대신 진행판에서 언제든 다시 열 수 있음', '"이것만 보면 안전" 같은 약속하는 말은 쓰지 않음'],
+    sealed: ['잠갔다는 사실과 확정 시각(방증 서버 시각)을 가장 크게', '확정 뒤에 할 수 있는 일은 "덧붙이기"뿐이고 마지막 날을 날짜로 보여 줌', '다음 할 일은 하나, "집주인에게 알리기". 나중에 보내도 됨'],
+    message: ['메시지는 고정 문구에 흠 목록만 채움(최대 10건, 넘으면 "외 n건")', '사진·동호수·내 이름은 넣지 않음. 보낸 사람은 "새로 입주한 분"', '보내기는 휴대폰 공유하기로 내 손으로. 돌아오면 "보내셨나요?"를 물음'],
+    status: ['앱 맨 위에 집주인 상태. 보냄 → 열람 → 응답 3칸으로 지금 위치를 보여 줌', '"집주인이 봤다"가 아니라 "링크를 연 계정"으로 씀', '"링크에 문제가 있나요?"에서 새 링크 만들기·열람 계정 풀기', '"집주인 화면 보기"로 내 기록이 어떻게 보이는지 확인(16 ~ 18번을 다시 씀)'],
     link: ['로그인 전 화면에는 집 안 사진이 없고 동·호수를 가림', 'PRD 확정 6줄을 위에서 아래 순서 그대로. 카카오 로그인 버튼이 마지막', '첫 줄(보낸 사람·집)만 크게 보여 무슨 링크인지 바로 알게 함'],
-    view: ['공간마다 사진·흠·응답 버튼을 한 묶음으로', '버튼 이름은 "받아 보았어요(내용 동의 아님)"와 "다른 의견 남기기"만', '맨 아래에서 남은 곳을 한 번에 응답할 수 있음', '다른 의견에는 글 300자와 사진첩 사진을 붙일 수 있음'],
-    answered: ['남긴 응답은 지워지지 않음. 바꾸면 새 줄로 쌓임', '응답하면 임차인 앱에 바로 보인다는 것을 알려 줌'],
+    blocked: ['열 수 없는 까닭을 두 가지로 나눠 각각 다음 할 일을 알려 줌', '다른 계정이 먼저 연 경우: 보낸 분께 "열람 계정 풀기"를 부탁하면 됨', '닫힌 링크: 새 링크를 받았으면 그 링크로', '집 안 사진·주소는 이 화면에도 보이지 않음'],
+    view: ['공간마다 사진과 흠을 위에서 아래로 읽기만 하는 화면', '입주 날 확정분과 나중에 덧붙인 "추가 기록"을 색과 글로 나눠 보여 줌', '응답 버튼은 다음 화면에 모아 둠. 다 본 뒤 맨 아래 버튼으로 넘어감'],
+    respond: ['공간마다 버튼 두 개: "받아 보았어요(내용 동의 아님)", "다른 의견 남기기"', '"인정"·"승인" 같은 말은 쓰지 않음', '맨 아래에서 남은 곳을 한 번에 받아 보았어요로 남길 수 있음', '다른 의견에는 글 300자와 사진첩 사진을 붙일 수 있음'],
+    answered: ['남긴 응답은 지워지지 않음. 바꾸면 새 줄로 쌓이고 이전 응답도 함께 보임', '"바꾸기"는 있지만 "지우기"는 없음', '응답하면 임차인 앱에 바로 보인다는 것을 알려 줌'],
+    archive: ['확정한 기록을 공간별 사진첩처럼 다시 보는 곳', '사진을 누르면 크게 보고 흠 이름표·메모·보관 시각을 확인', '추가 기록은 따로 묶어 "입주 n일째"를 붙임', '퇴거 기록을 확정하면 여기서 비교로 바로 감'],
+    addrec: ['확정한 입주 기록은 그대로 두고 따로 덧붙임. 입주 5일째 날까지', '살아 보니 보이는 흠(물 샘·작동 안 됨 등)을 위한 칸', '앱 카메라로만 찍고, 늦게 남긴 까닭은 고르거나 짧게 적음(선택)', '집주인 화면에도 "추가 기록"으로 따로 보임'],
+    settings: ['퇴거 예정일을 바꾸면 휴대폰 알림을 다시 맞춤', '알림을 처음 켤 때 휴대폰의 허락 요청이 뜸', '탈퇴하면 기록과 사진을 지우며 되살릴 수 없다고 두 번 알림', '보관 기간·지우는 범위는 팀 결정 10번 대기(공개 운영 전에 정함)'],
     status2: ['응답이 오면 상태 카드가 공간별 응답과 다른 의견 글을 보여 줌', '무응답을 동의로 표시하지 않음', '응답 뒤에는 새 링크 만들기·열람 계정 풀기가 막힘'],
     notify: ['서버가 보내는 알림이 아니라 앱이 미리 예약해 둔 휴대폰 알림', '퇴거 한 달 전과 퇴거 당일 두 번'],
     outhome: ['입주 때 흠을 남긴 곳이 맨 위에 옴', '공간 이름은 입주 때와 같아 짝지을 수 있음', '퇴거 기록도 확정하면 잠김(입주 기록과 따로)'],
@@ -102,7 +117,11 @@
       naChecked: false,
       confirmed: false,
       sent: null,
-      ll: { opened: false, ans: {}, notes: {} },
+      ll: { opened: false, ans: {}, notes: {}, hist: {} },
+      adds: [],
+      draft: null,
+      blk: 'other',
+      noti: false,
       preview: false,
       out: { sp: { entry: [], room: [], bath: [] }, confirmed: false, ghost: true, cur: 'room', kind: 'full' },
       cmp: 'room',
@@ -115,7 +134,7 @@
   }
   function seed(level) {
     S = fresh();
-    if (level >= 1) S.house = { addr: HOUSE.addr, moveIn: '2026-12-09', moveOut: '', showOut: false };
+    if (level >= 1) S.house = { addr: HOUSE.addr, moveIn: '2026-12-09', moveOut: '2028-12-09', showOut: true };
     if (level >= 2) { addPhoto('entry', 'full'); S.cur = { space: 'entry', kind: 'full', photo: 0 }; }
     if (level >= 3) {
       S.sp.entry.status = 'ok';
@@ -131,7 +150,10 @@
     }
     if (level >= 5) { S.naChecked = true; S.confirmed = true; }
     if (level >= 6) S.sent = { via: '카카오톡', at: T.sent };
-    if (level >= 7) S.ll.opened = true;
+    if (level >= 7) {
+      S.ll.opened = true;
+      S.adds = [{ space: 'window', img: 'flaw-wall', tag: '기타', memo: '비 온 뒤 창틀 아래로 물이 샘', reason: '살아 보니 알게 됨', day: 3 }];
+    }
     if (level >= 8) {
       S.ll.ans = { entry: 'ack', room: 'ack', bath: 'op' };
       S.ll.notes = { bath: '입주 전 청소 때는 곰팡이가 없었던 것으로 압니다. 사진 붙여요.' };
@@ -211,8 +233,29 @@
         : `<button class="row mt20 small" style="color:var(--primary);font-weight:600" onclick="A.set('house.showOut',true)">${ic('plus')}퇴거 예정일도 넣기 (선택)</button>`}
     </div></div>
     <div class="dock"><div class="hint">${ok ? '찍는 대로 계정에 보관돼요' : '주소와 입주일을 눌러 채워 보세요'}</div>
-      <button class="btn primary" ${ok ? '' : 'disabled'} onclick="A.go('home')">기록 시작</button></div>`;
+      <button class="btn primary" ${ok ? '' : 'disabled'} onclick="A.go('guide')">기록 시작</button></div>`;
   };
+
+  const LOOK = [
+    ['벽지 얼룩·찍힘', '방', '가구 놓을 자리, 콘센트 주변'],
+    ['바닥 긁힘·들뜸', '방', '방 가운데와 문 앞'],
+    ['실리콘 곰팡이', '욕실', '세면대·욕조 둘레, 천장 모서리'],
+    ['배수구 물 빠짐', '욕실', '세면대·바닥 배수구에 물 부어 보기'],
+    ['도어락·문 손잡이', '현관', '열고 닫아 보며 작동 확인'],
+    ['창틀 곰팡이·결로', '창문(선택)', '창틀 아래쪽과 방충망']
+  ];
+  R.guide = () => `${statusbar()}${appbar('', S.confirmed ? 'home' : 'house')}
+    <div class="view"><div class="pad">
+      <div class="eyebrow mt8">찍기 전에 1분</div>
+      <div class="h2 mt4">퇴거 때 자주<br>이야기가 나오는 곳이에요</div>
+      <p class="small mt8">찍을 때 이 부분은 가까이 한 번 더 봐 두세요.</p>
+      <div class="lines mt20" style="box-shadow:none;border:1px solid var(--line)">${LOOK.map((l, k) => `<div class="line"><div class="thumb" style="background:var(--primary-soft);color:var(--primary);font-weight:800;display:grid;place-items:center">${k + 1}</div>
+        <div><b>${l[0]}</b><div class="sm">${l[2]}</div></div><span class="chip">${l[1]}</span></div>`).join('')}</div>
+      <div class="note plain mt12">${ic('info')}<span>흔한 예시예요. 집마다 다를 수 있으니 눈에 띄는 곳은 모두 남겨 두세요</span></div>
+      <div style="height:16px"></div>
+    </div></div>
+    <div class="dock"><div class="hint">진행판에서 언제든 다시 볼 수 있어요</div>
+      <button class="btn primary" onclick="A.go('home')">${ic('camera')}알겠어요, 찍으러 가기</button></div>`;
 
   function spaceRow(s, isNext) {
     const st = S.sp[s.id], ph = st.photos, f = filled(s.id);
@@ -252,6 +295,7 @@
         <div class="progress"><div class="label"><b>필수 3곳 중 <em>${done}곳</em> 채움</b><span class="tiny">사진 ${allPhotos()}장</span></div>
           <div class="segs">${REQ.map(s => `<span class="seg ${filled(s.id) ? 'on' : ''}"></span>`).join('')}</div></div>
       </div>
+      <button class="note plain" style="margin:12px 20px 0;width:calc(100% - 40px);text-align:left" onclick="A.go('guide')">${ic('info')}<span>먼저 볼 곳 6가지 다시 보기</span></button>
       <div class="sect"><h3>필수 3곳<span class="tiny">어느 곳이든 먼저 찍어도 돼요</span></h3>
         <div class="spaces">${REQ.map(s => spaceRow(s, nx && nx.id === s.id)).join('')}</div></div>
       <div class="sect" style="padding-bottom:20px"><h3>더 남길 곳 (선택)</h3>${optHtml}</div>
@@ -261,6 +305,18 @@
 
   R.camera = () => {
     const c = S.cur, s = SP[c.space], ph = S.sp[c.space].photos;
+    if (c.mode === 'add') return `<div class="cam">${statusbar(true)}
+      <div class="top"><button class="iconbtn" onclick="A.go('addrec')" aria-label="닫기">${ic('x')}</button>
+        <div class="ttl">추가 기록 · ${sname(c.space)}</div><div class="count">입주 3일째</div></div>
+      <div class="finder"><img src="${img(s.close)}" alt="">
+        <div class="frame"><i></i><i></i><i></i><i></i></div>
+        <div class="camtip">새로 보인 흠이 화면 가운데 오게</div>
+        <div class="camprivacy">${ic('info')}얼굴·우편물·서류가 찍히지 않게</div>
+        <div class="flash" id="flash"></div>
+      </div>
+      <div class="camctl"><div class="kinds"><button class="on">가까이</button></div>
+        <div class="shutrow"><span></span><button class="shutter" onclick="A.snap()" aria-label="찍기"><span></span></button><span></span></div>
+      </div></div><div class="homebar light"></div>`;
     const scene = c.kind === 'full' ? s.img : s.close;
     const last = ph[ph.length - 1];
     const hasFull = ph.some(p => p.kind === 'full');
@@ -362,8 +418,21 @@
       <div class="row mt12" style="justify-content:center;gap:6px"><span class="chip">${ic('camera')}사진 ${allPhotos()}장</span><span class="chip">${ic('flaw')}흠 ${flawCount()}건</span></div>
     </div>
     <div class="pad mt16">
-      <div class="h3">이제 집주인에게 알려 두세요</div>
-      <p class="small mt4">집주인이 링크를 열면 열람한 기록이 남아요.</p>
+      <div class="lines" style="box-shadow:none;border:1px solid var(--line)">
+        <div class="line"><div class="thumb" style="display:grid;place-items:center;color:var(--primary)">${ic('lock')}</div><div><b>사진과 입주일은 이제 고칠 수 없어요</b><div class="sm">내 계정에 잠긴 채로 보관돼요</div></div><span></span></div>
+        <div class="line"><div class="thumb" style="display:grid;place-items:center;color:var(--primary)">${ic('plus')}</div><div><b>${T.addUntil}까지 덧붙이기만 가능</b><div class="sm">살아 보니 보이는 흠은 따로 붙여요</div></div><span></span></div>
+        <div class="line"><div class="thumb" style="display:grid;place-items:center;color:var(--primary)">${ic('share')}</div><div><b>다음 할 일: 집주인에게 알리기</b><div class="sm">링크를 열면 열람한 기록이 남아요</div></div><span></span></div>
+      </div>
+      <div style="height:16px"></div>
+    </div></div>
+    <div class="dock"><div class="btns">
+      <button class="btn primary" onclick="A.go('message')">${ic('share')}집주인에게 알리기</button>
+      <button class="btn ghost" onclick="A.later()">나중에 보내기</button></div></div>`;
+
+  R.message = () => `${statusbar()}${appbar('집주인에게 알리기', 'sealed')}
+    <div class="view"><div class="pad">
+      <div class="h3 mt8">이 메시지를 보내요</div>
+      <p class="small mt4">고정 문구에 내가 남긴 흠만 채웠어요.</p>
       <div class="bubble mt12">안녕하세요, 새로 입주한 분이 보냈어요.
 ${HOUSE.addr} ${T.moveIn} 입주 기록을 공유드려요. 퇴거 정산 때 같이 꺼내 볼 수 있게 남겨 두었어요.
 
@@ -394,15 +463,15 @@ ${flawLines()}
     const hasOp = Object.values(S.ll.ans).includes('op');
     const now = stage === 0 ? '아직 안 보냄' : stage === 1 ? '보냄 · 아직 열람 안 함' : stage === 2 ? '열람함 · 응답 기다리는 중 (열람 1일째)' : hasOp ? '다른 의견이 있어요' : '링크를 연 계정이 받아 보았어요';
     let body;
-    if (stage === 0) body = `<p class="small mt8">집주인에게 링크를 보내면 열람 여부가 여기에 보여요.</p><button class="btn primary mt12" onclick="A.go('sealed')">${ic('share')}보내기</button>`;
+    if (stage === 0) body = `<p class="small mt8">집주인에게 링크를 보내면 열람 여부가 여기에 보여요.</p><button class="btn primary mt12" onclick="A.go('message')">${ic('share')}보내기</button>`;
     else {
       body = tracker(stage);
-      if (stage === 1) body += `<p class="tiny mt12">${T.sent} ${S.sent.via}로 보냈다고 남김</p>`;
+      if (stage === 1) body += `<p class="tiny mt12">${T.sent} ${S.sent.via}로 보냈다고 남김</p><button class="testjump" onclick="A.go('link')">시험용 · 집주인이 링크를 열었다고 치고 넘어가기 →</button>`;
       if (stage >= 2) body += `<p class="tiny mt12">링크를 연 카카오 계정이 열람함 (실제 집주인인지는 확인하지 않음)</p>`;
       if (stage === 3) body += `<div class="resp">${REQ.map(s => {
         const a = S.ll.ans[s.id];
         return `<div class="r"><b>${sname(s.id)}</b>${a === 'ack' ? `<span class="chip navy">${ic('check')}받아 보았어요</span>` : a === 'op' ? `<span class="chip flaw">${ic('msg')}다른 의견</span>` : '<span class="chip">응답 없음</span>'}
-          ${a === 'op' && S.ll.notes[s.id] ? `<p>“${esc(S.ll.notes[s.id])}”</p>` : ''}</div>`;
+          ${a === 'op' && S.ll.notes[s.id] ? `<p>“${esc(S.ll.notes[s.id])}”</p>` : ''}${(S.ll.hist[s.id] || []).map(x => `<p class="old">이전: ${x.a === 'ack' ? '받아 보았어요' : '다른 의견'} · ${x.at}</p>`).join('')}</div>`;
       }).join('')}</div><p class="tiny mt8">받아 보았어요는 내용에 동의한다는 뜻이 아니에요</p>`;
       body += `<div class="acts"><button class="btn small line" style="width:100%" onclick="A.share()">${ic('share')}다시 보내기</button><button class="btn small secondary" style="width:100%" onclick="A.preview()">${ic('eye')}집주인 화면 보기</button></div>
         <button class="trouble" onclick="A.trouble()">링크에 문제가 있나요?</button>`;
@@ -416,16 +485,86 @@ ${flawLines()}
     <div class="view sub">
       <div class="homehead" style="padding-bottom:14px"><div class="eyebrow">입주 기록 · 확정됨</div><div class="addr">${HOUSE.short}</div></div>
       <div class="pad mt12">${statusCard()}
-        <div class="card pad16 mt12"><div class="locked"><span class="ic">${ic('lock')}</span><div style="flex:1"><b style="font-size:15px">내 입주 기록</b><div class="tiny">${T.confirmed} 확정 · 고칠 수 없게 잠김</div></div>${ic('right')}</div>
-          <div class="strip mt12">${thumbs}</div></div>
-        ${after ? `<div class="card pad16 mt12"><div class="locked"><span class="ic">${ic('bell')}</span><div style="flex:1"><b style="font-size:15px">퇴거 알림 예약됨</b><div class="tiny">퇴거 한 달 전·당일에 휴대폰이 알려 줘요</div></div><button class="btn small secondary" onclick="A.go('notify')">2년 뒤로</button></div></div>`
-        : `<div class="card pad16 mt12"><div class="locked"><span class="ic">${ic('plus')}</span><div style="flex:1"><b style="font-size:15px">살아 보니 보이는 흠</b><div class="tiny">${T.addUntil}까지 사진을 덧붙일 수 있어요</div></div><button class="btn small secondary" onclick="A.toast('추가 기록은 이번 범위 밖이에요')">덧붙이기</button></div></div>`}
+        <button class="card pad16 mt12" style="display:block;width:100%;text-align:left" onclick="A.go('archive')"><div class="locked"><span class="ic">${ic('lock')}</span><div style="flex:1"><b style="font-size:15px">내 입주 기록</b><div class="tiny">${T.confirmed} 확정 · 고칠 수 없게 잠김${S.adds.length ? ` · 추가 기록 ${S.adds.length}건` : ''}</div></div>${ic('right')}</div>
+          <div class="strip mt12">${thumbs}</div></button>
+        <div class="card pad16 mt12"><div class="locked"><span class="ic">${ic('plus')}</span><div style="flex:1"><b style="font-size:15px">살아 보니 보이는 흠</b><div class="tiny">${T.addUntil}까지 사진을 덧붙일 수 있어요</div></div><button class="btn small secondary" onclick="A.addStart()">덧붙이기</button></div></div>
+        ${after ? `<div class="card pad16 mt12"><div class="locked"><span class="ic">${ic('bell')}</span><div style="flex:1"><b style="font-size:15px">퇴거 알림 예약됨</b><div class="tiny">퇴거 한 달 전·당일에 휴대폰이 알려 줘요</div></div><button class="btn small secondary" onclick="A.go('notify')">2년 뒤로</button></div></div>` : ''}
         <div style="height:16px"></div>
       </div></div>
-    <div class="tabbar"><button class="on">${ic('home')}홈</button><button onclick="A.toast('기록 모아 보기는 이번 범위 밖이에요')">${ic('image')}기록</button><button onclick="A.toast('내 정보는 이번 범위 밖이에요')">${ic('user')}내 정보</button></div>`;
+    ${tabbar('home')}`;
+  }
+  function tabbar(on) {
+    const home = ansCount() ? 'status2' : 'status';
+    return `<div class="tabbar"><button class="${on === 'home' ? 'on' : ''}" onclick="A.go('${home}')">${ic('home')}홈</button><button class="${on === 'rec' ? 'on' : ''}" onclick="A.go('archive')">${ic('image')}기록</button><button class="${on === 'me' ? 'on' : ''}" onclick="A.go('settings')">${ic('user')}내 정보</button></div>`;
   }
   R.status = () => statusScreen(false);
   R.status2 = () => statusScreen(true);
+
+  /* 11 기록 모아 보기 */
+  R.archive = () => {
+    const sp = SPACES.filter(s => filled(s.id));
+    return `${statusbar()}
+    <div class="view sub">
+      <div class="homehead" style="padding-bottom:14px"><div class="eyebrow">기록 모아 보기</div><div class="addr">${HOUSE.short}</div>
+        <div class="meta"><span class="chip navy">${ic('lock')}입주 ${T.confirmed.replace(' 오후 3:42', '')} 확정</span><span class="chip">${ic('camera')}사진 ${allPhotos() + S.adds.length}장</span></div></div>
+      ${S.out.confirmed ? `<div class="pad mt12"><button class="card pad16" style="display:block;width:100%;text-align:left" onclick="A.go('compare')"><div class="locked"><span class="ic">${ic('refresh')}</span><div style="flex:1"><b style="font-size:15px">퇴거 기록 · 28년 12월 9일 확정</b><div class="tiny">입주·퇴거 나란히 비교 보기</div></div>${ic('right')}</div></button></div>` : ''}
+      ${sp.map(s => `<div class="sect"><h3>${s.name}<span class="tiny">${S.sp[s.id].photos.length}장</span></h3>
+        <div class="pgrid">${S.sp[s.id].photos.map((p, k) => `<button class="photo" onclick="A.viewer('${s.id}',${k})"><img src="${img(p.img)}" alt=""><span class="badge">${p.kind === 'full' ? '전체' : (p.tag || '가까이')}</span></button>`).join('')}</div></div>`).join('')}
+      ${S.adds.length ? `<div class="sect"><h3>추가 기록<span class="tiny">확정 뒤 덧붙임</span></h3>
+        <div class="pgrid">${S.adds.map((a, k) => `<button class="photo" onclick="A.viewer('add',${k})"><img src="${img(a.img)}" alt=""><span class="badge add">입주 ${a.day}일째</span></button>`).join('')}</div></div>` : ''}
+      <div style="height:20px"></div>
+    </div>${tabbar('rec')}`;
+  };
+
+  /* 12 추가 기록 */
+  const REASONS = ['살아 보니 알게 됨', '입주 날엔 못 봄', '써 보고 알게 됨'];
+  R.addrec = () => {
+    const d = S.draft;
+    return `${statusbar()}${appbar('추가 기록', ansCount() ? 'status2' : 'status')}
+    <div class="view"><div class="pad">
+      <div class="deadline mt8"><span class="small">입주 3일째 · 덧붙이기 마지막 날</span><b>${T.addUntil}</b></div>
+      <p class="small mt12">확정한 입주 기록은 그대로 두고, 이 사진은 <b style="color:var(--ink)">추가 기록</b>으로 따로 붙어요.</p>
+      <div class="field mt20"><label>어느 곳인가요?</label>
+        <div class="tags">${SPACES.map(s => `<button class="tag ${d.space === s.id ? 'on' : ''}" onclick="A.draft('space','${s.id}')">${d.space === s.id ? ic('check') : ''}${sname(s.id)}</button>`).join('')}</div></div>
+      <div class="field mt20"><label>사진 <em>앱 카메라로만</em></label>
+        ${d.img ? `<div class="photo" style="aspect-ratio:4/3"><img src="${img(d.img)}" alt=""><span class="badge add">추가 · 입주 3일째</span><span class="time">${ic('check')}계정에 보관됨</span></div>
+          <button class="tiny mt8 row" style="color:var(--ink-2)" onclick="A.addShoot()">${ic('refresh')}다시 찍기</button>`
+        : `<button class="input empty" style="height:96px;justify-content:center;flex-direction:column;gap:4px" onclick="A.addShoot()">${ic('camera')}눌러서 찍기</button>`}</div>
+      ${d.img ? `<div class="field mt16"><label>흠 이름표 <em>하나만 눌러도 돼요</em></label>
+        <div class="tags">${TAGS.map(t => `<button class="tag ${d.tag === t ? 'on' : ''}" onclick="A.draft('tag','${t}')">${d.tag === t ? ic('check') : ''}${t}</button>`).join('')}</div></div>
+      <div class="field mt16"><label>늦게 남긴 까닭 <em>선택</em></label>
+        <div class="tags">${REASONS.map(t => `<button class="tag ${d.reason === t ? 'on' : ''}" onclick="A.draft('reason','${t}')">${d.reason === t ? ic('check') : ''}${t}</button>`).join('')}</div>
+        <textarea class="textarea mt8" maxlength="100" placeholder="예: 비 온 뒤 창틀 아래로 물이 샘" oninput="A.addMemo(this)">${esc(d.memo)}</textarea>
+        <div class="counter"><span id="cnt">${d.memo.length}</span>/100</div></div>` : ''}
+      <div class="note plain mt12">${ic('eye')}<span>집주인 화면에도 "추가 기록 · 입주 3일째"로 따로 보여요</span></div>
+      <div style="height:16px"></div>
+    </div></div>
+    <div class="dock"><button class="btn primary" ${d.img ? '' : 'disabled'} onclick="A.addSave()">추가 기록 남기기</button></div>`;
+  };
+
+  /* 13 내 정보·설정 */
+  R.settings = () => {
+    const row = (icn, t, sub, right, on) => `<button class="setrow" ${on ? `onclick="${on}"` : ''}><span class="ic">${ic(icn)}</span><div><b>${t}</b>${sub ? `<span>${sub}</span>` : ''}</div>${right || ic('right')}</button>`;
+    return `${statusbar()}
+    <div class="view sub">
+      <div class="homehead" style="padding-bottom:16px"><div class="eyebrow">내 정보</div>
+        <div class="locked mt8"><span class="ic" style="background:var(--kakao);color:var(--kakao-ink)">${ic('msg')}</span><div><b style="font-size:16px">카카오 계정으로 로그인됨</b><div class="tiny">이름·전화번호는 받지 않았어요</div></div></div></div>
+      <div class="sect"><h3>내 집</h3><div class="setlist">
+        ${row('pin', HOUSE.addr, '입주 2026년 12월 9일 · 고칠 수 없음', '<span></span>')}
+        ${row('cal', '퇴거 예정일', S.house.moveOut ? '2028년 12월 9일' : '아직 안 넣음', `<span class="tiny" style="color:var(--primary);font-weight:700">바꾸기</span>`, "A.moveOut()")}
+      </div></div>
+      <div class="sect"><h3>알림</h3><div class="setlist">
+        ${row('bell', '퇴거 알림', '한 달 전·당일, 휴대폰에 미리 맞춰 둬요', `<span class="switch ${S.noti ? 'on' : ''}"><i></i></span>`, "A.noti()")}
+      </div></div>
+      <div class="sect"><h3>도움</h3><div class="setlist">
+        ${row('shield', '개인정보 처리방침', '', '', "A.privacy()")}
+        ${row('msg', '문의하기', '링크·기록에 문제가 있을 때', '', "A.toast('문의 창을 열었어요(시험용)')")}
+        ${row('left', '로그아웃', '', '<span></span>', "A.toast('로그아웃은 시험에서 막아 두었어요')")}
+      </div></div>
+      <div class="pad mt8"><button class="btn ghost" style="color:var(--danger)" onclick="A.leave()">탈퇴하고 기록 지우기</button></div>
+      <div style="height:16px"></div>
+    </div>${tabbar('me')}`;
+  };
 
   R.link = () => `${statusbar()}${browser()}
     <div class="view">
@@ -439,24 +578,49 @@ ${flawLines()}
         <div class="sixline"><span class="ic">${ic('info')}</span><p>로그인은 카카오 계정 기준이며, 방증은 실제 집주인인지 확인하지 않아요</p></div>
       </div>
       <div class="pad mt8"><button class="btn kakao" onclick="A.kakao()">${ic('msg')}카카오로 로그인하고 보기</button></div>
-      <div class="webfoot"><a>개인정보 처리방침</a><a>문의하기</a></div>
+      <div class="webfoot"><a onclick="A.privacy()">개인정보 처리방침</a><a>문의하기</a></div>
       <div style="height:24px"></div>
     </div>`;
 
+  /* 17 열 수 없음 안내 */
+  R.blocked = () => {
+    const other = S.blk === 'other';
+    return `${statusbar()}${browser()}
+    <div class="view">
+      <div class="webhead"><div class="logo"><span class="mark">${ic('shield')}</span>방증</div><span class="chip for">집주인용</span></div>
+      <div class="segtabs mt16"><button class="${other ? 'on' : ''}" onclick="A.set('blk','other')">다른 계정이 연 링크</button><button class="${other ? '' : 'on'}" onclick="A.set('blk','revoked')">닫힌 링크</button></div>
+      <div class="sealhead" style="padding-top:28px"><div class="sealicon" style="background:var(--bg-sub);color:var(--ink-2);box-shadow:0 0 0 8px var(--bg-sub)">${ic(other ? 'user' : 'link')}</div>
+        <div class="h2">${other ? '이 기록은 다른 카카오 계정에<br>열려 있어요' : '보내신 분이 닫은 링크예요'}</div>
+        <p class="small mt8" style="padding:0 8px">${other ? '처음 로그인한 카카오 계정 1개에서만 열려요. 지금 로그인한 계정은 그 계정이 아니에요.' : '보내신 분이 새 링크를 만들어 이 링크는 더 이상 열리지 않아요.'}</p></div>
+      <div class="pad mt8"><div class="lines" style="box-shadow:none;border:1px solid var(--line)">
+        ${other ? `<div class="line"><div class="thumb" style="display:grid;place-items:center;color:var(--primary)">${ic('msg')}</div><div><b>받으실 분이 맞다면</b><div class="sm">보내신 분께 "열람 계정 풀기"를 부탁해 주세요. 같은 링크로 다시 열 수 있어요</div></div><span></span></div>
+          <div class="line"><div class="thumb" style="display:grid;place-items:center;color:var(--primary)">${ic('user')}</div><div><b>계정을 잘못 골랐다면</b><div class="sm">처음 로그인한 카카오 계정으로 다시 로그인해 주세요</div></div><span></span></div>`
+        : `<div class="line"><div class="thumb" style="display:grid;place-items:center;color:var(--primary)">${ic('link')}</div><div><b>새 링크를 받으셨나요?</b><div class="sm">가장 최근에 받은 메시지의 링크로 열어 주세요</div></div><span></span></div>
+          <div class="line"><div class="thumb" style="display:grid;place-items:center;color:var(--primary)">${ic('msg')}</div><div><b>받은 링크가 이것뿐이라면</b><div class="sm">보내신 분께 새 링크를 부탁해 주세요</div></div><span></span></div>`}
+      </div>
+      <p class="tiny mt12">집 안 사진과 주소는 열 수 있는 계정에만 보여요</p></div>
+      <div class="webfoot"><a onclick="A.privacy()">개인정보 처리방침</a><a>문의하기</a></div>
+    </div>
+    ${other ? `<div class="dock"><button class="btn kakao" onclick="A.kakao()">${ic('msg')}다른 카카오 계정으로 로그인</button></div>` : ''}`;
+  };
+
+  const ansLabel = a => a === 'ack' ? '받아 보았어요 (내용 동의 아님)' : '다른 의견 남김';
   function rsect(s) {
-    const ph = S.sp[s.id].photos, a = S.ll.ans[s.id], pv = S.preview;
+    const ph = S.sp[s.id].photos;
     const fl = ph.filter(p => p.kind === 'close');
+    const adds = S.adds.filter(a => a.space === s.id);
     const grid = ph.map(p => `<div class="photo ${ph.length === 1 ? 'wide' : ''}"><img src="${img(p.img)}" alt=""><span class="badge">${p.kind === 'full' ? '전체' : '가까이'}</span></div>`).join('');
     const notes = fl.map(p => `<div class="flawnote"><span class="chip flaw">${ic('flaw')}${p.tag || '흠 사진'}</span><span class="small">${esc(p.memo || '')}</span></div>`).join('');
-    let ans;
-    if (a && !pv) ans = `<div class="ansdone">${a === 'ack' ? `${ic('check')}<b>받아 보았어요</b><span class="tiny">내용 동의 아님</span>` : `${ic('msg')}<b>다른 의견을 남겼어요</b>`}<button onclick="A.opinion('${s.id}')">바꾸기</button></div>`;
-    else ans = `<div class="ansrow"><button class="btn line" ${pv ? 'disabled' : ''} onclick="A.ack('${s.id}')" style="flex-direction:column;gap:0;line-height:1.25">받아 보았어요<span style="font-size:11px;font-weight:500">(내용 동의 아님)</span></button><button class="btn line" ${pv ? 'disabled' : ''} onclick="A.opinion('${s.id}')">다른 의견 남기기</button></div>`;
+    const addHtml = adds.map(a => `<div class="addblock"><div class="hd"><span class="chip add">${ic('plus')}추가 기록 · 입주 ${a.day}일째</span><span class="tiny">입주 날 확정분과 따로</span></div>
+      <div class="pgrid"><div class="photo wide"><img src="${img(a.img)}" alt=""><span class="badge add">추가</span></div></div>
+      <div class="flawnote"><span class="chip flaw">${ic('flaw')}${a.tag || '흠 사진'}</span><span class="small">${esc(a.memo || '')}${a.reason ? ` · ${a.reason}` : ''}</span></div></div>`).join('');
     return `<div class="rsect"><div class="hd"><b>${s.name}</b>${fl.length ? `<span class="chip flaw">흠 ${fl.length}건</span>` : `<span class="chip ok">${ic('check')}흠 없음</span>`}</div>
-      <div class="pgrid">${grid}</div>${notes}${ans}</div>`;
+      <div class="pgrid">${grid}</div>${notes}${addHtml}</div>`;
   }
 
+  /* 18 기록 열람 (읽기만) */
   R.view = () => {
-    const pv = S.preview, left = REQ.filter(s => !S.ll.ans[s.id]).length;
+    const pv = S.preview, done = ansCount();
     const extra = SPACES.filter(s => !s.req && filled(s.id));
     return `${statusbar()}${pv ? '' : browser()}
     ${pv ? `<div class="previewbar">${ic('eye')}내 기록이에요. 집주인에게는 이렇게 보여요<button onclick="A.endPreview()">닫기</button></div>` : ''}
@@ -464,26 +628,50 @@ ${flawLines()}
       <div class="rechead" style="background:#fff">
         <div class="eyebrow">새로 입주한 분의 입주 기록</div>
         <div class="h2 mt4">${HOUSE.addr}</div>
-        <div class="meta"><span class="chip">${ic('cal')}입주 ${T.moveIn}</span><span class="chip navy">${ic('lock')}${T.confirmed} 확정</span></div>
-        <div class="note mt12">${ic('info')}<span>확인 버튼은 받아 보았다는 뜻이에요. 내용에 동의한다는 뜻이 아니에요</span></div>
+        <div class="meta"><span class="chip">${ic('cal')}입주 ${T.moveIn}</span><span class="chip navy">${ic('lock')}${T.confirmed} 확정</span>${S.adds.length ? `<span class="chip add">${ic('plus')}추가 기록 ${S.adds.length}건</span>` : ''}</div>
+        <div class="note mt12">${ic('info')}<span>다 보신 뒤 맨 아래에서 공간마다 "받아 보았어요" 또는 "다른 의견"을 남길 수 있어요</span></div>
       </div>
       ${REQ.map(rsect).join('')}
       ${extra.map(rsect).join('')}
       <div class="webfoot"><a>링크에 문제가 있나요?</a><a>문의하기</a></div>
       <div style="height:12px"></div>
     </div>
-    ${pv ? '' : `<div class="dock"><div class="hint">필수 3곳 중 ${3 - left}곳 응답</div>
-      ${left ? `<button class="btn primary" onclick="A.ackAll()">남은 ${left}곳 모두 받아 보았어요</button>` : `<button class="btn primary" onclick="A.go('answered')">응답 마치기</button>`}</div>`}`;
+    ${pv ? '' : `<div class="dock"><div class="hint">${done ? `필수 3곳 중 ${done}곳 응답함` : '사진을 다 보셨나요?'}</div>
+      <button class="btn primary" onclick="A.go('${done === 3 ? 'answered' : 'respond'}')">${done === 3 ? '남긴 응답 보기' : '확인 남기러 가기'}</button></div>`}`;
   };
 
+  /* 19 확인·다른 의견 남기기 */
+  R.respond = () => {
+    const left = REQ.filter(s => !S.ll.ans[s.id]).length;
+    return `${statusbar()}${browser()}
+    ${appbar('확인 남기기', 'view')}
+    <div class="view sub"><div class="pad">
+      <div class="note mt4">${ic('info')}<span>"받아 보았어요"는 받아 보았다는 뜻이에요. 내용에 동의한다는 뜻이 아니에요</span></div>
+      ${REQ.map(s => {
+        const a = S.ll.ans[s.id], fl = S.sp[s.id].photos.filter(p => p.kind === 'close');
+        return `<div class="card pad16 mt12"><div class="locked"><div class="thumb" style="width:52px;height:52px;border-radius:10px;overflow:hidden;flex:none"><img src="${img(S.sp[s.id].photos[0].img)}" alt="" style="width:100%;height:100%;object-fit:cover"></div>
+          <div style="flex:1"><b style="font-size:15px">${s.name}</b><div class="tiny">${fl.length ? fl.map(p => p.tag || '흠 사진').join(', ') : '흠 없음'}</div></div></div>
+          ${a ? `<div class="ansdone mt12">${a === 'ack' ? `${ic('check')}<b>받아 보았어요</b><span class="tiny">내용 동의 아님</span>` : `${ic('msg')}<b>다른 의견을 남겼어요</b>`}<button onclick="A.change('${s.id}')">바꾸기</button></div>
+            ${a === 'op' && S.ll.notes[s.id] ? `<p class="small mt8">“${esc(S.ll.notes[s.id])}”</p>` : ''}`
+          : `<div class="ansrow mt12" style="padding:0"><button class="btn line" onclick="A.ack('${s.id}')" style="flex-direction:column;gap:0;line-height:1.25">받아 보았어요<span style="font-size:11px;font-weight:500">(내용 동의 아님)</span></button><button class="btn line" onclick="A.opinion('${s.id}')">다른 의견 남기기</button></div>`}</div>`;
+      }).join('')}
+      <div style="height:16px"></div>
+    </div></div>
+    <div class="dock"><div class="hint">필수 3곳 중 ${3 - left}곳 응답</div>
+      ${left ? `<button class="btn primary" onclick="A.ackAll()">남은 ${left}곳 모두 받아 보았어요</button>` : `<button class="btn primary" onclick="A.go('answered')">응답 마치기</button>`}</div>`;
+  };
+
+  /* 20 응답 완료와 다시 보기 */
   R.answered = () => `${statusbar()}${browser()}
     <div class="view"><div class="sealhead"><div class="sealicon" style="background:var(--success);box-shadow:0 0 0 8px var(--success-soft)">${ic('check')}</div>
       <div class="h2">응답을 남겼어요</div><p class="small mt4">보낸 분의 앱에 바로 보여요</p></div>
       <div class="pad mt16"><div class="lines" style="box-shadow:none;border:1px solid var(--line)">${REQ.map(s => {
-        const a = S.ll.ans[s.id];
-        return `<div class="line"><div class="thumb"><img src="${img(S.sp[s.id].photos[0].img)}" alt=""></div><div><b>${s.name}</b><div class="sm">${a === 'ack' ? '받아 보았어요 (내용 동의 아님)' : '다른 의견 남김'}</div></div><span class="tiny">${T.answered.replace('12월 9일 ', '')}</span></div>`;
+        const a = S.ll.ans[s.id], h = S.ll.hist[s.id] || [];
+        return `<div class="line"><div class="thumb"><img src="${img(S.sp[s.id].photos[0].img)}" alt=""></div><div><b>${s.name}</b><div class="sm">${a ? ansLabel(a) : '응답 없음'} · ${h.length ? T.changed : T.answered.replace('12월 9일 ', '')}</div>
+          ${h.map(x => `<div class="sm old">이전: ${ansLabel(x.a)} · ${x.at}</div>`).join('')}</div><button class="btn small line" onclick="A.change('${s.id}')">바꾸기</button></div>`;
       }).join('')}</div>
-      <div class="note plain mt12">${ic('info')}<span>남긴 응답은 지워지지 않아요. 바꾸면 새 줄로 쌓이고, 보낸 분에게도 이전 응답이 함께 보여요</span></div></div></div>
+      <div class="note plain mt12">${ic('info')}<span>남긴 응답은 지울 수 없어요. 바꾸면 새 줄로 쌓이고, 보낸 분에게도 이전 응답이 함께 보여요</span></div>
+      <button class="testjump" onclick="A.go('status2')">시험용 · 임차인 앱으로 돌아가 응답 도착 보기 →</button></div></div>
     <div class="dock"><button class="btn line" onclick="A.go('view')">기록 다시 보기</button></div>`;
 
   R.notify = () => `<div class="lock"><div class="notch"></div>
@@ -595,7 +783,7 @@ ${flawLines()}
     $('#screen').innerHTML = (R[scr] || R.welcome)() + (scr.includes('cam') || scr === 'notify' ? '' : '<div class="homebar"></div>');
     const st = STEPS.find(x => x.id === scr);
     document.querySelectorAll('.step').forEach(b => b.classList.toggle('on', b.dataset.id === scr));
-    $('#why').innerHTML = st ? `<h3>${st.t} — 이렇게 짰어요</h3><ul>${(WHY[scr] || []).map(x => `<li>${x}</li>`).join('')}</ul><div class="refs">근거 유저스토리: UFR-${st.s}</div>` : '';
+    $('#why').innerHTML = st ? `<h3>${st.n ? st.n + '. ' : ''}${st.t} — 이렇게 짰어요</h3><ul>${(WHY[scr] || []).map(x => `<li>${x}</li>`).join('')}</ul><div class="refs">근거 유저스토리: UFR-${st.s}</div>` : '';
     const v = document.querySelector('.view'); if (v) v.scrollTop = 0;
   }
   function buildGuide() {
@@ -604,19 +792,25 @@ ${flawLines()}
       h += `<div class="chapter"><h2>${ch}. ${CHAPTERS[ch][0]} <span class="who">${CHAPTERS[ch][1]}</span></h2>`;
       STEPS.forEach((s, i) => {
         if (s.ch !== ch) return;
-        h += `<button class="step" data-id="${s.id}" onclick="A.jump('${s.id}')"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${s.t}</span><span class="s">${s.s}</span></button>`;
+        h += `<button class="step ${s.n ? '' : 'sub'}" data-id="${s.id}" onclick="A.jump('${s.id}')"><span class="n">${s.n ? String(s.n).padStart(2, '0') : '└'}</span><span class="t">${s.t}</span><span class="s">${s.s}</span></button>`;
       });
       h += '</div>';
     });
     $('#steps').innerHTML = h;
   }
 
+  function setAns(id, a) {
+    const prev = S.ll.ans[id];
+    if (prev && (prev !== a || a === 'op')) (S.ll.hist[id] = S.ll.hist[id] || []).push({ a: prev, at: (S.ll.hist[id] || []).length ? T.changed : T.answered.replace('12월 9일 ', '') });
+    S.ll.ans[id] = a;
+  }
   /* ---------- 동작 ---------- */
   const A = window.A = {
     go(id) { close(); S._pick = null; if (id !== 'view') S.preview = false; S.screen = id; render(); },
     jump(id) {
       const st = STEPS.find(x => x.id === id);
       seed(st.seed);
+      if (id === 'addrec') S.draft = { space: 'window', img: null, tag: null, reason: null, memo: '' };
       S.screen = id; render();
     },
     reset() { seed(0); render(); },
@@ -646,6 +840,11 @@ ${flawLines()}
     kind(k) { S.cur.kind = k; render(); },
     snap() {
       const c = S.cur, st = S.sp[c.space];
+      if (c.mode === 'add') {
+        const f0 = $('#flash'); if (f0) { f0.classList.remove('go'); void f0.offsetWidth; f0.classList.add('go'); }
+        S.draft.img = SP[c.space].close;
+        return setTimeout(() => { S.cur.mode = null; S.screen = 'addrec'; render(); }, 380);
+      }
       if (st.photos.length >= 5) return toast('이 공간은 5장까지 남길 수 있어요');
       const f = $('#flash'); if (f) { f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
       addPhoto(c.space, c.kind);
@@ -712,11 +911,64 @@ ${flawLines()}
     kakao() {
       overlay(`<div class="sheet kakaosheet"><div class="kh">${ic('msg')}kakao 로그인</div><div class="h3">방증에 카카오 계정으로 로그인</div>
         <ul><li>${ic('check')}카카오 계정 구분 번호만 받아요</li><li>${ic('check')}이름·전화번호·친구 목록은 받지 않아요</li><li>${ic('check')}로그인한 계정 1개에만 이 기록이 열려요</li></ul>
-        <button class="btn kakao" onclick="A.llIn()">동의하고 계속하기</button><button class="btn ghost mt8" onclick="A.close()">취소</button></div>`);
+        <button class="btn kakao" onclick="A.llIn()">동의하고 계속하기</button><button class="btn ghost mt8" onclick="A.close()">취소</button>
+        <button class="testjump" onclick="A.close();A.set('blk','other');A.go('blocked')">시험용 · 이미 다른 계정이 연 링크라면 →</button></div>`);
     },
     llIn() { close(); S.ll.opened = true; S.screen = 'view'; render(); toast('로그인했어요. 열람이 기록됐어요'); },
-    ack(id) { S.ll.ans[id] = 'ack'; render(); },
+    ack(id) { close(); setAns(id, 'ack'); render(); },
+    change(id) {
+      overlay(`<div class="sheet"><div class="grab"></div><div class="h3">${sname(id)} · 응답 바꾸기</div>
+        <p class="small mt4">지금 응답은 지워지지 않고 "이전"으로 남아요</p>
+        <div style="display:grid;gap:8px;margin-top:20px"><button class="btn line" style="flex-direction:column;gap:0;line-height:1.25" onclick="A.ack('${id}')">받아 보았어요<span style="font-size:11px;font-weight:500">(내용 동의 아님)</span></button>
+        <button class="btn line" onclick="A.opinion('${id}')">다른 의견 남기기</button><button class="btn ghost" onclick="A.close()">그대로 두기</button></div></div>`);
+    },
     ackAll() { REQ.forEach(s => { if (!S.ll.ans[s.id]) S.ll.ans[s.id] = 'ack'; }); render(); },
+    addStart() { S.draft = { space: 'window', img: null, tag: null, reason: null, memo: '' }; A.go('addrec'); },
+    addShoot() { S.cur = { space: S.draft.space, kind: 'close', photo: 0, mode: 'add' }; S.screen = 'camera'; render(); },
+    draft(k, v) { S.draft[k] = (k !== 'space' && S.draft[k] === v) ? null : v; render(); },
+    addMemo(el) { S.draft.memo = el.value; $('#cnt').textContent = el.value.length; },
+    addSave() {
+      const d = S.draft;
+      S.adds.push({ space: d.space, img: d.img, tag: d.tag, memo: d.memo, reason: d.reason, day: 3 });
+      S.draft = null; S.screen = 'archive'; render(); toast('추가 기록을 남겼어요 · 집주인 화면에도 보여요');
+    },
+    viewer(id, k) {
+      const p = id === 'add' ? S.adds[k] : S.sp[id].photos[k];
+      const nm = id === 'add' ? sname(p.space) : sname(id);
+      const kind = id === 'add' ? `추가 기록 · 입주 ${p.day}일째` : (p.kind === 'full' ? '전체' : '가까이');
+      overlay(`<div class="sheet"><div class="grab"></div><div class="h3">${nm} · ${kind}</div>
+        <div class="photo mt12" style="aspect-ratio:4/3"><img src="${img(p.img)}" alt=""><span class="time">${ic('lock')}${id === 'add' ? '12월 11일 오후 8:05' : T.confirmed} 보관</span></div>
+        ${p.tag ? `<div class="flawnote" style="padding:12px 0 0"><span class="chip flaw">${ic('flaw')}${p.tag}</span><span class="small">${esc(p.memo || '')}</span></div>` : (p.memo ? `<p class="small mt12">${esc(p.memo)}</p>` : '')}
+        ${p.reason ? `<p class="tiny mt8">늦게 남긴 까닭: ${p.reason}</p>` : ''}
+        <p class="tiny mt12">잠긴 기록이라 고치거나 지울 수 없어요</p>
+        <button class="btn line mt16" onclick="A.close()">닫기</button></div>`);
+    },
+    moveOut() {
+      overlay(`<div class="sheet"><div class="grab"></div><div class="h3">퇴거 예정일 바꾸기</div>
+        <div class="field mt16"><button class="input filled">${ic('cal')}2029년 2월 28일</button></div>
+        <p class="tiny mt8">바꾸면 한 달 전·당일 휴대폰 알림을 다시 맞춰요</p>
+        <button class="btn primary mt20" onclick="A.close();A.toast('퇴거 예정일을 바꾸고 알림을 다시 맞췄어요')">바꾸기</button></div>`);
+    },
+    noti() {
+      if (S.noti) { S.noti = false; render(); return toast('퇴거 알림을 껐어요'); }
+      overlay(`<div class="dialog" style="text-align:center"><div class="h3">'방증'에서 알림을 보내도록<br>허용하시겠습니까?</div>
+        <p class="small mt8">퇴거 한 달 전과 당일에 알려 드려요</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px"><button class="btn line" onclick="A.close()">허용 안 함</button><button class="btn primary" onclick="A.close();A.set('noti',true);A.toast('퇴거 알림을 맞췄어요')">허용</button></div></div>`, true);
+    },
+    privacy() {
+      overlay(`<div class="sheet"><div class="grab"></div><div class="h3">개인정보 처리방침 (요약)</div>
+        <div class="lines mt12" style="box-shadow:none;border:1px solid var(--line)">
+        <div class="line" style="grid-template-columns:1fr"><div><b>받는 것</b><div class="sm">카카오 계정 구분 번호, 집 주소·입주일, 내가 찍은 사진과 메모</div></div></div>
+        <div class="line" style="grid-template-columns:1fr"><div><b>받지 않는 것</b><div class="sm">이름, 전화번호, 카카오 친구 목록</div></div></div>
+        <div class="line" style="grid-template-columns:1fr"><div><b>보관 기간</b><div class="sm">팀에서 정하는 중이에요(공개 운영 전에 정함)</div></div></div></div>
+        <button class="btn line mt20" onclick="A.close()">닫기</button></div>`);
+    },
+    leave() {
+      overlay(`<div class="dialog"><div class="h3">탈퇴하고 기록을 지울까요?</div>
+        <p class="small mt8">입주 기록과 사진이 모두 지워지고 되살릴 수 없어요. 집주인에게 보낸 링크도 더 이상 열리지 않아요.</p>
+        <button class="check mt12" style="box-shadow:none;border:1px solid var(--line)" onclick="this.classList.toggle('on');document.getElementById('lv').disabled=!this.classList.contains('on')"><span class="box">${ic('check')}</span>되살릴 수 없다는 것을 알아요</button>
+        <div style="display:grid;gap:8px;margin-top:16px"><button id="lv" class="btn primary" style="background:var(--danger)" disabled onclick="A.close();A.toast('시험용이라 지우지 않았어요')">탈퇴하기</button><button class="btn ghost" onclick="A.close()">돌아가기</button></div></div>`, true);
+    },
     opinion(id) {
       overlay(`<div class="sheet"><div class="grab"></div><div class="h3">${sname(id)} · 다른 의견 남기기</div>
         <p class="small mt4">남긴 의견은 지울 수 없고, 바꾸면 새 줄로 쌓여요</p>
@@ -728,7 +980,7 @@ ${flawLines()}
     attach() { const a = $('#att .add'); if (a) a.outerHTML = '<span class="s"><img src="images/flaw-wall.jpg" alt=""></span>'; },
     opSave(id) {
       const t = $('#opTxt').value.trim();
-      S.ll.ans[id] = 'op'; S.ll.notes[id] = t || '사진으로 대신해요';
+      setAns(id, 'op'); S.ll.notes[id] = t || '사진으로 대신해요';
       close(); render(); toast('다른 의견을 남겼어요');
     },
     outShoot(id) { S.out.cur = id; S.out.kind = (S.out.sp[id] || []).length ? 'close' : 'full'; S.screen = 'outcam'; render(); },
