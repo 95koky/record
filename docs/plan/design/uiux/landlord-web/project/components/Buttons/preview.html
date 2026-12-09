@@ -1,0 +1,17 @@
+<!-- @dsCard group="기본 부품" height=330 -->
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>버튼</title>
+<style>body{background:var(--bg)} .wrap{padding:16px;display:grid;gap:10px;max-width:520px}</style></head>
+<body>
+<div class="wrap">
+<button class="lw-btn kakao"><i data-ic="msg"></i>카카오로 로그인하고 보기</button>
+<button class="lw-btn primary">확인 남기러 가기</button>
+<div class="lw-ansrow" style="margin-top:0"><button class="lw-btn line stack">받아 보았어요<span class="sub">(내용 동의 아님)</span></button><button class="lw-btn line">다른 의견 남기기</button></div>
+<button class="lw-btn primary" disabled>확인 남기러 가기 (보낸 분 본인: 누를 수 없음)</button>
+<button class="lw-btn ghost">닫기</button>
+</div>
+<script src="../../app/landlord.js"></script>
+<script>document.querySelectorAll('[data-ic]').forEach(function (n) { n.outerHTML = Bangjeung.icon(n.getAttribute('data-ic')); });</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>방증 임대인 웹</title>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--bg); color:var(--ink); font-family:var(--font-sans); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .navy { fill:var(--primary); }
+  .deep { fill:var(--primary-press); }
+  .tint { fill:var(--primary-soft); }
+  .kakao { fill:var(--kakao); }
+  .warn { fill:var(--warn-soft); }
+  .xl { rx:var(--radius-xl); }
+  .md { rx:var(--radius-md); }
+  .sm { rx:var(--radius-sm); }
+  .words { position:absolute; left:32px; bottom:32px; max-width:440px; }
+  .name { margin:0; font-size:88px; line-height:.95; font-weight:800; letter-spacing:-.03em; color:var(--ink); }
+  .tag { margin:12px 0 0 4px; font-size:14px; line-height:20px; color:var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      primary 176×256 slab bled off the top (the brand navy, largest) · primary-press 128×112 · primary-soft 160×176 (the tint) · warn-soft 64×48 (flaw chip ground) · kakao 64×16 once (it only ever means the login button) — about a third of 960×288
+  arrangement one tall navy slab with satellites to its right, bottoms on one line 32px (space-6) above the edge, 16px (space-4) gutters
+  pattern     tiles: the record's two-column photo grid (lw-pgrid) — 3:4 tiles, one merged two-wide like a "wide" photo — cut into the slab in primary-soft and laid on the tint in primary; "geometric, modular" row, because a landlord reads this product as a grid of room photos
+  scales      gutters space-4 (16), inner gap space-2 (8), edge space-6 (32); corners radius-xl slab, radius-md blocks, radius-sm tiles
+-->
+<rect class="navy xl" x="16" y="-24" width="176" height="256" rx="20"/>
+<rect class="tint sm" x="32" y="96" width="68" height="56" rx="8"/>
+<rect class="tint sm" x="108" y="96" width="68" height="56" rx="8"/>
+<rect class="tint sm" x="32" y="160" width="144" height="56" rx="8"/>
+<rect class="tint md" x="208" y="56" width="160" height="176" rx="12"/>
+<rect class="navy sm" x="224" y="72" width="60" height="80" rx="8"/>
+<rect class="navy sm" x="292" y="72" width="60" height="80" rx="8"/>
+<rect class="navy sm" x="224" y="160" width="128" height="56" rx="8"/>
+<rect class="deep md" x="384" y="120" width="128" height="112" rx="12"/>
+<rect class="warn sm" x="384" y="56" width="64" height="48" rx="8"/>
+<rect class="kakao sm" x="208" y="240" width="64" height="16" rx="8"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">방증<br>임대인 웹</h1>
+<p class="tag">받아 보았다는 것까지 남기는, 집주인용 열람 화면</p>
+</div>
+</div>
+</body>
+</html>

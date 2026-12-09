@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방증</title>
+<!-- 카카오톡 미리보기에는 서비스 이름만 (NFR-10: 주소·사진 노출 0건) -->
+<meta property="og:title" content="방증">
+<meta property="og:description" content="입주 기록을 받으셨어요">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="bundle.css">
+</head>
+<body>
+<div id="root"></div>
+<script>
+  window.BANGJEUNG_IMAGES = {
+    entry: 'images/entry.jpg', room: 'images/room.jpg', bath: 'images/bath.jpg', window: 'images/window.jpg',
+    floor: 'images/flaw-floor.jpg', mold: 'images/flaw-mold.jpg', wall: 'images/flaw-wall.jpg'
+  };
+</script>
+<script src="landlord.js"></script>
+<script>Bangjeung.mount(document.getElementById('root'), { start: 'link', controls: true });</script>
+</body>
+</html>

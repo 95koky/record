@@ -1,0 +1,84 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-09T09:01:16.645Z"
+  },
+  "title": "방증 임대인 웹",
+  "namespace": "Bangjeung",
+  "libraries": [],
+  "sections": {},
+  "groups": [
+    "Photos"
+  ],
+  "assetGroups": {
+    "Photos": {
+      "name": "Photos",
+      "tile": "m",
+      "order": [
+        "entry.jpg",
+        "room.jpg",
+        "bath.jpg",
+        "window.jpg",
+        "flaw-floor.jpg",
+        "flaw-mold.jpg",
+        "flaw-wall.jpg"
+      ],
+      "files": {
+        "entry.jpg": {
+          "name": "entry.jpg",
+          "blob": "b0bd766420d9b5ac957c1dd5c4229552",
+          "size": 61114,
+          "type": "image/jpeg"
+        },
+        "room.jpg": {
+          "name": "room.jpg",
+          "blob": "8e2e23a329f379057b58dff436028bd2",
+          "size": 56557,
+          "type": "image/jpeg"
+        },
+        "bath.jpg": {
+          "name": "bath.jpg",
+          "blob": "d2d5b4ca133c9366ae84cc6b9e8ec7ba",
+          "size": 67562,
+          "type": "image/jpeg"
+        },
+        "window.jpg": {
+          "name": "window.jpg",
+          "blob": "74af456d0816e463270d765a918a5a3c",
+          "size": 73083,
+          "type": "image/jpeg"
+        },
+        "flaw-floor.jpg": {
+          "name": "flaw-floor.jpg",
+          "blob": "59b391bfa580e5f6d483b5096668459c",
+          "size": 85051,
+          "type": "image/jpeg"
+        },
+        "flaw-mold.jpg": {
+          "name": "flaw-mold.jpg",
+          "blob": "cf7b710b52472dfb285d39433511f70b",
+          "size": 36458,
+          "type": "image/jpeg"
+        },
+        "flaw-wall.jpg": {
+          "name": "flaw-wall.jpg",
+          "blob": "0e8015a20cc1cec8288b5ba01e92803b",
+          "size": 80782,
+          "type": "image/jpeg"
+        }
+      }
+    }
+  },
+  "blobs": {},
+  "docs": {
+    "sections": []
+  },
+  "lastChange": {
+    "by": "Claude",
+    "at": "2026-12-09T09:01:16.647Z",
+    "via": "Claude Code",
+    "note": "임대인 웹 시험용 화면 견본 첫판 (16 ~ 20번)"
+  }
+}

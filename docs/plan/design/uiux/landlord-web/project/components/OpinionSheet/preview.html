@@ -1,0 +1,18 @@
+<!-- @dsCard group="화면" height=900 -->
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>19 다른 의견 창</title></head>
+<body>
+<div id="root"></div>
+<script src="../../app/landlord.js"></script>
+<script>
+var root = document.getElementById('root');
+Bangjeung.mount(root, { start: 'respond' });
+root.querySelector('[data-act="opinion"][data-v="bath"]').click();
+var ta = root.querySelector('#lw-op');
+ta.value = '입주 전 청소 때 곰팡이를 지웠어요. 다시 확인해 보고 싶어요';
+ta.dispatchEvent(new Event('input'));
+root.querySelector('[data-act="pick"][data-v="date"]').click();
+</script>
+</body>
+</html>

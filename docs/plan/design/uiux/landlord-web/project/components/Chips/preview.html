@@ -1,0 +1,13 @@
+<!-- @dsCard group="기본 부품" height=120 -->
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>칩</title>
+<style>body{background:var(--bg)} .wrap{padding:16px;display:grid;gap:10px;max-width:520px}</style></head>
+<body>
+<div class="wrap">
+<div class="lw-chips"><span class="lw-chip navy">집주인용</span><span class="lw-chip"><i data-ic="cal"></i>입주 12월 9일</span><span class="lw-chip navy"><i data-ic="lock"></i>12월 9일 오후 3:42 확정</span><span class="lw-chip flaw"><i data-ic="flaw"></i>곰팡이</span><span class="lw-chip flaw">흠 2건</span><span class="lw-chip ok"><i data-ic="check"></i>흠 없음</span><span class="lw-chip add"><i data-ic="plus"></i>추가 기록 · 입주 3일째</span><span class="lw-chip ll">집주인 사진</span></div>
+</div>
+<script src="../../app/landlord.js"></script>
+<script>document.querySelectorAll('[data-ic]').forEach(function (n) { n.outerHTML = Bangjeung.icon(n.getAttribute('data-ic')); });</script>
+</body>
+</html>

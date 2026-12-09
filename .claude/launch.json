@@ -8,6 +8,12 @@
       "port": 8765
     },
     {
+      "name": "landlord-web",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-m", "http.server", "8767", "--directory", "deploy/dist"],
+      "port": 8767
+    },
+    {
       "name": "landing-check",
       "runtimeExecutable": "py",
       "runtimeArgs": ["-m", "http.server", "8766", "--directory", "C:/Users/gaeun/AppData/Local/Temp/claude/s/389124690081/scratchpad/lp"],

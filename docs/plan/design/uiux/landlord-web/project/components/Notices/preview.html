@@ -1,0 +1,15 @@
+<!-- @dsCard group="기본 부품" height=230 -->
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>안내 상자</title>
+<style>body{background:var(--bg)} .wrap{padding:16px;display:grid;gap:10px;max-width:520px}</style></head>
+<body>
+<div class="wrap">
+<div class="lw-note"><i data-ic="info"></i><span>"받아 보았어요"는 받아 보았다는 뜻이에요. 내용에 동의한다는 뜻이 아니에요</span></div>
+<div class="lw-note plain"><i data-ic="info"></i><span>남긴 응답은 지울 수 없어요. 바꾸면 새 줄로 쌓이고, 보낸 분에게도 이전 응답이 함께 보여요</span></div>
+<div class="lw-note warn"><i data-ic="alert"></i><span>얼굴·우편물·서류가 찍히지 않게 해 주세요</span></div>
+</div>
+<script src="../../app/landlord.js"></script>
+<script>document.querySelectorAll('[data-ic]').forEach(function (n) { n.outerHTML = Bangjeung.icon(n.getAttribute('data-ic')); });</script>
+</body>
+</html>
