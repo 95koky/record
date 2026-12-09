@@ -1,0 +1,212 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Photos": {
+      "name": "Photos",
+      "tile": "m",
+      "order": [
+        "entry.jpg",
+        "room.jpg",
+        "out-room.jpg",
+        "bath.jpg",
+        "out-bath.jpg",
+        "flaw-floor.jpg",
+        "flaw-mold.jpg"
+      ],
+      "files": {
+        "entry.jpg": {
+          "name": "entry.jpg",
+          "blob": "5b3f8d82f2588ef87a4d1352a5aa70c4",
+          "size": 61114,
+          "type": "image/jpeg"
+        },
+        "room.jpg": {
+          "name": "room.jpg",
+          "blob": "1474dbf09ee2d3e937d54a012fc6a682",
+          "size": 56557,
+          "type": "image/jpeg"
+        },
+        "out-room.jpg": {
+          "name": "out-room.jpg",
+          "blob": "b6692caf1b5c313895f3d8ab401ec77a",
+          "size": 55644,
+          "type": "image/jpeg"
+        },
+        "bath.jpg": {
+          "name": "bath.jpg",
+          "blob": "b280029402ec8272f7f5592a688b283f",
+          "size": 67562,
+          "type": "image/jpeg"
+        },
+        "out-bath.jpg": {
+          "name": "out-bath.jpg",
+          "blob": "82b6ad6d71e485d8c0e46ed33cb8bc1c",
+          "size": 72675,
+          "type": "image/jpeg"
+        },
+        "flaw-floor.jpg": {
+          "name": "flaw-floor.jpg",
+          "blob": "5908579e148b4935f72c38df4f693fb6",
+          "size": 85051,
+          "type": "image/jpeg"
+        },
+        "flaw-mold.jpg": {
+          "name": "flaw-mold.jpg",
+          "blob": "bcc2a64152bb4916265a403aa0709ed9",
+          "size": 36458,
+          "type": "image/jpeg"
+        }
+      }
+    }
+  },
+  "blobs": {
+    "fonts/Pretendard-Black.otf": {
+      "blob": "e616ba45c77abad72be91b1bb9874f80",
+      "name": "fonts/Pretendard-Black.otf",
+      "sha256": "94628b0bcea8936b6e5c30d98d685eb9bbaffb0fe2ed255542ecc656c248e021",
+      "size": 1559552,
+      "type": "font/otf"
+    },
+    "fonts/Pretendard-Black.ttf": {
+      "blob": "0d03f5c51cbd75ec6e56f3a45f1d0591",
+      "name": "fonts/Pretendard-Black.ttf",
+      "sha256": "0a7c1fd65a599f9d25de860cc832ea9ac40c207775e33eb4344a4647392a2b5d",
+      "size": 2665004,
+      "type": "font/ttf"
+    },
+    "fonts/Pretendard-Bold.otf": {
+      "blob": "0d1220a2044f4a5318c84fba44de7a0f",
+      "name": "fonts/Pretendard-Bold.otf",
+      "sha256": "2e91915fab54df71cc9598ebf608b2bdb54c6fe3c066ac61dff0bc44fca71cc7",
+      "size": 1576660,
+      "type": "font/otf"
+    },
+    "fonts/Pretendard-Bold.ttf": {
+      "blob": "bb8c746c7f4ea520bb74c11f7e787656",
+      "name": "fonts/Pretendard-Bold.ttf",
+      "sha256": "c16b88c670d23e83fa1170c954cbc4822d3b8dad3c3cde15d798a94b43d97985",
+      "size": 2661752,
+      "type": "font/ttf"
+    },
+    "fonts/Pretendard-ExtraBold.otf": {
+      "blob": "803acfcb2c469e265ac3f318605eafbf",
+      "name": "fonts/Pretendard-ExtraBold.otf",
+      "sha256": "c35fe941b7568d52a96010561540e47f9d3948dfde66ba25bc1908233e0a40cd",
+      "size": 1568512,
+      "type": "font/otf"
+    },
+    "fonts/Pretendard-ExtraBold.ttf": {
+      "blob": "46d157d909bdf63a0dfea810486cc2dd",
+      "name": "fonts/Pretendard-ExtraBold.ttf",
+      "sha256": "eedbd2877218242323bdff816684f7f5c325e54ae820d5b78eec9a5e5c7edef6",
+      "size": 2669648,
+      "type": "font/ttf"
+    },
+    "fonts/Pretendard-ExtraLight.otf": {
+      "blob": "760b806bef4543f087db85399b86f71c",
+      "name": "fonts/Pretendard-ExtraLight.otf",
+      "sha256": "e2837078f57079de2742e83c394a70b8a80b9662bc8ff4e96e7b791d6bd7cdbb",
+      "size": 1544180,
+      "type": "font/otf"
+    },
+    "fonts/Pretendard-ExtraLight.ttf": {
+      "blob": "3eaefb2e92d503a7868921ad7b31ddef",
+      "name": "fonts/Pretendard-ExtraLight.ttf",
+      "sha256": "041fad1c6a532208d52def16576f0d1dd7f1b77b9306c657f69bf619f2b638cc",
+      "size": 2838808,
+      "type": "font/ttf"
+    },
+    "fonts/Pretendard-Light.otf": {
+      "blob": "6822e3a5454b245a301c89cf7ea22464",
+      "name": "fonts/Pretendard-Light.otf",
+      "sha256": "51418ee96ef96e9059db88d7da82f24fada1f4aca70d5157c878ea6b460dd343",
+      "size": 1599968,
+      "type": "font/otf"
+    },
+    "fonts/Pretendard-Light.ttf": {
+      "blob": "b86e948a4db371d172835abe43619c4d",
+      "name": "fonts/Pretendard-Light.ttf",
+      "sha256": "1ba73b22955754bb9ed6bbf7678416af647f90704e9064661f7924da578dad3e",
+      "size": 2813692,
+      "type": "font/ttf"
+    },
+    "fonts/Pretendard-Medium.otf": {
+      "blob": "d592e58ecb0f132ac903b1e4f96b2131",
+      "name": "fonts/Pretendard-Medium.otf",
+      "sha256": "d39e50e4bb52b4993b6a4eeb821a171254745bd824446af01e1f616b89fface0",
+      "size": 1584068,
+      "type": "font/otf"
+    },
+    "fonts/Pretendard-Medium.ttf": {
+      "blob": "1d8a1ac82ff92bc95e43bf8010824551",
+      "name": "fonts/Pretendard-Medium.ttf",
+      "sha256": "3bae579377eb8e9ac412cb4809ebc3de1d956ed75995c1e346f0c1311053f4e2",
+      "size": 2701192,
+      "type": "font/ttf"
+    },
+    "fonts/Pretendard-Regular.otf": {
+      "blob": "2f962596de5eb48cc6a5d848d1f953b3",
+      "name": "fonts/Pretendard-Regular.otf",
+      "sha256": "3ffbacde6ab8411f1d2db54bb9b1f0b3ee2a738932033722cf0388c06aed1c93",
+      "size": 1574352,
+      "type": "font/otf"
+    },
+    "fonts/Pretendard-Regular.ttf": {
+      "blob": "ae4af89f84a8723291c6e5319a5eab4d",
+      "name": "fonts/Pretendard-Regular.ttf",
+      "sha256": "6d0af5258997aec7354a6e340fc2325ba321c410ca48b3af858c8c3d6e92a324",
+      "size": 2725828,
+      "type": "font/ttf"
+    },
+    "fonts/Pretendard-SemiBold.otf": {
+      "blob": "e99f84503c767cfd6a8d161fcef6aec4",
+      "name": "fonts/Pretendard-SemiBold.otf",
+      "sha256": "c89bc43027dc7cde5726e96223376f8eec09302b2fc1f8147fd5b57cfc376118",
+      "size": 1583704,
+      "type": "font/otf"
+    },
+    "fonts/Pretendard-SemiBold.ttf": {
+      "blob": "ad9f48456a963aa881b5d26008465f36",
+      "name": "fonts/Pretendard-SemiBold.ttf",
+      "sha256": "5e1c548732af70873103066c16e1369b9a8a871f0b38c321a1d5bc73e43cea2d",
+      "size": 2671468,
+      "type": "font/ttf"
+    },
+    "fonts/Pretendard-Thin.otf": {
+      "blob": "a10aaac977a412635fcda18ca4848e98",
+      "name": "fonts/Pretendard-Thin.otf",
+      "sha256": "635354dcdcc133318be74f9a83cb59d29652c56d463bcd34e20a8cd6e01f3af9",
+      "size": 1487484,
+      "type": "font/otf"
+    },
+    "fonts/Pretendard-Thin.ttf": {
+      "blob": "06f51ac28241f9fa0b5bc3a6bc01f1ca",
+      "name": "fonts/Pretendard-Thin.ttf",
+      "sha256": "5f65cfe7d99934ee73de983df26154666c65418d73a62f634110945f2ddc0caf",
+      "size": 2868924,
+      "type": "font/ttf"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-09T07:35:20.498Z",
+    "v": 1
+  },
+  "docs": {
+    "sections": [],
+    "readme": "project/README.md"
+  },
+  "groups": [
+    "Photos"
+  ],
+  "layout": "files",
+  "libraries": [],
+  "sections": {},
+  "title": "방증 랜딩페이지",
+  "namespace": "Bangjeung",
+  "lastChange": {
+    "by": "Claude",
+    "at": "2026-12-09T08:20:00Z",
+    "via": "Claude Code",
+    "note": "프로토타입 v2 기반 토큰·README·랜딩페이지·표지 작성(페이지에서 올린 Pretendard 글꼴 유지)"
+  }
+}
