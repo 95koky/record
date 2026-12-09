@@ -42,3 +42,4 @@ Thumbs.db
 
 # NPD secrets
 .npd/.env
+.playwright-mcp/
