@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "prototype-v2",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "docs/plan/design/uiux/prototype-v2"],
+      "port": 8765
+    },
+    {
+      "name": "landing-check",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-m", "http.server", "8766", "--directory", "C:/Users/gaeun/AppData/Local/Temp/claude/s/389124690081/scratchpad/lp"],
+      "port": 8766
+    }
+  ]
+}
