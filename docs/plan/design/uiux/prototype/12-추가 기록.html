@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>12 추가 기록 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .sec-title { font-size: var(--font-size-h3); font-weight: 700; }
+    .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-s); }
+    .repair { font-size: var(--font-size-body2); color: var(--color-text-secondary); line-height: 1.6; }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="tenant">
+    <app-header id="hdr" title="추가 기록" back-href="4" banners="offline,upload"></app-header>
+    <main class="screen" id="main"></main>
+    <div class="bottom-bar" id="bar"></div>
+    <app-tabbar active="record"></app-tabbar>
+  </app-frame>
+  <script>
+    /* 시험용 약속: 오늘은 입주 3일째로 고정(DAY). 마감 지남 = 집주인 상태 4 이상 또는 주소 끝 #error.
+       초안 사진 = state.extras 중 registered:false. 5·6번에서 돌아오면(이전 화면이 5 또는 6) 초안이 없을 때 대신할 사진 1장을 만든다. */
+    var DAY = 3;
+    document.addEventListener('DOMContentLoaded', function () {
+      var main = document.getElementById('main');
+      var bar = document.getElementById('bar');
+      var chosenSpace = 'bathroom';
+      var data = BZ.getPageData();
+      if (data && data.space && BZ.spaceById(data.space)) { chosenSpace = data.space; }
+      var cameFrom = BZ.getPageFrom();
+      if (data && data.extra && (cameFrom === 5 || cameFrom === 6)) {
+        var st0 = BZ.getState();
+        var hasDraft = st0.extras.some(function (x) { return x.registered === false; });
+        if (!hasDraft && st0.confirmed) { addDraft(chosenSpace); }
+        BZ.clearPageData();
+      }
+
+      function addDraft(spaceId) {
+        var sp = BZ.spaceById(spaceId);
+        BZ.setState(function (s) {
+          s.extras.push({ id: 'x' + Date.now(), space: spaceId, day: DAY, kind: '가까이', src: (sp && sp.image) || BZ.images.room, tag: '', note: '', lateNote: '', addedAt: null, upload: s.offline ? 'pending' : 'done', registered: false });
+        });
+      }
+
+      function isExpired() { var s = BZ.getState(); return s.landlordStatus === 4 || (s.landlord.openDay || 0) >= 5 || s.exit.started || location.hash === '#error'; }
+
+      function render() {
+        var st = BZ.getState();
+        var dl = BZ.fmt.short(BZ.extraDeadline());
+        document.getElementById('hdr').setAttribute('title', '추가 기록 · 입주 ' + DAY + '일째');
+        if (!st.confirmed) {
+          main.innerHTML = '<div class="card stack" id="empty-box"><p>입주 기록을 확정하면 추가 기록을 남길 수 있어요</p><button type="button" class="btn" id="go-record">기록 이어하기</button></div>';
+          bar.innerHTML = '';
+          document.getElementById('go-record').addEventListener('click', function () { BZ.navigateTo(4); });
+          return;
+        }
+        var drafts = st.extras.filter(function (x) { return x.registered === false; });
+        var done = st.extras.filter(function (x) { return x.registered !== false; });
+        var expired = isExpired();
+        var lateVal = document.getElementById('late') ? document.getElementById('late').value : '';
+        var html = '';
+        if (expired) {
+          html += '<div class="note note--error" role="alert" id="expired-note">' + BZ.icon('x-circle', { size: 20 }) +
+            '<span class="note__body"><strong>추가 기록 기간이 끝났어요</strong><br>5일이 지나도 집주인에게 수리를 요청할 수 있어요</span></div>';
+        } else {
+          html += '<div class="note note--warning" role="note">' + BZ.icon('warning', { size: 20 }) +
+            '<span class="note__body">' + BZ.esc(dl) + '까지 덧붙일 수 있어요<br>(방증의 규칙이며 법으로 정한 기한이 아니에요)</span></div>';
+        }
+        if (!expired) {
+          html += '<div class="field"><label class="field__label" for="space-sel">공간</label><select class="select" id="space-sel">' +
+            BZ.spaces.map(function (sp) { return '<option value="' + sp.id + '"' + (sp.id === chosenSpace ? ' selected' : '') + '>' + BZ.esc(sp.name) + '</option>'; }).join('') + '</select></div>';
+          html += '<div class="stack--s stack"><button type="button" class="btn btn--secondary" id="shoot">' + BZ.icon('camera', { size: 20 }) + ' 사진 찍기</button>';
+          if (drafts.length) {
+            html += '<div class="strip" aria-label="이번에 찍은 사진">' + drafts.map(function (x) {
+              return '<photo-tile src="' + BZ.esc(x.src) + '" label="' + BZ.esc((BZ.spaceById(x.space) || { name: '' }).name.replace(/\(.*\)/, '') + ' · ' + x.kind) + '" status="' + x.upload + '" ratio="square"></photo-tile>';
+            }).join('') + '</div>';
+          } else {
+            html += '<p class="text-body2 text-sub" id="no-photo">아직 찍은 사진이 없어요</p>';
+          }
+          html += '</div>';
+          html += '<count-field id="late" label="늦게 남긴 사유 (선택)" name="late" maxlength="100" rows="3" placeholder="예: 며칠 써 보며 알게 됐어요"></count-field>';
+        }
+        if (done.length) {
+          html += '<hr class="divider"><section class="stack--s stack" aria-labelledby="h-done"><h2 class="sec-title" id="h-done">등록한 추가 기록 <span class="text-body2 text-sub">입주 ' + done[0].day + '일째 추가</span></h2><div class="strip">' + done.map(function (x) {
+            return '<photo-tile src="' + BZ.esc(x.src) + '" label="' + BZ.esc((BZ.spaceById(x.space) || { name: '' }).name.replace(/\(.*\)/, '') + ' · ' + x.kind) + '" tag="' + BZ.esc(x.tag || '') + '" status="done" ratio="square"></photo-tile>';
+          }).join('') + '</div><span class="state state--muted">' + BZ.icon('lock', { size: 18 }) + '등록한 기록은 잠겨 있어요</span>' +
+            '<button type="button" class="btn btn--secondary" id="send-extra">추가 기록 보내기</button></section>';
+        }
+        html += '<hr class="divider"><p class="repair" id="repair-note">누수·고장은 기다리지 말고 집주인에게 수리를 요청해 보세요. 계약서의 수선 관련 문구도 함께 확인해 보세요</p>';
+        main.innerHTML = html;
+        if (document.getElementById('late')) { document.getElementById('late').value = lateVal; }
+
+        /* 아래 버튼 */
+        var reason = '';
+        var disabled = false;
+        if (expired) { disabled = true; reason = '추가 기록 기간이 끝나 등록할 수 없어요'; }
+        else if (st.offline) { disabled = true; reason = '인터넷이 연결되면 등록해 주세요. 마감 시각은 서비스 시계 기준이라 이 사이에 지나면 등록되지 않을 수 있어요'; }
+        else if (!drafts.length) { disabled = true; reason = '사진을 1장 이상 찍어 주세요'; }
+        bar.innerHTML = '<button type="button" class="btn" id="register"' + (disabled ? ' disabled aria-describedby="reg-reason"' : '') + '>등록하기</button>' +
+          (disabled ? '<p class="btn-reason" id="reg-reason">' + BZ.esc(reason) + '</p>' : '<p class="btn-reason">등록하면 바로 잠겨요</p>');
+        bind();
+      }
+
+      function bind() {
+        var sel = document.getElementById('space-sel');
+        if (sel) { sel.addEventListener('change', function () { chosenSpace = sel.value; }); }
+        var shoot = document.getElementById('shoot');
+        if (shoot) { shoot.addEventListener('click', function () { BZ.navigateTo(5, { space: chosenSpace, extra: true }); }); }
+        var send = document.getElementById('send-extra');
+        if (send) { send.addEventListener('click', function () { BZ.navigateTo(9, { type: 'extra' }); }); }
+        var reg = document.getElementById('register');
+        if (reg) {
+          reg.addEventListener('click', function () {
+            if (reg.disabled) { return; }
+            if (isExpired()) { render(); return; }
+            var late = document.getElementById('late') ? document.getElementById('late').value : '';
+            BZ.setState(function (s) {
+              s.extras.forEach(function (x) { if (x.registered === false) { x.registered = true; x.lateNote = late; x.addedAt = '2026-12-11T20:10'; x.day = DAY; } });
+            });
+            BZ.toast('추가 기록을 등록했어요. 등록한 기록은 잠겨요');
+            render();
+          });
+        }
+      }
+
+      window.addEventListener('hashchange', render);
+      render();
+    });
+  </script>
+</body>
+</html>

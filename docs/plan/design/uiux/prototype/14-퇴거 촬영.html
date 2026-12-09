@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>14 퇴거 촬영 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .cam-text { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-s); position: relative; z-index: 1; font-size: var(--font-size-body2); }
+    .cam-overlay-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .slider-row { display: flex; align-items: center; gap: var(--spacing-s); flex-wrap: wrap; }
+    .slider-row input[type="range"] { flex: 1 1 8rem; min-height: var(--tap-min, 44px); accent-color: var(--color-primary); }
+    .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-s); }
+    .no-overlay { background: var(--color-bg-light); }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="tenant">
+    <app-header id="hdr" title="퇴거 촬영" meta="" back-href="4" banners="offline,upload"></app-header>
+    <main class="screen screen--tight" id="main"></main>
+    <div class="bottom-bar" id="bar"></div>
+  </app-frame>
+  <script>
+    /* 오류 상태: 주소 끝에 #error 를 붙이면 찍은 사진이 올라가지 않고(D-1) 다시 올리기를 보여 줌 */
+    document.addEventListener('DOMContentLoaded', function () {
+      var main = document.getElementById('main');
+      var bar = document.getElementById('bar');
+      var data = BZ.getPageData();
+      var space = null, kind = '전체', opacity = 40, overlayOn = true;
+
+      function targets() {
+        var t = BZ.spaces.filter(function (s) { return BZ.spaceData(s.id).photos.length > 0; });
+        /* 입주 때 흠을 남긴 공간이 먼저 */
+        var flawed = t.filter(function (s) { return BZ.spaceFlawCount(s.id) > 0; });
+        var rest = t.filter(function (s) { return BZ.spaceFlawCount(s.id) === 0; });
+        return flawed.concat(rest);
+      }
+      var tg = targets();
+      space = (data && data.space && BZ.spaceById(data.space)) ? data.space : (tg[0] ? tg[0].id : 'room');
+
+      function exitPhotos(id) { return BZ.getState().exit.photos[id] || []; }
+      function exitImage(id) {
+        if (id === 'room') { return BZ.images.exitRoom; }
+        if (id === 'bathroom') { return BZ.images.exitBathroom; }
+        var sp = BZ.spaceById(id); return (sp && sp.image) || BZ.images.room;
+      }
+      function overlaySource() {
+        var before = BZ.spaceData(space).photos.filter(function (p) { return p.kind === kind; });
+        var idx = exitPhotos(space).filter(function (p) { return p.kind === kind; }).length;
+        return before[idx] || before[before.length - 1] || null;   /* 입주 사진이 있는 칸은 더 찍어도 마지막 사진을 겹쳐 보임 */
+      }
+
+      function render() {
+        var st = BZ.getState();
+        var sp = BZ.spaceById(space);
+        var spName = sp.name.replace(/\(.*\)/, '');
+        document.getElementById('hdr').setAttribute('title', '퇴거 촬영 · ' + spName + ' (' + kind + ')');
+        var prog = BZ.exitProgress();
+        var list = exitPhotos(space);
+        var src = overlaySource();
+        var html = '';
+        if (st.exit.confirmed) {
+          html += '<div class="note note--success" role="note" id="confirmed-note">' + BZ.icon('lock', { size: 20 }) + '<span class="note__body">퇴거 기록을 확정해서 더 찍을 수 없어요</span></div>';
+        }
+        html += '<div class="field"><label class="field__label" for="space-sel">공간</label><select class="select" id="space-sel">' +
+          BZ.spaces.filter(function (s) { return BZ.spaceData(s.id).photos.length > 0 || exitPhotos(s.id).length > 0; }).map(function (s) {
+            return '<option value="' + s.id + '"' + (s.id === space ? ' selected' : '') + '>' + BZ.esc(s.name) + '</option>';
+          }).join('') + '</select></div>';
+        html += '<div id="kind-slot"></div>';
+        /* 카메라 */
+        html += '<div class="camera-box" id="camera" role="group" aria-label="카메라 화면' + (src && overlayOn ? ', 입주 때 사진이 반투명으로 겹쳐 보여요' : '') + '">';
+        if (src && overlayOn) {
+          html += '<img class="cam-overlay-img" id="overlay-img" alt="" aria-hidden="true" src="' + encodeURI(src.src) + '" style="opacity:' + (opacity / 100) + '">';
+        }
+        html += '<div class="cam-text">' + BZ.icon('camera', { size: 32 }) + '<span>카메라가 보는 화면</span>' +
+          (!src ? '<span id="no-overlay-msg">이 칸은 입주 때 사진이 없어요</span>' : '') + '</div></div>';
+        if (src) {
+          html += '<div class="slider-row"><label for="opacity">투명도</label><input type="range" id="opacity" min="10" max="80" step="5" value="' + opacity + '" ' + (overlayOn ? '' : 'disabled') + '>' +
+            '<button type="button" class="btn btn--secondary btn--auto" id="toggle-overlay" aria-pressed="' + (!overlayOn) + '">' + (overlayOn ? '겹침 끄기' : '겹침 켜기') + '</button></div>';
+        }
+        html += '<p class="note" role="note">' + BZ.icon('info', { size: 20 }) + '<span class="note__body">같은 각도로 맞춰 눈으로 확인해요. 겹침은 사진에 찍히지 않아요' +
+          (st.offline && src ? '<br>휴대폰에 받아 둔 작은 사본으로 보여요' : '') + '</span></p>';
+        html += '<p class="hint-line">입주 때 사진에 맞춰 찍어 보세요</p>';
+        html += '<progress-board mode="exit"></progress-board>';
+        if (list.length) {
+          html += '<div class="strip" aria-label="이 공간에서 찍은 퇴거 사진">' + list.map(function (p) {
+            return '<photo-tile src="' + BZ.esc(p.src) + '" label="' + BZ.esc('퇴거 · ' + p.kind) + '" status="' + p.upload + '" ratio="square"></photo-tile>';
+          }).join('') + '</div>';
+        } else {
+          html += '<p class="text-body2 text-sub" id="no-exit-photo">이 공간은 아직 퇴거 사진이 없어요</p>';
+        }
+        main.innerHTML = html;
+
+        var kg = document.createElement('chip-group');
+        kg.setAttribute('label', '지금 찍을 사진');
+        kg.setAttribute('preset', 'kinds');
+        kg.setAttribute('required', '');
+        kg.setAttribute('value', kind);
+        document.getElementById('kind-slot').appendChild(kg);
+        kg.addEventListener('change', function (e) { kind = e.detail.value || kind; render(); });
+
+        /* 아래: 찍기 + 다음 */
+        var shot = '<div class="shutter-wrap"><button type="button" class="shutter" id="shoot" aria-label="찍기"' + (st.exit.confirmed ? ' disabled' : '') + '>' + BZ.icon('camera', { size: 28 }) + '</button></div>';
+        var nextBtn;
+        if (st.exit.confirmed) {
+          nextBtn = '<button type="button" class="btn" id="to-compare">입주·퇴거 나란히 보기</button>';
+        } else {
+          var anyDone = Object.keys(st.exit.photos).some(function (k) { return st.exit.photos[k].length > 0; });
+          nextBtn = '<button type="button" class="btn" id="to-final"' + (anyDone ? '' : ' disabled aria-describedby="final-reason"') + '>퇴거 최종확인</button>' +
+            (anyDone ? '' : '<p class="btn-reason" id="final-reason">퇴거 사진을 1장 이상 찍어 주세요</p>');
+        }
+        bar.innerHTML = shot + nextBtn;
+        bind();
+      }
+
+      function bind() {
+        var sel = document.getElementById('space-sel');
+        sel.addEventListener('change', function () { space = sel.value; render(); });
+        var oi = document.getElementById('opacity');
+        if (oi) {
+          oi.addEventListener('input', function () {
+            opacity = Number(oi.value);
+            var im = document.getElementById('overlay-img'); if (im) { im.style.opacity = opacity / 100; }
+          });
+        }
+        var tgl = document.getElementById('toggle-overlay');
+        if (tgl) { tgl.addEventListener('click', function () { overlayOn = !overlayOn; render(); }); }
+        var cmp = document.getElementById('to-compare');
+        if (cmp) { cmp.addEventListener('click', function () { BZ.navigateTo(15); }); }
+        var fin = document.getElementById('to-final');
+        if (fin) { fin.addEventListener('click', function () { if (!fin.disabled) { BZ.navigateTo(7, { mode: 'exit' }); } }); }
+        var shoot = document.getElementById('shoot');
+        if (shoot) { shoot.addEventListener('click', shootNow); }
+      }
+
+      function shootNow() {
+        var st = BZ.getState();
+        if (st.exit.confirmed) { return; }
+        if (exitPhotos(space).length >= BZ.maxPhotos) { BZ.openNotice('D-10'); return; }
+        var failed = location.hash === '#error';
+        var up = st.offline ? 'pending' : (failed ? 'error' : 'done');
+        BZ.setState(function (s) {
+          s.exit.started = true;
+          var arr = s.exit.photos[space] || (s.exit.photos[space] = []);
+          arr.push({ id: 'e' + Date.now(), kind: kind, src: exitImage(space), tag: '', note: '', takenAt: BZ.sample.exitDate, upload: up });
+        });
+        render();
+        if (up === 'error') {
+          BZ.openNotice('D-1').then(function (a) {
+            if (a === 'retry') { BZ.retryUploads(); render(); }
+          });
+        }
+      }
+      render();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>15 입주·퇴거 나란히 비교 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s); }
+    .nav-row .btn { width: 100%; }
+    .pos-text { text-align: center; font-size: var(--font-size-body2); color: var(--color-text-secondary); }
+    .extra-sec { display: flex; flex-direction: column; gap: var(--spacing-s); }
+    .extra-sec h3 { font-size: var(--font-size-h3); font-weight: 700; }
+    .err-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-xs); text-align: center; padding: var(--spacing-s); min-height: 7rem; background: var(--color-error-bg); color: var(--color-error); border-radius: var(--radius-photo); font-size: var(--font-size-caption); font-weight: 600; }
+    .wear-col { background: var(--color-bg-light); border-radius: var(--radius-btn); padding: var(--spacing-m); }
+    .wear-col h3 { font-size: var(--font-size-body1); font-weight: 700; margin-bottom: var(--spacing-xs); }
+    .wear-col ul { padding-left: 1.2rem; list-style: disc; font-size: var(--font-size-body2); line-height: 1.6; }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="tenant">
+    <app-header id="hdr" title="비교" back-href="4" banners="offline"></app-header>
+    <main class="screen screen--tight" id="main"></main>
+  </app-frame>
+
+  <app-sheet id="wear-sheet" title="통상 손모 안내">
+    <p class="text-body2">분쟁조정에서 함께 살펴보는 점 예시예요. 사진을 나누거나 판단을 대신하지 않아요</p>
+    <div class="wear-col"><h3>정상적으로 살면서 생기는 자연스러운 닳음(예시)</h3>
+      <ul><li>오래 지나 색이 바랜 벽지</li><li>가구 다리 자리에 생긴 눌림</li></ul></div>
+    <div class="wear-col"><h3>그 밖의 훼손(예시)</h3>
+      <ul><li>벽지가 크게 찢어진 곳</li><li>바닥이나 문이 깨진 곳</li></ul></div>
+    <p class="text-caption text-sub">일반 예시이며 문구는 전문가 확인 전이에요. 어느 쪽인지는 방증이 가르지 않아요</p>
+    <div data-actions><button type="button" class="btn btn--secondary" data-action="close">닫기</button></div>
+  </app-sheet>
+
+  <script>
+    /* 오류 상태: 주소 끝에 #error. 공간 이동은 같은 화면 안에서 함(SPA 아님, 이 화면 한 장). 시작 공간은 page data { space } 로도 정함 */
+    document.addEventListener('DOMContentLoaded', function () {
+      var main = document.getElementById('main');
+      var data = BZ.getPageData();
+      var idx = 0;
+
+      function list() {
+        var st = BZ.getState();
+        var has = BZ.spaces.filter(function (s) { return (st.spaces[s.id] && st.spaces[s.id].photos.length) || (st.exit.photos[s.id] || []).length; });
+        var both = has.filter(function (s) { return (st.exit.photos[s.id] || []).length; });
+        var only = has.filter(function (s) { return !(st.exit.photos[s.id] || []).length; });
+        return both.concat(only);
+      }
+      if (data && data.space) { var l0 = list(); for (var i = 0; i < l0.length; i++) { if (l0[i].id === data.space) { idx = i; } } }
+
+      function errPairs(id) {
+        var pairs = BZ.comparePairs(id), h = '';
+        var kinds = ['전체', '가까이'];
+        kinds.forEach(function (k) {
+          var ps = pairs.filter(function (p) { return p.kind === k; });
+          if (!ps.length) { return; }
+          h += '<div class="compare__kind">' + k + ' 사진</div>';
+          ps.forEach(function () {
+            h += '<div class="pair"><div class="stack--s stack"><span class="pair__label">입주</span><div class="err-cell">' + BZ.icon('warning', { size: 24 }) + '사진을 불러오지 못했어요</div></div>' +
+              '<div class="stack--s stack"><span class="pair__label">퇴거</span><div class="err-cell">' + BZ.icon('warning', { size: 24 }) + '사진을 불러오지 못했어요</div></div></div>';
+          });
+        });
+        return h;
+      }
+
+      function render() {
+        var st = BZ.getState();
+        var hdr = document.getElementById('hdr');
+        if (!st.exit.confirmed) {
+          hdr.setAttribute('title', '비교');
+          main.innerHTML = '<div class="card stack" id="locked-box"><h2 class="section-title">퇴거 기록을 확정하면 열려요</h2>' +
+            '<p class="text-body2 text-sub">퇴거 사진을 모두 찍고 확정하면 입주 사진과 나란히 볼 수 있어요</p>' +
+            '<button type="button" class="btn" id="go-exit">퇴거 촬영으로 가기</button></div>';
+          document.getElementById('go-exit').addEventListener('click', function () { BZ.navigateTo(14); });
+          return;
+        }
+        var spaces = list();
+        if (!spaces.length) { main.innerHTML = '<p>비교할 공간이 없어요</p>'; return; }
+        if (idx >= spaces.length) { idx = spaces.length - 1; }
+        var sp = spaces[idx];
+        var spName = sp.name.replace(/\(.*\)/, '');
+        hdr.setAttribute('title', '비교 · ' + spName + ' (' + (idx + 1) + '/' + spaces.length + ')');
+        var isError = location.hash === '#error';
+        var html = '';
+        if (st.offline) {
+          html += '<p class="note note--info" role="note">' + BZ.icon('info', { size: 20 }) + '<span class="note__body">휴대폰에 남아 있던 작은 사본만 보여요. 원본은 연결된 뒤에 열려요</span></p>';
+        }
+        if (isError) {
+          html += '<div class="note note--error" role="alert" id="err-box">' + BZ.icon('x-circle', { size: 20 }) + '<span class="note__body"><strong>사진을 불러오지 못했어요</strong></span></div>' +
+            '<button type="button" class="btn btn--secondary" id="reload-btn">다시 불러오기</button>' +
+            '<section class="compare"><h2 class="section-title">' + BZ.esc(sp.name) + '</h2>' + errPairs(sp.id) + '</section>';
+        } else {
+          html += '<compare-pair space="' + sp.id + '"></compare-pair>';
+        }
+        html += '<p class="note" role="note" id="info-note">' + BZ.icon('info', { size: 20 }) + '<span class="note__body">사진을 나란히 놓아 보여 드려요. 달라진 곳을 방증이 가르지 않아요</span></p>';
+        html += '<button type="button" class="btn btn--secondary" id="wear">통상 손모 안내 보기</button>';
+        html += '<div class="nav-row"><button type="button" class="btn btn--secondary" id="prev"' + (idx === 0 ? ' disabled' : '') + '>' + BZ.icon('chevron-left', { size: 20 }) + ' 이전 공간</button>' +
+          '<button type="button" class="btn btn--secondary" id="next"' + (idx === spaces.length - 1 ? ' disabled' : '') + '>다음 공간 ' + BZ.icon('chevron-right', { size: 20 }) + '</button></div>';
+        var extraHtml = '';
+        var ex = st.extras.filter(function (x) { return x.space === sp.id && x.registered !== false; });
+        if (ex.length) {
+          html += '<p class="pos-text">추가 기록은 아래 칸에 따로 보여요</p>';
+          extraHtml += '<hr class="divider"><section class="extra-sec" aria-labelledby="h-extra"><h3 id="h-extra">추가 기록 <span class="text-body2 text-sub">입주 ' + ex[0].day + '일째 추가</span></h3>';
+          ex.forEach(function (x) {
+            extraHtml += '<div class="pair"><div class="stack--s stack"><photo-tile src="' + BZ.esc(x.src) + '" label="추가 · ' + BZ.esc(x.kind) + '" tag="' + BZ.esc(x.tag || '') + '" zoomable></photo-tile>' +
+              '<span class="text-caption text-sub">' + BZ.esc(x.note || '') + '</span></div></div>';
+          });
+          extraHtml += '<p class="text-caption text-sub">처음 기록과 나눠서 따로 보여요</p></section>';
+        }
+        html += extraHtml;
+        main.innerHTML = html;
+        bind(spaces.length);
+      }
+
+      function on(id, fn) { var el = document.getElementById(id); if (el) { el.addEventListener('click', fn); } }
+      function bind(n) {
+        on('prev', function () { if (idx > 0) { idx -= 1; render(); window.scrollTo(0, 0); } });
+        on('next', function () { if (idx < n - 1) { idx += 1; render(); window.scrollTo(0, 0); } });
+        on('wear', function () { document.getElementById('wear-sheet').open(); });
+        on('reload-btn', function () { location.hash = ''; render(); BZ.toast('사진을 다시 불러왔어요'); });
+      }
+      document.addEventListener('photo-open', function (e) {
+        if (BZ.getState().offline) { e.preventDefault(); BZ.toast('원본은 인터넷이 연결되면 열려요'); }
+      });
+      window.addEventListener('hashchange', render);
+      render();
+    });
+  </script>
+</body>
+</html>

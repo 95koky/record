@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>18 기록 열람 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .sec-title { font-size: var(--font-size-h2); line-height: 1.4; font-weight: 700; }
+    .sec-sub { color: var(--color-text-secondary); font-size: var(--font-size-body2); }
+    .space { display: flex; flex-direction: column; gap: var(--spacing-m); scroll-margin-top: 5rem; }
+    .space__head { display: flex; flex-wrap: wrap; gap: var(--spacing-xs) var(--spacing-s); align-items: baseline; }
+    .space__name { font-size: var(--font-size-h3); font-weight: 700; }
+    .space__sum { color: var(--color-text-secondary); font-size: var(--font-size-body2); }
+    .space__acts { display: flex; flex-direction: column; gap: var(--spacing-s); align-items: flex-start; }
+    .extra-note { font-size: var(--font-size-body2); }
+    .web-side__title { font-size: var(--font-size-body2); font-weight: 700; color: var(--color-text-secondary); padding: 0 var(--spacing-s); }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="landlord">
+    <app-header banners="offline"></app-header>
+    <main class="web-layout">
+      <nav class="web-side" aria-label="공간 바로가기" id="side"></nav>
+      <div class="web-body" id="body"></div>
+    </main>
+    <app-footer kind="landlord"></app-footer>
+  </app-frame>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var esc = BZ.esc;
+      var st = BZ.getState();
+      var d = BZ.getPageData();
+      var from = BZ.getPageFrom();
+      /* 보낸 임차인 본인이 미리 보는 화면: 16 ~ 20 밖에서 {preview:true}로 들어오거나 #preview */
+      var preview = !!(d && d.preview) || location.hash === '#preview';
+      var photoError = location.hash === '#photo-error';
+      void from;
+      var real = st.confirmed && Object.keys(st.spaces).length;
+      var rec = real ? st.spaces : BZ.sampleRecord();
+      var extras = real ? st.extras : BZ.sampleExtras();
+      var confirmedAt = st.confirmedAt || BZ.sample.confirmedAt;
+      var resp = st.landlord.responses || [];
+      /* 로그인한 카카오 계정만 열람(설계: 16 -> 로그인 -> 18). 임차인 본인 미리 보기는 예외. 시험용 이동줄로 직접 들어오면 이동줄이 로그인 상태로 만들어 줌 */
+      if (!st.landlord.loggedIn && !preview) { BZ.navigateTo(16); return; }
+
+      function lastResp(space) {
+        var r = resp.filter(function (x) { return x.space === space; });
+        return r.length ? r[r.length - 1] : null;
+      }
+      function respLine(space) {
+        var r = lastResp(space);
+        if (!r) { return ''; }
+        return '<p class="' + (r.type === 'objection' ? 'state--warning' : 'state--success') + ' text-body2" style="display:flex;gap:.5rem;align-items:center">' + BZ.icon(r.type === 'objection' ? 'chat' : 'check-circle', { size: 20 }) +
+          '<span>' + (r.type === 'objection' ? '다른 의견을 남겼어요' : '받아 보았어요 남김') + ' · ' + esc(BZ.fmt.dateTime(r.at)) + '</span></p>';
+      }
+      function acts(space) {
+        return '<div class="space__acts">' +
+          '<button type="button" class="btn" data-ack="' + space + '" data-net aria-describedby="' + (space === 'extra' ? 't-extra' : 'n-' + space) + '">받아 보았어요(내용 동의 아님)</button>' +
+          '<button type="button" class="btn btn--secondary" data-obj="' + space + '" data-net aria-describedby="' + (space === 'extra' ? 't-extra' : 'n-' + space) + '">다른 의견 남기기</button>' +
+          '<p class="btn-reason" data-reason hidden></p></div>';
+      }
+      var h = '';
+      h += '<h1 class="sr-only">기록 열람</h1>';
+      if (preview) {
+        h += '<div class="note" role="status">' + BZ.icon('info', { size: 20 }) + '<div class="note__body"><strong>내 기록이에요. 집주인에게는 이렇게 보여요</strong></div></div>';
+      }
+      if (photoError) {
+        h += '<div class="note note--error" role="alert">' + BZ.icon('x-circle', { size: 20 }) + '<div class="note__body">사진을 불러오지 못했어요<br><button type="button" class="btn btn--secondary" id="reload">다시 불러오기</button></div></div>';
+      }
+      h += '<section aria-labelledby="t-first"><h2 class="sec-title" id="t-first">입주 기록</h2><p class="sec-sub">' + esc(BZ.fmt.short(confirmedAt) ? BZ.fmt.date(confirmedAt) + ' 확정' : '') + '</p></section>';
+
+      var flawTotal = 0, side = '<p class="web-side__title">공간 바로가기</p>';
+      BZ.spaces.forEach(function (sp) {
+        var data = rec[sp.id];
+        if (!data || data.na || !data.photos.length) { return; }
+        var tags = [];
+        data.photos.forEach(function (p) { if (p.tag) { flawTotal += 1; if (tags.indexOf(p.tag) < 0) { tags.push(p.tag); } } });
+        var name = sp.name.replace(/\(.*\)/, '');
+        side += '<a href="#sp-' + sp.id + '">' + esc(name) + '</a>';
+        h += '<section class="space" id="sp-' + sp.id + '" aria-labelledby="n-' + sp.id + '">' +
+          '<div class="space__head"><h3 class="space__name" id="n-' + sp.id + '">' + esc(name) + '</h3><span class="space__sum">사진 ' + data.photos.length + '장' + (tags.length ? ' · ' + esc(tags.join(', ')) : '') + '</span></div>' +
+          '<div class="photo-grid--web">' + data.photos.map(function (p) {
+            return '<photo-tile src="' + esc(photoError ? '' : p.src || '') + '" label="' + esc(name + ' ' + p.kind) + '"' + (p.tag ? ' tag="' + esc(p.tag) + '"' : '') + (photoError ? ' status="error"' : '') + ' ratio="wide" zoomable></photo-tile>';
+          }).join('') + '</div>' +
+          (data.photos.some(function (p) { return p.note; }) ? '<ul class="stack--s text-body2">' + data.photos.filter(function (p) { return p.note; }).map(function (p) { return '<li>' + esc(p.note) + '</li>'; }).join('') + '</ul>' : '') +
+          respLine(sp.id) + acts(sp.id) + '</section>';
+      });
+      if (!flawTotal) { h += '<p class="note">' + BZ.icon('info', { size: 20 }) + '<span class="note__body">흠으로 표시한 곳은 없어요</span></p>'; }
+
+      if (extras.length) {
+        var maxDay = Math.max.apply(null, extras.map(function (x) { return x.day || 1; }));
+        side += '<a href="#sp-extra">추가 기록</a>';
+        h += '<hr class="divider"><section class="space" id="sp-extra" aria-labelledby="t-extra"><h2 class="sec-title" id="t-extra">추가 기록</h2><p class="sec-sub">입주 ' + maxDay + '일째 추가</p>' +
+          '<div class="photo-grid--web">' + extras.map(function (x) {
+            var sp = BZ.spaceById(x.space);
+            return '<div class="stack--s"><photo-tile src="' + esc(photoError ? '' : x.src || '') + '" label="' + esc((sp ? sp.name.replace(/\(.*\)/, '') : '') + ' ' + x.kind) + '"' + (x.tag ? ' tag="' + esc(x.tag) + '"' : '') + (photoError ? ' status="error"' : '') + ' ratio="wide" zoomable></photo-tile>' +
+              (x.note ? '<p class="extra-note">' + esc(x.note) + '</p>' : '') + '</div>';
+          }).join('') + '</div>' + respLine('extra') + acts('extra') + '</section>';
+      }
+      h += '<hr class="divider"><section class="space" aria-label="전체 응답"><div class="space__acts"><button type="button" class="btn" data-ack="all" data-net>전체에 받아 보았어요(내용 동의 아님)</button><p class="btn-reason" data-reason hidden></p></div></section>';
+      document.getElementById('body').innerHTML = h;
+      document.getElementById('side').innerHTML = side;
+
+      function sync() {
+        var off = BZ.getState().offline;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-net]'), function (b) {
+          var block = preview || off;
+          if (block) { b.setAttribute('disabled', ''); } else { b.removeAttribute('disabled'); }
+          var reason = b.parentNode.querySelector('[data-reason]');
+          if (reason) {
+            reason.hidden = !block;
+            reason.textContent = preview ? '내 기록을 미리 보는 화면이라 누를 수 없어요' : '인터넷이 연결되면 남길 수 있어요';
+          }
+        });
+      }
+      sync();
+      document.addEventListener('bz:statechange', sync);
+
+      document.getElementById('body').addEventListener('click', function (e) {
+        var a = e.target.closest('[data-ack]'), o = e.target.closest('[data-obj]'), r = e.target.closest('#reload');
+        if (r) { location.hash = ''; location.reload(); return; }
+        if (a && !a.disabled) { BZ.addResponse({ space: a.getAttribute('data-ack'), type: 'ack' }); BZ.navigateTo(20); }
+        if (o && !o.disabled) { BZ.navigateTo(19, { space: o.getAttribute('data-obj') }); }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16 링크 첫 화면(로그인 전) - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .first-lines { list-style: none; display: flex; flex-direction: column; gap: var(--spacing-l); font-size: var(--font-size-body1); line-height: 1.7; }
+    .first-lines .sub { color: var(--color-text-secondary); font-size: var(--font-size-body2); }
+    /* 카카오 로그인 버튼: 카카오 브랜드 노란색(공식 규칙 확인 전 임시, 확인 필요 #9) */
+    .btn--kakao { --kakao-yellow: #FEE500; min-height: 3.25rem; background: var(--kakao-yellow); color: var(--color-text-primary); border-color: var(--kakao-yellow); }
+    .btn--kakao:hover, .btn--kakao:active { background: var(--kakao-yellow); filter: brightness(0.94); }
+    .offline-wrap[hidden] { display: none; }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="landlord">
+    <app-header></app-header>
+    <div class="offline-wrap" id="offlineWrap" hidden>
+      <app-banner kind="warning" text="인터넷이 연결되지 않았어요. 연결되면 다시 열어 주세요" action="다시 열기"></app-banner>
+    </div>
+    <main class="web-body">
+      <h1 class="sr-only">방증 입주 기록 링크 안내</h1>
+      <ul class="first-lines">
+        <li>
+          보낸 사람: 새로 입주한 분<br>
+          집: <span id="addr">서울 가상구 방증로 12</span><br>
+          <span class="sub">(동·호수는 가려져 있어요)</span>
+        </li>
+        <li>입주 날 집 상태를 같이 봐 두면, 퇴거 때 같은 사진을 보고 이야기할 수 있어요</li>
+        <li>확인 버튼은 받아 보았다는 뜻이에요. 내용에 동의한다는 뜻이 아니에요</li>
+        <li>이 기록은 처음 로그인한 카카오 계정 1개에서만 열려요. 기록을 받으실 분의 계정으로 로그인해 주세요. 보내신 분은 앱의 '집주인 화면으로 보기'에서 확인할 수 있어요</li>
+        <li>로그인은 카카오 계정 기준이며, 방증은 실제 집주인인지 확인하지 않아요</li>
+        <li><button type="button" class="btn btn--kakao" id="kakaoBtn">카카오로 로그인</button></li>
+      </ul>
+    </main>
+    <app-footer kind="landlord"></app-footer>
+  </app-frame>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (location.hash === '#invalid') { BZ.navigateTo(17, { reason: 'invalid' }); return; }
+      var wrap = document.getElementById('offlineWrap'), btn = document.getElementById('kakaoBtn');
+      function sync() { wrap.hidden = !BZ.getState().offline; }
+      sync();
+      document.addEventListener('bz:statechange', sync);
+      wrap.addEventListener('banner-action', function () {
+        if (BZ.getState().offline) { BZ.toast('아직 연결되지 않았어요'); } else { location.reload(); }
+      });
+      /* 카카오 로그인은 모형임. 실제 로그인 없이 결과를 골라 이동을 확인함 */
+      btn.addEventListener('click', function () {
+        if (BZ.getState().offline) { BZ.toast('인터넷이 연결되지 않았어요. 연결되면 다시 열어 주세요'); return; }
+        BZ.dialog({
+          title: '카카오 로그인 (시험용 모형)',
+          body: '실제 로그인은 하지 않아요. 보고 싶은 결과를 골라 주세요',
+          actions: [
+            { id: 'ok', label: '로그인 성공', primary: true },
+            { id: 'cancel', label: '로그인 취소·실패', kind: 'secondary' },
+            { id: 'other', label: '다른 계정이 이미 연 링크', kind: 'secondary' },
+            { id: 'invalid', label: '없는·폐기된 링크', kind: 'secondary' }
+          ]
+        }).then(function (a) {
+          if (a === 'ok') { BZ.landlordLogin(); BZ.navigateTo(18); }
+          else if (a === 'cancel' || a === 'other' || a === 'invalid') { BZ.navigateTo(17, { reason: a }); }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

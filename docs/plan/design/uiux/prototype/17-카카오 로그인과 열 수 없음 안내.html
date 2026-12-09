@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>17 카카오 로그인과 열 수 없음 안내 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .notice { display: flex; flex-direction: column; gap: var(--spacing-l); align-items: flex-start; }
+    .notice__head { display: flex; gap: var(--spacing-m); align-items: flex-start; color: var(--color-error); }
+    .notice__head svg { flex: none; margin-top: 0.2rem; }
+    .notice__text { color: var(--color-text-primary); font-size: var(--font-size-h2); line-height: 1.5; font-weight: 700; }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="landlord">
+    <app-header banners="offline"></app-header>
+    <main class="web-body">
+      <section class="notice" aria-labelledby="msg">
+        <div class="notice__head">
+          <app-icon name="x-circle" size="28" label="안내"></app-icon>
+          <h1 class="notice__text" id="msg"></h1>
+        </div>
+        <button type="button" class="btn" id="retryBtn" hidden>다시 로그인</button>
+      </section>
+    </main>
+  </app-frame>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      /* 한 번에 한 가지만 보임. 16번 모형 로그인에서 reason(cancel | other | invalid)을 받음. 직접 열 때는 #cancel #other #invalid */
+      var MSG = {
+        cancel: '로그인하지 않아 기록을 볼 수 없어요',
+        other: '이 링크는 다른 계정에서 이미 열었어요. 보낸 분께 알려 주세요',
+        invalid: '열 수 없는 링크예요'
+      };
+      var d = BZ.getPageData(), h = location.hash.replace('#', '');
+      var reason = MSG[h] ? h : (d && MSG[d.reason] ? d.reason : 'cancel');
+      document.getElementById('msg').textContent = MSG[reason];
+      document.title = '17 ' + MSG[reason] + ' - 방증';
+      var btn = document.getElementById('retryBtn');
+      if (reason === 'cancel') {
+        btn.hidden = false;
+        btn.addEventListener('click', function () { BZ.navigateTo(16); });
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>20 응답 완료와 다시 보기 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .done-head { display: flex; gap: var(--spacing-s); align-items: center; color: var(--color-success); }
+    .done-head h1 { color: var(--color-text-primary); }
+    .done-list { list-style: none; display: flex; flex-direction: column; gap: var(--spacing-xs); }
+    .log-text { flex-basis: 100%; color: var(--color-text-primary); }
+    .acts { display: flex; flex-direction: column; gap: var(--spacing-s); align-items: flex-start; }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="landlord">
+    <app-header banners="offline"></app-header>
+    <main class="web-body" id="body"></main>
+  </app-frame>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var esc = BZ.esc;
+      var resp = BZ.getState().landlord.responses || [];
+      if (!resp.length) { BZ.navigateTo(18); return; }   /* 응답이 없으면 이 화면이 아니라 18로 돌아감 */
+      function nm(id) { return id === 'extra' ? '추가 기록' : BZ.responseSpaceName(id); }
+      var latest = {}, order = [];
+      resp.forEach(function (r) { if (!(r.space in latest)) { order.push(r.space); } latest[r.space] = r; });
+      order.sort(function (a, b) { return latest[a].at < latest[b].at ? 1 : -1; });
+      var lastSpace = resp[resp.length - 1].space;
+      var saveError = location.hash === '#save-error';
+      var h = '';
+      if (saveError) {
+        h += '<div class="note note--error" role="alert">' + BZ.icon('x-circle', { size: 20 }) + '<div class="note__body">응답을 저장하지 못했어요<br><button type="button" class="btn btn--secondary" id="retry">다시 시도</button></div></div>';
+      }
+      h += '<section class="stack--s">' + (saveError ? '<h1 class="sr-only">응답 완료와 다시 보기</h1>' : '<div class="done-head">' + BZ.icon('check-circle-fill', { size: 28 }) + '<h1>응답을 남겼어요</h1></div>') + (saveError ? '<p class="text-sub">지금까지 남긴 응답</p>' : '') + '<ul class="done-list">' +
+        order.map(function (s) { var r = latest[s]; return '<li>' + esc(nm(s)) + ': ' + (r.type === 'objection' ? '다른 의견 남김' : '받아 보았어요(내용 동의 아님)') + '</li>'; }).join('') +
+        '</ul></section><hr class="divider">' +
+        '<section class="stack--s" aria-labelledby="logTitle"><h2 class="sec-title" id="logTitle" style="font-size:var(--font-size-h3)">내가 남긴 응답 (이전 응답도 함께 보여요)</h2><div class="reply-log">' +
+        resp.slice().reverse().map(function (r) {
+          return '<div class="reply-log__item"><span class="reply-log__time">' + esc(BZ.fmt.dateTime(r.at)) + '</span><span>' + esc(nm(r.space)) + ' · ' + (r.type === 'objection' ? '다른 의견' : '받아 보았어요') + '</span>' +
+            (r.text ? '<span class="log-text">' + esc(r.text) + '</span>' : '') + '</div>';
+        }).join('') + '</div></section>' +
+        '<div class="acts"><button type="button" class="btn" id="change" data-net>응답 바꾸기</button><p class="btn-reason" id="reason" hidden>인터넷이 연결되면 바꿀 수 있어요</p>' +
+        '<p class="text-body2 text-sub">지우기는 없어요</p><button type="button" class="btn btn--text" id="view">기록 다시 보기</button></div>';
+      document.getElementById('body').innerHTML = h;
+      function sync() {
+        var off = BZ.getState().offline, b = document.getElementById('change');
+        if (off) { b.setAttribute('disabled', ''); } else { b.removeAttribute('disabled'); }
+        document.getElementById('reason').hidden = !off;
+      }
+      sync();
+      document.addEventListener('bz:statechange', sync);
+      document.getElementById('change').addEventListener('click', function () { if (!this.disabled) { BZ.navigateTo(19, { space: lastSpace }); } });
+      document.getElementById('view').addEventListener('click', function () { BZ.navigateTo(18); });
+      var rt = document.getElementById('retry');
+      if (rt) { rt.addEventListener('click', function () { location.hash = ''; location.reload(); }); }
+    });
+  </script>
+</body>
+</html>

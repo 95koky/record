@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>03 먼저 볼 곳 안내 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .step { font-size: var(--font-size-body2); color: var(--color-text-secondary); font-weight: 600; }
+    .look-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-xs) var(--spacing-m); }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="tenant">
+    <app-header title="촬영 시작" back-href="2"></app-header>
+    <main class="screen">
+      <div class="row row--between">
+        <p class="step">3 / 3 단계: 촬영 시작</p>
+        <button type="button" class="btn btn--text" id="skipBtn">건너뛰기</button>
+      </div>
+      <p class="note" role="note"><app-icon name="info" size="20"></app-icon><span class="note__body">찍는 대로 계정에 보관돼요</span></p>
+      <section class="stack--s stack" aria-labelledby="lookTitle">
+        <h2 class="section-title" id="lookTitle">퇴거 때 자주 말 나오는 곳</h2>
+        <div class="look-grid">
+          <label class="check"><input type="checkbox"><span class="check__text">환풍기</span></label>
+          <label class="check"><input type="checkbox"><span class="check__text">배수구</span></label>
+          <label class="check"><input type="checkbox"><span class="check__text">실리콘</span></label>
+          <label class="check"><input type="checkbox"><span class="check__text">장판</span></label>
+        </div>
+        <p class="text-body2 text-sub">체크는 확인용이며 기록에 남지 않아요</p>
+      </section>
+      <p class="text-body2">어디를 볼지만 알려 드려요</p>
+    </main>
+    <div class="bottom-bar">
+      <button type="button" class="btn" id="goBtn">체크리스트로 가기</button>
+    </div>
+  </app-frame>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (!BZ.getState().loggedIn) { BZ.navigateTo(1); return; }
+      function go() { BZ.setState({ introSeen: true }); BZ.navigateTo(4); }
+      document.getElementById('goBtn').addEventListener('click', go);
+      document.getElementById('skipBtn').addEventListener('click', go);
+    });
+  </script>
+</body>
+</html>

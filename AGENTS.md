@@ -325,4 +325,4 @@ status
 
 ### plan
 - 진행 모드: 단계별 승인
-- 마지막 완료 Phase/Step: Phase 5/Step 4
+- 마지막 완료 Phase/Step: Phase 6/Step 3

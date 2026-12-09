@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>13 내 정보·설정 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .row-btn { border: 0; background: var(--color-bg); font: inherit; cursor: pointer; }
+    .row-value { display: inline-flex; align-items: center; gap: var(--spacing-xs); color: var(--color-text-secondary); font-size: var(--font-size-body2); }
+    .row-static { cursor: default; }
+    .danger-link { align-self: flex-start; min-height: var(--tap-min, 44px); }
+    .done-box { text-align: center; align-items: center; }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="tenant">
+    <app-header title="내 정보" back-href="4" banners="offline"></app-header>
+    <main class="screen screen--tight" id="main"></main>
+    <app-tabbar active="me"></app-tabbar>
+  </app-frame>
+
+  <app-sheet id="date-sheet" title="퇴거 예정일">
+    <div class="field" id="date-field">
+      <label class="field__label" for="date-input">퇴거 예정일</label>
+      <input class="input" type="date" id="date-input" aria-describedby="date-err">
+      <div class="field__error" id="date-err" role="alert" hidden></div>
+      <span class="field__hint">입주일과 사진은 바꿀 수 없고, 퇴거 예정일만 바꿀 수 있어요</span>
+    </div>
+    <p class="btn-reason" id="date-offline" hidden>날짜 저장은 인터넷이 연결된 뒤에 돼요</p>
+    <div data-actions>
+      <button type="button" class="btn" id="date-save">저장하기</button>
+      <button type="button" class="btn btn--secondary" data-action="cancel">취소</button>
+    </div>
+  </app-sheet>
+
+  <app-sheet id="withdraw-sheet" title="탈퇴하고 기록 지우기">
+    <div class="stack--s stack">
+      <p><strong>지워지는 것</strong></p>
+      <ul class="text-body2" style="padding-left:1.2rem;list-style:disc">
+        <li>입주 사진과 입력한 글, 추가 기록, 퇴거 사진 전부</li>
+        <li>링크로 남겨진 집주인 응답</li>
+      </ul>
+      <p class="text-body2"><strong>보관 기간</strong>: 퇴거 확정일 기준 N년 [숫자 미정]. 퇴거 정보가 없으면 입주일부터 최소 5년이에요</p>
+      <p class="text-body2 text-sub">탈퇴를 요청하면 5일 안에 지워요. 5일은 방증이 정한 약속이며 법에 적힌 숫자가 아니에요. 앱만 지우면 기록은 그대로 남아요</p>
+    </div>
+    <div data-actions>
+      <button type="button" class="btn btn--secondary" data-action="cancel">돌아가기</button>
+      <button type="button" class="btn btn--confirm" data-action="next">탈퇴하기</button>
+    </div>
+  </app-sheet>
+
+  <script>
+    /* 시험용 약속: 오늘은 입주일(BZ.sample.house.moveIn)로 둔다. 알림 허락 창은 휴대폰 기본 창 자리에 시험용 안내창으로 대신한다. */
+    document.addEventListener('DOMContentLoaded', function () {
+      var main = document.getElementById('main');
+      var TODAY = BZ.sample.house.moveIn;
+      var deletedAt = null;
+
+      function daysLeft(moveOut) {
+        var a = new Date(TODAY + 'T00:00:00'), b = new Date(moveOut + 'T00:00:00');
+        return Math.round((b - a) / 86400000);
+      }
+      function nowStamp() {
+        var d = new Date();
+        return BZ.fmt.dateTime(d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + 'T' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2));
+      }
+
+      function render() {
+        var st = BZ.getState();
+        if (deletedAt) {
+          main.innerHTML = '<div class="card stack done-box" id="deleted-box"><span class="state state--success">' + BZ.icon('check-circle-fill', { size: 24 }) + '기록이 지워졌어요</span>' +
+            '<p class="text-body2 text-sub">지운 시각 ' + BZ.esc(deletedAt) + '</p><button type="button" class="btn btn--secondary" id="go-first">처음 화면으로</button></div>';
+          document.getElementById('go-first').addEventListener('click', function () { BZ.navigateTo(1); });
+          return;
+        }
+        var mo = st.house.moveOut;
+        var notif = st.notifications;
+        var html = '';
+        if (notif === false) {
+          var dl = mo ? '퇴거까지 ' + daysLeft(mo) + '일 남았어요' : '퇴거 예정일을 넣으면 남은 날을 보여 드려요';
+          html += '<div class="note note--warning" role="note" id="notif-off-note">' + BZ.icon('warning', { size: 20 }) +
+            '<span class="note__body"><strong>알림이 꺼져 있어요</strong><br>켜는 방법: 휴대폰 설정에서 방증 알림을 허용해 주세요<br>' + BZ.esc(dl) + '</span></div>';
+        }
+        var notifText = notif === true ? '켜짐' : (notif === false ? '꺼짐' : '아직 안 켰어요');
+        html += '<div class="list" role="list">';
+        html += '<div class="list-row row-static" role="listitem"><span><span class="list-row__label">퇴거 예정일</span><br><span class="list-row__value" id="moveout-val">' + (mo ? BZ.esc(mo) : '아직 안 넣었어요') + '</span></span>' +
+          '<button type="button" class="btn btn--secondary btn--auto" id="edit-date">' + (mo ? '바꾸기' : '퇴거 예정일 넣기') + '</button></div>';
+        html += '<div class="list-row row-static" role="listitem"><span><span class="list-row__label">퇴거 알림</span><br><span class="list-row__value" id="notif-val">' + notifText + '</span></span>' +
+          '<button type="button" class="btn btn--secondary btn--auto" id="edit-notif">설정</button></div>';
+        html += '<div role="listitem"><button type="button" class="list-row row-btn" id="exit-start"><span class="list-row__label">퇴거 기록 시작</span><span class="list-row__go">' + BZ.icon('chevron-right') + '</span></button></div>';
+        html += '<div role="listitem"><button type="button" class="list-row row-btn" id="privacy"><span class="list-row__label">개인정보 처리방침</span><span class="list-row__go">' + BZ.icon('chevron-right') + '</span></button></div>';
+        html += '<div class="list-row row-static" role="listitem"><span class="list-row__label">보관 기간</span><span class="list-row__value">[가정 숫자 미정]</span></div>';
+        html += '</div>';
+        html += '<hr class="divider"><button type="button" class="btn btn--text btn--small-text danger-link" id="withdraw">탈퇴하고 기록 지우기</button>';
+        main.innerHTML = html;
+        bind();
+      }
+
+      function on(id, fn) { var el = document.getElementById(id); if (el) { el.addEventListener('click', fn); } }
+
+      function bind() {
+        on('privacy', function () { BZ.openNotice('D-6'); });
+        on('exit-start', function () { BZ.navigateTo(14); });
+        on('edit-date', function () { openDate(); });
+        on('edit-notif', function () { openNotif(); });
+        on('withdraw', function () { openWithdraw(); });
+      }
+
+      function openDate() {
+        var st = BZ.getState();
+        var input = document.getElementById('date-input');
+        var err = document.getElementById('date-err');
+        var save = document.getElementById('date-save');
+        input.value = st.house.moveOut || '';
+        err.hidden = true; err.textContent = ''; input.removeAttribute('aria-invalid');
+        var off = st.offline;
+        save.disabled = off;
+        document.getElementById('date-offline').hidden = !off;
+        document.getElementById('date-sheet').open().then(function () { /* 닫힘 */ });
+      }
+      document.getElementById('date-save').addEventListener('click', function () {
+        var input = document.getElementById('date-input');
+        var err = document.getElementById('date-err');
+        var v = input.value;
+        var st = BZ.getState();
+        var moveIn = st.house.moveIn || BZ.sample.house.moveIn;
+        var msg = '';
+        if (!v) { msg = '날짜를 골라 주세요'; }
+        else if (v <= moveIn) { msg = '입주일보다 뒤 날짜를 골라 주세요'; }
+        else if (v < TODAY) { msg = '이미 지난 날짜는 넣을 수 없어요'; }
+        if (msg) {
+          err.textContent = msg; err.hidden = false; input.setAttribute('aria-invalid', 'true'); input.focus();
+          return;
+        }
+        BZ.setState(function (s) { s.house.moveOut = v; });
+        document.getElementById('date-sheet').close('saved');
+        BZ.toast('퇴거일이 기록되었어요. 알림이 새 날짜로 맞춰져요');
+        render();
+      });
+
+      function openNotif() {
+        var st = BZ.getState();
+        if (st.notifications === true) {
+          BZ.dialog({ title: '퇴거 알림', body: '퇴거 알림이 켜져 있어요. 끌까요?', actions: [{ id: 'keep', label: '그대로 두기', kind: 'secondary' }, { id: 'off', label: '알림 끄기', primary: true }] }).then(function (a) {
+            if (a === 'off') { BZ.setState({ notifications: false }); render(); }
+          });
+          return;
+        }
+        BZ.openNotice('D-3').then(function (a) {
+          if (a !== 'allow') { return; }
+          BZ.dialog({ title: '(시험용) 휴대폰 알림 허락 창', static: true, body: '방증이 알림을 보내도록 허락할까요?', actions: [{ id: 'deny', label: '허용 안 함', kind: 'secondary' }, { id: 'ok', label: '허용', primary: true }] }).then(function (b) {
+            BZ.setState({ notifications: b === 'ok' });
+            render();
+            var mo = BZ.getState().house.moveOut;
+            if (b === 'ok' && mo && daysLeft(mo) <= 30) {
+              BZ.dialog({ title: '퇴거가 가까워요', body: '바로 기록을 다시 보세요', actions: [{ id: 'ok', label: '알겠어요', primary: true }] });
+            }
+          });
+        });
+      }
+
+      function openWithdraw() {
+        document.getElementById('withdraw-sheet').open().then(function (a) {
+          if (a !== 'next') { return; }
+          BZ.dialog({ title: '정말 탈퇴할까요?', static: true, body: '사진과 입력이 모두 지워져요. 되돌릴 수 없어요',
+            actions: [{ id: 'cancel', label: '취소', kind: 'secondary' }, { id: 'go', label: '탈퇴하고 지우기', kind: 'confirm' }] }).then(function (b) {
+            if (b === 'go') { deletedAt = nowStamp(); BZ.resetState(); render(); }
+          });
+        });
+      }
+      render();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>07 최종확인 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .nums { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-s); }
+    .num { background: var(--color-bg); border: 1px solid var(--color-divider); border-radius: var(--radius-card); padding: var(--spacing-s) var(--spacing-m); }
+    .num strong { font-size: var(--font-size-h2); }
+    .lock-line { text-align: center; font-weight: 700; }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="tenant">
+    <app-header id="hdr" title="최종확인" back-href="4" banners="offline"></app-header>
+    <main class="screen screen--tight">
+      <p class="text-body2 text-sub" id="cheer">수고하셨어요. 마지막 확인이에요</p>
+      <section class="nums" id="nums" aria-label="숫자 요약"></section>
+      <section class="stack--s stack" id="spaces" aria-label="공간별 확인"></section>
+      <section class="stack--s stack" id="naBox" hidden>
+        <p class="text-body2"><strong>해당 없음으로 둔 곳:</strong> <span id="naNames"></span></p>
+        <label class="check"><input type="checkbox" id="naChk"><span class="check__text">해당 없음 목록을 확인했어요</span></label>
+      </section>
+      <div class="note note--warning" id="lateNote" hidden role="note"></div>
+      <div class="note" id="deadline" hidden role="note"></div>
+    </main>
+    <div class="bottom-bar" id="bar">
+      <p class="lock-line" id="lockLine">확정 뒤에는 고칠 수 없어요</p>
+      <p class="btn-reason text-center" id="reason" role="status"></p>
+      <div class="row row--nowrap">
+        <button type="button" class="btn btn--secondary grow" id="backBtn">돌아가서 고치기</button>
+        <button type="button" class="btn btn--confirm grow" id="okBtn" disabled>확정하기</button>
+      </div>
+    </div>
+  </app-frame>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var st0 = BZ.getState();
+      if (!st0.loggedIn) { BZ.navigateTo(1); return; }
+      var data = BZ.getPageData() || {};
+      var EXIT = data.mode === 'exit';
+      if (!EXIT && st0.confirmed) { BZ.navigateTo(4); return; }
+      var TODAY = BZ.sample.house.moveIn;   /* 프로토타입의 오늘 = 샘플 입주일 */
+      var hdr = document.getElementById('hdr');
+      var nums = document.getElementById('nums'), box = document.getElementById('spaces');
+      var chk = document.getElementById('naChk'), ok = document.getElementById('okBtn'), reason = document.getElementById('reason');
+      var n = Math.round((Date.parse(TODAY) - Date.parse(st0.house.moveIn || TODAY)) / 86400000) + 1;
+      var noticed = false;
+
+      function num(label, v) { return '<div class="num"><span class="text-body2 text-sub">' + label + '</span><br><strong>' + v + '</strong></div>'; }
+      function render() {
+        var st = BZ.getState(), msg = '';
+        if (EXIT) {
+          var ep = BZ.exitProgress(), exitPhotos = 0;
+          Object.keys(st.exit.photos).forEach(function (k) { exitPhotos += st.exit.photos[k].length; });
+          hdr.setAttribute('title', '퇴거 최종확인'); hdr.setAttribute('back-href', '14');
+          document.getElementById('cheer').textContent = '수고하셨어요. 퇴거 기록의 마지막 확인이에요';
+          nums.innerHTML = num('채운 곳', ep.filled) + num('빠진 곳', ep.total - ep.filled) + num('사진', exitPhotos + '장');
+          box.innerHTML = ep.targets.map(function (s) {
+            var has = (st.exit.photos[s.id] || []).some(function (p) { return p.upload === 'done'; });
+            return '<space-card space="' + s.id + '" state="' + (has ? 'filled' : 'empty') + '" photos="' + (st.exit.photos[s.id] || []).length + '" flaws="0" pending="0" go="14"></space-card>';
+          }).join('');
+          document.getElementById('naBox').hidden = true;
+          document.getElementById('lateNote').hidden = true;
+          document.getElementById('deadline').hidden = true;
+          if (ep.total - ep.filled > 0) { msg = '빠진 곳이 ' + (ep.total - ep.filled) + '곳 있어요'; }
+          else if (st.offline) { msg = '인터넷이 연결되면 확정할 수 있어요'; }
+        } else {
+          var c = BZ.counts();
+          nums.innerHTML = num('채운 곳', c.filledSpaces) + num('빠진 곳', c.missingRequired) + num('사진', c.photos + '장') + num('흠', c.flaws + '건');
+          box.innerHTML = BZ.spaces.filter(function (s) { var x = BZ.spaceState(s.id); return s.required || x === 'filled' || x === 'pending'; }).map(function (s) {
+            return '<space-card space="' + s.id + '"' + (s.required ? '' : ' optional') + '></space-card>';
+          }).join('');
+          var naBox = document.getElementById('naBox');
+          naBox.hidden = !c.naNames.length;
+          document.getElementById('naNames').textContent = c.naNames.join(', ');
+          var late = document.getElementById('lateNote'), dl = document.getElementById('deadline');
+          if (n >= 6) {
+            late.hidden = false; late.innerHTML = '<app-icon name="warning" size="20"></app-icon><span class="note__body">확정 뒤 덧붙이기 기간이 없어요<br>입주 ' + n + '일째 촬영</span>';
+            dl.hidden = true;
+          } else {
+            late.hidden = true;
+            dl.hidden = false; dl.innerHTML = '<app-icon name="info" size="20"></app-icon><span class="note__body">덧붙이기는 ' + BZ.fmt.short(BZ.extraDeadline()) + '까지 할 수 있어요<br>(방증의 규칙이며 법으로 정한 기한이 아니에요)</span>';
+          }
+          if (c.missingRequired > 0) { msg = '빠진 곳이 ' + c.missingRequired + '곳 있어요'; }
+          else if (c.naNames.length && !chk.checked) { msg = '해당 없음 목록을 확인해 주세요'; }
+          else if (st.offline) { msg = '인터넷이 연결되면 확정할 수 있어요'; }
+        }
+        reason.textContent = msg; reason.hidden = !msg;
+        ok.disabled = !!msg; ok.setAttribute('aria-disabled', String(!!msg));
+        if (!EXIT && n >= 6 && !noticed) { noticed = true; BZ.openNotice('D-4'); }
+      }
+      render();
+      chk.addEventListener('change', render);
+      document.addEventListener('bz:statechange', function () { setTimeout(render, 0); });
+      document.getElementById('backBtn').addEventListener('click', function () { BZ.clearPageData(); BZ.navigateTo(EXIT ? 14 : 4); });
+      var busy = false;
+      ok.addEventListener('click', function () {
+        if (ok.disabled || busy) { return; }
+        busy = true;
+        BZ.openNotice('D-5').then(function (a) {
+          if (a === 'confirm') { BZ.navigateTo(8, EXIT ? { mode: 'exit', confirming: true } : { confirming: true }); }
+          else { busy = false; }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

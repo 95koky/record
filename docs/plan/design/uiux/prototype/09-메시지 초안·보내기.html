@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>09 메시지 초안·보내기 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .msg { background: var(--color-bg); border: 1.5px solid var(--color-border); border-radius: var(--radius-card); padding: var(--spacing-m); display: flex; flex-direction: column; gap: var(--spacing-s); line-height: 1.6; }
+    .msg ul { margin: 0; padding-left: 1.25rem; }
+    .msg .lnk { word-break: break-all; }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="tenant">
+    <app-header id="hdr" title="집주인에게 보내기" back-href="4" banners="offline"></app-header>
+    <main class="screen screen--tight">
+      <div id="errBox" hidden></div>
+      <div id="sentNote" hidden></div>
+      <h2 class="section-title" id="pvTitle">미리 보기 (읽어 보고 보내요)</h2>
+      <article class="msg" id="msg" aria-labelledby="pvTitle"></article>
+      <p class="text-body2 text-sub">메시지는 협조를 부탁하는 말투로 정해져 있어요</p>
+    </main>
+    <div class="bottom-bar" id="bar">
+      <p class="btn-reason" id="reason" hidden></p>
+      <button type="button" class="btn" id="shareBtn">휴대폰 공유하기로 보내기</button>
+      <button type="button" class="btn btn--secondary" id="laterBtn">나중에 보내기</button>
+    </div>
+  </app-frame>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var st0 = BZ.getState();
+      if (!st0.loggedIn) { BZ.navigateTo(1); return; }
+      if (!st0.confirmed) { BZ.navigateTo(7); return; }
+      var data = BZ.getPageData() || {};
+      var TYPE = data.type === 'extra' ? 'extra' : 'first';
+      var msgEl = document.getElementById('msg'), share = document.getElementById('shareBtn'), later = document.getElementById('laterBtn');
+      var reason = document.getElementById('reason');
+      var linkFail = location.hash === '#link-error';   /* 시험용: 주소 끝에 #link-error를 붙이면 링크 만들기 실패 */
+      if (TYPE === 'extra') { document.getElementById('hdr').setAttribute('title', '추가 기록 보내기'); share.textContent = '추가 기록 보내기'; }
+
+      function render() {
+        var st = BZ.getState(), d = BZ.draftMessage(TYPE);
+        var noExtra = TYPE === 'extra' && !st.extras.length;
+        var eb = document.getElementById('errBox'), sn = document.getElementById('sentNote');
+        var linkText;
+        if (linkFail) { linkText = '(링크를 만들지 못했어요)'; }
+        else if (st.offline) { linkText = '인터넷이 연결되면 만들어요'; }
+        else { linkText = d.link; }
+        if (noExtra) {
+          msgEl.innerHTML = '<p>보낼 추가 기록이 없어요</p>';
+        } else {
+          msgEl.innerHTML = d.head.map(function (l) { return '<p style="margin:0">' + BZ.esc(l) + '</p>'; }).join('') +
+            '<p style="margin:0"><strong>' + BZ.esc(d.flawTitle) + '</strong></p><ul>' + d.flaws.map(function (f) { return '<li>' + BZ.esc(f) + '</li>'; }).join('') + '</ul>' +
+            '<p style="margin:0">' + BZ.esc(d.tail) + '</p><p style="margin:0" class="lnk">링크: ' + BZ.esc(linkText) + '</p>';
+        }
+        if (linkFail) {
+          eb.hidden = false;
+          eb.innerHTML = '<div class="note note--error" role="alert"><app-icon name="x-circle" size="20"></app-icon><div class="note__body stack--s stack"><span>링크를 만들지 못했어요. 확정한 기록은 그대로예요</span><button type="button" class="btn btn--secondary" id="retryLink">다시 시도</button></div></div>';
+          document.getElementById('retryLink').addEventListener('click', function () { linkFail = false; render(); });
+        } else { eb.hidden = true; eb.innerHTML = ''; }
+        if (st.sent.done && !noExtra && TYPE === 'first') {
+          sn.hidden = false;
+          sn.innerHTML = '<div class="note note--success" role="status"><app-icon name="send-fill" size="20"></app-icon><span class="note__body">보냈다고 남겼어요: ' + BZ.esc(st.sent.via) + ' · ' + BZ.fmt.dateTime(st.sent.at) + '</span></div>';
+        } else { sn.hidden = true; }
+        share.hidden = noExtra;
+        var blocked = linkFail;
+        share.disabled = blocked; share.setAttribute('aria-disabled', String(blocked));
+        reason.hidden = !blocked; reason.textContent = blocked ? '링크를 만든 뒤에 보낼 수 있어요' : '';
+        later.textContent = (st.sent.done && TYPE === 'first') || noExtra ? '기록 홈으로' : '나중에 보내기';
+        share.textContent = TYPE === 'extra' ? '추가 기록 보내기' : (st.sent.done ? '다시 보내기' : '휴대폰 공유하기로 보내기');
+      }
+      render();
+      document.addEventListener('bz:statechange', function () { setTimeout(render, 0); });
+
+      later.addEventListener('click', function () { BZ.clearPageData(); BZ.navigateTo(4); });
+      share.addEventListener('click', function () {
+        if (share.disabled) { return; }
+        BZ.dialog({ type: 'sheet', title: '공유하기 (시험용 휴대폰 창)', html: true,
+          body: '<p class="text-body2 text-sub">실제 공유창이 아니에요. 보낼 앱을 골라 주세요</p>',
+          actions: [{ id: 'kakao', label: '카카오톡', primary: true }, { id: 'sms', label: '문자', kind: 'secondary' }, { id: 'close', label: '보내지 않고 닫기', kind: 'text' }] }).then(function (a) {
+          if (a !== 'kakao' && a !== 'sms') { return; }      /* 공유창만 열었다 닫으면 아무것도 남지 않음 */
+          BZ.openNotice('sent-check').then(function (b) {
+            if (b !== 'sent') { return; }
+            BZ.markSent(a === 'kakao' ? '카카오톡 공유' : '문자 공유');
+            var after = function () { BZ.toast('보냈다고 남겼어요'); render(); setTimeout(function () { BZ.clearPageData(); BZ.navigateTo(4); }, 900); };
+            if (BZ.getState().notifications == null) {
+              BZ.openNotice('D-3').then(function (c) {
+                if (c === 'allow') { BZ.setState({ notifications: true }); }
+                after();
+              });
+            } else { after(); }
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>

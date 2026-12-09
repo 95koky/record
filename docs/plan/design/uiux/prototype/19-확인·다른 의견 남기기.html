@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>19 확인·다른 의견 남기기 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .attach { display: flex; flex-wrap: wrap; gap: var(--spacing-s); }
+    .attach .btn { width: auto; }
+    .attached { display: grid; grid-template-columns: 8rem 1fr; gap: var(--spacing-m); align-items: start; }
+    @media (max-width: 380px) { .attached { grid-template-columns: 1fr; } }
+    #tileBox { width: 8rem; max-width: 100%; }
+    .attached[hidden] { display: none; }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="landlord">
+    <app-header id="hdr" title="다른 의견 남기기" back-href="18" banners="offline"></app-header>
+    <main class="web-body">
+      <count-field id="opinion" label="의견 (선택, 300자까지)" name="opinion" maxlength="300" rows="5" placeholder="예: 입주 때부터 배수가 느렸어요"></count-field>
+      <section class="stack--s" aria-labelledby="photoTitle">
+        <h2 class="field__label" id="photoTitle">사진 붙이기</h2>
+        <div class="attach">
+          <button type="button" class="btn btn--secondary" id="shoot">지금 찍기</button>
+          <button type="button" class="btn btn--secondary" id="album">사진첩</button>
+        </div>
+        <p class="note">
+          <app-icon name="info" size="20" label="안내"></app-icon>
+          <span class="note__body">얼굴·우편물·서류가 찍히지 않게 해 주세요</span>
+        </p>
+        <div class="attached" id="attached" hidden>
+          <div id="tileBox"></div>
+          <div class="stack--s">
+            <p id="dateLine"></p>
+            <p class="text-body2 text-sub">집주인이 올린 사진이며 방증이 날짜를 확인하지 않음</p>
+            <div id="errBox" hidden>
+              <p class="state--error text-body2" role="alert">사진을 올리지 못했어요</p>
+              <button type="button" class="btn btn--secondary" id="retry">다시 올리기</button>
+            </div>
+            <button type="button" class="btn btn--text btn--small-text" id="remove">사진 빼기</button>
+          </div>
+        </div>
+      </section>
+      <div class="stack--s">
+        <button type="button" class="btn" id="submit">남기기</button>
+        <p class="btn-reason" id="reason" hidden></p>
+      </div>
+    </main>
+  </app-frame>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (!BZ.getState().landlord.loggedIn) { BZ.navigateTo(16); return; }   /* 로그인한 계정만(시험용 이동줄로 들어오면 이동줄이 로그인 상태로 만듦) */
+      var d = BZ.getPageData();
+      var space = (d && d.space) || 'bathroom';
+      var name = space === 'all' ? '전체' : space === 'extra' ? '추가 기록' : BZ.responseSpaceName(space);
+      document.getElementById('hdr').setAttribute('title', '다른 의견 남기기 · ' + name);
+      document.title = '19 다른 의견 남기기 · ' + name + ' - 방증';
+      var photo = null;   /* { src, takenAt, error } */
+      var op = document.getElementById('opinion');
+
+      function render() {
+        var box = document.getElementById('attached');
+        box.hidden = !photo;
+        if (photo) {
+          document.getElementById('tileBox').innerHTML = '<photo-tile src="' + BZ.esc(photo.src) + '" label="집주인이 올린 사진" owner="landlord" ratio="square" caption="false"></photo-tile>';
+          document.getElementById('dateLine').textContent = photo.takenAt ? '사진에 적힌 촬영 날짜: ' + photo.takenAt : '촬영 날짜 알 수 없음';
+          document.getElementById('errBox').hidden = !photo.error;
+        }
+        sync();
+      }
+      function sync() {
+        var off = BZ.getState().offline, b = document.getElementById('submit'), r = document.getElementById('reason');
+        var text = '';
+        if (off) { text = '인터넷이 연결되면 남길 수 있어요. 쓴 글은 그대로 남아 있어요'; }
+        else if (photo && photo.error) { text = '사진을 다시 올리거나 빼야 남길 수 있어요'; }
+        else if (!op.value.trim() && !photo) { text = '글이나 사진 중 하나를 남겨 주세요'; }
+        if (text) { b.setAttribute('disabled', ''); } else { b.removeAttribute('disabled'); }
+        r.hidden = !text; r.textContent = text;
+      }
+      op.addEventListener('input', sync);
+      document.addEventListener('bz:statechange', sync);
+
+      document.getElementById('shoot').addEventListener('click', function () {
+        photo = { src: BZ.images.flawMold, takenAt: '2026-12-11' }; render();
+      });
+      document.getElementById('album').addEventListener('click', function () {
+        /* 사진첩 고르기는 모형. 시험용으로 사진 종류를 고름 */
+        BZ.dialog({
+          title: '사진첩에서 고르기 (시험용 모형)', body: '붙일 사진의 모양을 골라 주세요',
+          actions: [
+            { id: 'dated', label: '촬영 날짜가 있는 사진', primary: true },
+            { id: 'nodate', label: '촬영 날짜가 없는 사진', kind: 'secondary' },
+            { id: 'fail', label: '올리기에 실패하는 사진', kind: 'secondary' }
+          ]
+        }).then(function (a) {
+          if (a === 'dated') { photo = { src: BZ.images.flawMold, takenAt: '2026-11-30' }; }
+          else if (a === 'nodate') { photo = { src: BZ.images.flawMold, takenAt: '' }; }
+          else if (a === 'fail') { photo = { src: BZ.images.flawMold, takenAt: '2026-11-30', error: true }; }
+          else { return; }
+          render();
+        });
+      });
+      document.getElementById('retry').addEventListener('click', function () {
+        if (BZ.getState().offline) { BZ.toast('인터넷이 연결되지 않았어요'); return; }
+        photo.error = false; render();
+      });
+      document.getElementById('remove').addEventListener('click', function () { photo = null; render(); });
+      document.getElementById('submit').addEventListener('click', function () {
+        if (this.disabled) { return; }
+        BZ.addResponse({ space: space, type: 'objection', text: op.value.trim(), photo: photo ? { src: photo.src, takenAt: photo.takenAt } : null });
+        BZ.navigateTo(20);
+      });
+      render();
+    });
+  </script>
+</body>
+</html>

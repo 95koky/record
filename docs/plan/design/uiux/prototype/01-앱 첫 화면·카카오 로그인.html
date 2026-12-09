@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>01 앱 첫 화면·카카오 로그인 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .brand-lead { font-size: var(--font-size-h2); font-weight: 700; line-height: 1.4; }
+    .consent-detail { margin: 0 0 0 2.5rem; padding: 0; list-style: none; font-size: var(--font-size-body2); color: var(--color-text-secondary); line-height: 1.6; }
+    .step { font-size: var(--font-size-body2); color: var(--color-text-secondary); font-weight: 600; }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="tenant">
+    <app-header title="방증" back="none"></app-header>
+    <main class="screen">
+      <p class="step">1 / 3 단계: 로그인</p>
+      <p class="brand-lead">입주 날 집 상태를 남겨 두는 앱</p>
+      <p class="note" role="note"><app-icon name="info" size="20"></app-icon><span class="note__body">찍은 기록을 잃지 않게 계정에 보관해요</span></p>
+
+      <div id="errBox" hidden></div>
+      <div id="underBox" hidden></div>
+
+      <form id="loginForm" class="stack--s stack" novalidate>
+        <label class="check"><input type="checkbox" id="ageChk" name="age"><span class="check__text">만 14세 이상입니다</span></label>
+        <button type="button" class="btn btn--text btn--small-text btn--auto" id="underBtn" style="align-self:flex-start">만 14세 미만이에요</button>
+        <label class="check"><input type="checkbox" id="privChk" name="privacy"><span class="check__text">개인정보 수집에 동의해요</span></label>
+        <ul class="consent-detail">
+          <li>받는 것: 계정 구분 번호 1개</li>
+          <li>쓰는 곳: 입주 기록 보관</li>
+          <li>보관 기간: [가정 숫자 미정]</li>
+          <li><button type="button" class="btn btn--text btn--small-text btn--auto" id="detailBtn" style="padding-left:0">자세히</button></li>
+        </ul>
+      </form>
+    </main>
+    <div class="bottom-bar">
+      <p class="btn-reason" id="reason"></p>
+      <button type="button" class="btn" id="loginBtn" disabled>카카오로 시작하기</button>
+      <button type="button" class="btn btn--text btn--small-text" id="policyBtn" style="align-self:center">개인정보 처리방침</button>
+    </div>
+  </app-frame>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var age = document.getElementById('ageChk'), priv = document.getElementById('privChk');
+      var btn = document.getElementById('loginBtn'), reason = document.getElementById('reason');
+      var errBox = document.getElementById('errBox'), underBox = document.getElementById('underBox');
+      var under = false;
+      var st0 = BZ.getState();
+      age.checked = !!st0.consent.age; priv.checked = !!st0.consent.privacy;
+
+      function box(kind, text, actions) {
+        return '<div class="note note--' + kind + '" role="alert"><app-icon name="' + (kind === 'error' ? 'x-circle' : 'warning') + '" size="20"></app-icon><div class="note__body stack--s stack"><span>' + text + '</span>' + (actions || '') + '</div></div>';
+      }
+      function sync() {
+        var st = BZ.getState();
+        var n = (age.checked ? 1 : 0) + (priv.checked ? 1 : 0);
+        var msg = '';
+        if (under) { msg = '만 14세 미만은 가입할 수 없어요'; }
+        else if (st.offline) { msg = '인터넷이 연결되면 다시 시도해 주세요'; }
+        else if (n === 0) { msg = '동의 두 가지를 눌러 주세요'; }
+        else if (n === 1) { msg = '동의 한 가지가 더 남았어요'; }
+        reason.textContent = msg;
+        reason.hidden = !msg;
+        var ok = !msg;
+        btn.disabled = !ok;
+        btn.setAttribute('aria-disabled', String(!ok));
+      }
+      age.addEventListener('change', function () { if (age.checked) { under = false; underBox.hidden = true; } sync(); });
+      priv.addEventListener('change', sync);
+      document.addEventListener('bz:statechange', sync);
+      document.getElementById('underBtn').addEventListener('click', function () {
+        under = true; age.checked = false;
+        underBox.hidden = false;
+        underBox.innerHTML = box('warning', '만 14세 미만은 가입할 수 없어요');
+        sync();
+      });
+      document.getElementById('detailBtn').addEventListener('click', function () { BZ.openNotice('D-6'); });
+      document.getElementById('policyBtn').addEventListener('click', function () { BZ.openNotice('D-6'); });
+
+      function failBox(denied) {
+        errBox.hidden = false;
+        errBox.innerHTML = box('error', '로그인해야 기록을 시작할 수 있어요',
+          denied ? '<button type="button" class="btn btn--secondary" id="backConsent">동의 화면으로 돌아가기</button>'
+                 : '<button type="button" class="btn btn--secondary" id="retry">다시 시도</button>');
+        var r = document.getElementById('retry'); if (r) { r.addEventListener('click', start); }
+        var b = document.getElementById('backConsent');
+        if (b) { b.addEventListener('click', function () { errBox.hidden = true; age.focus(); }); }
+      }
+      function afterLogin() {
+        BZ.setState(function (s) { s.loggedIn = true; s.consent = { age: true, privacy: true }; });
+        var s = BZ.getState(), has = false;
+        Object.keys(s.spaces).forEach(function (k) { if (s.spaces[k].photos.length) { has = true; } });
+        if (s.confirmed) { BZ.navigateTo(11); }
+        else if (has || s.introSeen) { BZ.navigateTo(4); }
+        else if (s.house.address && s.house.moveIn) { BZ.navigateTo(3); }
+        else { BZ.navigateTo(2); }
+      }
+      function start() {
+        errBox.hidden = true;
+        BZ.dialog({
+          title: '카카오 로그인 (시험용 창)', static: true,
+          body: '실제 카카오 창이 아니에요. 결과를 골라 화면 변화를 볼 수 있어요',
+          actions: [
+            { id: 'ok', label: '로그인하기', primary: true },
+            { id: 'cancel', label: '로그인 취소', kind: 'secondary' },
+            { id: 'deny', label: '동의 거부', kind: 'secondary' }
+          ]
+        }).then(function (a) {
+          if (a === 'ok') { afterLogin(); }
+          else if (a === 'cancel') { failBox(false); }
+          else if (a === 'deny') { failBox(true); }
+        });
+      }
+      btn.addEventListener('click', function () { if (!btn.disabled) { start(); } });
+      sync();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>04 진행판(기록 홈) - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    details.more > summary { list-style: none; cursor: pointer; min-height: var(--tap-min); display: flex; align-items: center; justify-content: space-between; font-size: var(--font-size-h3); font-weight: 600; }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more[open] .chev { transform: rotate(90deg); }
+    .chev { display: inline-flex; transition: transform var(--motion-fast) var(--motion-ease); }
+    .action-list { display: flex; flex-direction: column; gap: var(--spacing-s); }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="tenant">
+    <app-header id="hdr" title="입주 기록" help banners="offline,upload"></app-header>
+    <main class="screen screen--tight" id="main">
+      <div id="top" class="stack--s stack"></div>
+      <section id="reqBox" class="stack--s stack" aria-label="필수 공간"></section>
+      <details id="optBox" class="more stack--s stack"></details>
+      <section id="actions" class="action-list" hidden aria-label="확정 뒤 할 수 있는 일"></section>
+    </main>
+    <div class="bottom-bar" id="bar">
+      <p class="btn-reason" id="reason"></p>
+      <button type="button" class="btn" id="finalBtn" disabled>최종확인</button>
+    </div>
+    <app-tabbar active="record"></app-tabbar>
+  </app-frame>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var st0 = BZ.getState();
+      if (!st0.loggedIn) { BZ.navigateTo(1); return; }
+      var hdr = document.getElementById('hdr');
+      hdr.setAttribute('back-href', st0.confirmed ? '4' : '3');
+      if (st0.confirmed) { hdr.setAttribute('back', 'none'); }
+      hdr.addEventListener('help', function (e) {
+        e.preventDefault();
+        BZ.dialog({ title: '진행판 도움말', body: '한 공간에 사진은 5장까지, 흠이 있으면 가까이 한 장 더', actions: [{ id: 'ok', label: '알겠어요', primary: true }] });
+      });
+      function render() {
+        var st = BZ.getState(), prog = BZ.requiredProgress(), top = document.getElementById('top');
+        var html = '';
+        if (st.notifications === false) {   /* 설계서 D-3: 알림을 거절하면 4 맨 위와 13에 "알림이 꺼져 있어요" + 켜는 방법 + 퇴거까지 남은 날 */
+          var mo = st.house.moveOut;
+          var left = mo ? Math.round((new Date(mo + 'T00:00:00') - new Date(BZ.sample.house.moveIn + 'T00:00:00')) / 86400000) : null;
+          html += '<div class="note note--warning" role="note" id="notif-off-note">' + BZ.icon('warning', { size: 20 }) +
+            '<span class="note__body"><strong>알림이 꺼져 있어요</strong><br>켜는 방법: 휴대폰 설정에서 방증 알림을 허용해 주세요<br>' +
+            (mo ? '퇴거까지 ' + left + '일 남았어요' : '퇴거 예정일을 넣으면 남은 날을 보여 드려요') + '</span></div>';
+        }
+        if (st.confirmed) {
+          html += '<status-card compact></status-card>';
+        } else {
+          html += '<progress-board></progress-board>';
+        }
+        top.innerHTML = html;
+        document.getElementById('reqBox').innerHTML = '<h2 class="section-title">' + (st.confirmed ? '확정한 입주 기록' : '필수 3곳') + '</h2><div class="space-list">' +
+          BZ.requiredSpaces().map(function (s) { return '<space-card space="' + s.id + '"></space-card>'; }).join('') + '</div>';
+        var opt = document.getElementById('optBox');
+        var wasOpen = opt.hasAttribute('data-init') ? opt.open : (prog.done && !st.confirmed);
+        opt.setAttribute('data-init', '1');
+        opt.innerHTML = '<summary><span>더 남길 곳 (선택)</span><span class="chev">' + BZ.icon('chevron-right') + '</span></summary>' +
+          (prog.done && !st.confirmed ? '<p class="note" role="note"><app-icon name="info" size="20"></app-icon><span class="note__body">필수 3곳을 모두 채웠어요. 창문·주방도 남겨 둘 수 있어요</span></p>' : '') +
+          '<div class="space-list">' + BZ.optionalSpaces().map(function (s) { return '<space-card space="' + s.id + '" optional></space-card>'; }).join('') + '</div>';
+        opt.open = wasOpen;
+
+        var act = document.getElementById('actions'), bar = document.getElementById('bar');
+        if (st.confirmed) {
+          bar.hidden = true; act.hidden = false;
+          var base = st.house.moveIn || BZ.sample.house.moveIn, n = Math.round((Date.parse(BZ.sample.house.moveIn) - Date.parse(base)) / 86400000) + 1, inExtra = n <= 5;   /* 프로토타입의 오늘 = 샘플 입주일 */
+          act.innerHTML = (inExtra ? '<a class="btn btn--secondary" href="' + BZ.href(12) + '">추가 기록</a>' : '') +
+            '<a class="btn btn--secondary" href="' + BZ.href(14) + '">퇴거 기록 시작</a>' +
+            '<a class="btn btn--secondary" id="landlordView" href="' + BZ.href(18) + '">집주인 화면으로 보기</a>';
+          document.getElementById('landlordView').addEventListener('click', function (e) { e.preventDefault(); BZ.navigateTo(18, { preview: true }); });   /* 10번과 같게: 18 본인 미리 보기(열람으로 세지 않음) */
+        } else {
+          bar.hidden = false; act.hidden = true;
+          var miss = prog.missing.length, btn = document.getElementById('finalBtn'), reason = document.getElementById('reason');
+          btn.disabled = miss > 0; btn.setAttribute('aria-disabled', String(miss > 0));
+          reason.hidden = miss === 0;
+          reason.textContent = miss ? '필수 ' + miss + '곳이 비어 있어요' : '';
+        }
+      }
+      render();
+      document.addEventListener('bz:statechange', function () { setTimeout(render, 0); });
+      document.getElementById('finalBtn').addEventListener('click', function () { if (!this.disabled) { BZ.navigateTo(7); } });
+    });
+  </script>
+</body>
+</html>

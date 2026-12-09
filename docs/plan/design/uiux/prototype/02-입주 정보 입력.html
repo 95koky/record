@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>02 입주 정보 입력 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .step { font-size: var(--font-size-body2); color: var(--color-text-secondary); font-weight: 600; }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="tenant">
+    <app-header title="입주 정보" back-href="1"></app-header>
+    <main class="screen">
+      <p class="step">2 / 3 단계: 입주 정보</p>
+      <p class="text-body2 text-sub">두 칸이면 시작할 수 있어요</p>
+      <form id="infoForm" class="stack" novalidate>
+        <div class="field" id="fAddr">
+          <label class="field__label" for="address">집 주소</label>
+          <input class="input" id="address" name="address" type="text" autocomplete="off" placeholder="예: 서울 OO구 OO로 OO" aria-describedby="addrErr">
+          <div class="field__error" id="addrErr" role="alert" hidden></div>
+        </div>
+        <div class="field" id="fIn">
+          <label class="field__label" for="moveIn">입주일</label>
+          <input class="input" id="moveIn" name="moveIn" type="date" aria-describedby="inErr inNote">
+          <div class="field__error" id="inErr" role="alert" hidden></div>
+          <p class="note note--warning" id="inNote" hidden></p>
+        </div>
+        <div class="field" id="fOut">
+          <label class="field__label" for="moveOut">퇴거 예정일 (선택, 나중에 넣어도 돼요)</label>
+          <input class="input" id="moveOut" name="moveOut" type="date" aria-describedby="outErr">
+          <div class="field__error" id="outErr" role="alert" hidden></div>
+        </div>
+      </form>
+    </main>
+    <div class="bottom-bar">
+      <p class="btn-reason" id="reason"></p>
+      <button type="button" class="btn" id="nextBtn" disabled>다음</button>
+    </div>
+  </app-frame>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (!BZ.getState().loggedIn) { BZ.navigateTo(1); return; }
+      /* 프로토타입의 "오늘"은 샘플 입주일(2026-12-09)로 고정함 */
+      var TODAY = BZ.sample.house.moveIn;
+      function dd(a, b) { return Math.round((Date.parse(a) - Date.parse(b)) / 86400000); }
+      var addr = document.getElementById('address'), mi = document.getElementById('moveIn'), mo = document.getElementById('moveOut');
+      var btn = document.getElementById('nextBtn'), reason = document.getElementById('reason'), note = document.getElementById('inNote');
+      var s0 = BZ.getState().house;
+      if (s0.address) { addr.value = s0.address; } if (s0.moveIn) { mi.value = s0.moveIn; } if (s0.moveOut) { mo.value = s0.moveOut; }
+      BZ.restoreFormData('infoForm');
+      BZ.saveFormData('infoForm');
+
+      function err(id, fieldId, input, msg) {
+        var e = document.getElementById(id);
+        if (msg) { e.hidden = false; e.innerHTML = BZ.icon('x-circle', { size: 18 }) + '<span>' + msg + '</span>'; input.setAttribute('aria-invalid', 'true'); }
+        else { e.hidden = true; e.textContent = ''; input.removeAttribute('aria-invalid'); }
+      }
+      function dayN() { return mi.value ? dd(TODAY, mi.value) + 1 : 0; }
+      function sync() {
+        var ok = addr.value.trim() && mi.value;
+        btn.disabled = !ok; btn.setAttribute('aria-disabled', String(!ok));
+        reason.hidden = !!ok;
+        reason.textContent = ok ? '' : (!addr.value.trim() && !mi.value ? '집 주소와 입주일을 적어 주세요' : (!addr.value.trim() ? '집 주소를 적어 주세요' : '입주일을 골라 주세요'));
+        var n = dayN();
+        note.hidden = true;
+        if (mi.value && n >= 4 && n <= 5) {
+          note.hidden = false;
+          var left = 5 - n;
+          note.innerHTML = '<span class="note__body">덧붙이기는 ' + BZ.fmt.short(BZ.fmt.addDays(mi.value, 5)) + '까지(' + (left ? left + '일 남음' : '오늘이 마지막 날') + ')</span>';
+        } else if (mi.value && n >= 6) {
+          note.hidden = false;
+          note.innerHTML = '<span class="note__body">확정 뒤 덧붙이기 기간이 없어요</span>';
+        }
+      }
+      function validate() {
+        var bad = false, ts = TODAY;
+        err('inErr', 'fIn', mi, ''); err('outErr', 'fOut', mo, ''); err('addrErr', 'fAddr', addr, '');
+        if (!addr.value.trim()) { err('addrErr', 'fAddr', addr, '집 주소를 적어 주세요'); bad = true; }
+        if (mi.value && mi.value > ts) { err('inErr', 'fIn', mi, '입주일은 오늘보다 뒤일 수 없어요'); bad = true; }
+        if (mo.value) {
+          if (mi.value && mo.value <= mi.value) { err('outErr', 'fOut', mo, '퇴거 예정일은 입주일보다 뒤여야 해요'); bad = true; }
+          else if (mo.value < ts) { err('outErr', 'fOut', mo, '퇴거 예정일은 이미 지난 날짜일 수 없어요'); bad = true; }
+        }
+        return !bad;
+      }
+      ['input', 'change'].forEach(function (ev) { addr.addEventListener(ev, sync); mi.addEventListener(ev, sync); });
+      document.addEventListener('bz:statechange', sync);
+      sync();
+      btn.addEventListener('click', function () {
+        if (btn.disabled) { return; }
+        BZ.saveFormData('infoForm');
+        if (!validate()) { var f = document.querySelector('[aria-invalid="true"]'); if (f) { f.focus(); } return; }
+        function go() {
+          BZ.setState(function (s) { s.house = { address: addr.value.trim(), moveIn: mi.value, moveOut: mo.value || '' }; });
+          BZ.navigateTo(3);
+        }
+        if (dayN() >= 6) { BZ.openNotice('D-4').then(go); } else { go(); }
+      });
+    });
+  </script>
+</body>
+</html>

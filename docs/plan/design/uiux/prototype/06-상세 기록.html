@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>06 상세 기록 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="tenant">
+    <app-header id="hdr" help banners="offline"></app-header>
+    <main class="screen screen--tight">
+      <div id="saveErr" hidden></div>
+      <div id="photoBox"></div>
+      <count-field id="note" name="note" label="짧은 글 (선택)" maxlength="100" rows="3" placeholder="예: 거실 바닥 중앙 찍힘"></count-field>
+      <div id="tagBox" class="stack--s stack">
+        <chip-group id="tags" label="흠 이름표 (선택, 1개)" preset="tags"></chip-group>
+        <count-field id="other" name="other" label="기타 설명 (선택)" maxlength="100" rows="2" placeholder="예: 문틀 아래쪽 칠 벗겨짐" hidden></count-field>
+        <p class="note" role="note"><app-icon name="info" size="20"></app-icon><span class="note__body">냄새·작동 안 됨은 짧은 글이 있으면 나중에 기억하기 좋아요</span></p>
+      </div>
+      <count-field id="late" name="late" label="늦게 남긴 사유 (선택)" maxlength="100" rows="2" placeholder="예: 입주 3일째 사용하다 알게 됨" hidden></count-field>
+      <p class="note note--info" id="lockNote" hidden role="note"><app-icon name="lock" size="20"></app-icon><span class="note__body">확정한 기록은 고치거나 지울 수 없어요</span></p>
+    </main>
+    <div class="bottom-bar bottom-bar--row" id="bar">
+      <button type="button" class="btn btn--secondary" id="skipBtn">건너뛰기</button>
+      <button type="button" class="btn" id="saveBtn">저장하고 다음</button>
+    </div>
+  </app-frame>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var st0 = BZ.getState();
+      if (!st0.loggedIn) { BZ.navigateTo(1); return; }
+      var data = BZ.getPageData() || {};
+      var EXTRA = !!data.extra;
+      var sid = data.space || 'entrance';
+      var sp = BZ.spaceById(sid) || BZ.spaceById('entrance');
+      var list = EXTRA ? st0.extras.filter(function (x) { return x.space === sid; }) : BZ.spaceData(sid).photos;
+      var idx = 0;
+      list.forEach(function (p, i) { if (p.id === data.photoId) { idx = i; } });
+      var p = list[idx];
+      var hdr = document.getElementById('hdr');
+      hdr.setAttribute('back-href', '5');
+      if (!p) {
+        document.getElementById('photoBox').innerHTML = '<p class="note note--warning"><app-icon name="warning" size="20"></app-icon><span class="note__body">기록할 사진이 없어요. 공간 촬영에서 사진을 먼저 찍어 주세요</span></p>';
+        ['note', 'tagBox', 'bar'].forEach(function (id) { document.getElementById(id).hidden = true; });
+        hdr.setAttribute('title', sp.name);
+        return;
+      }
+      var RO = BZ.getState().confirmed && !EXTRA;
+      hdr.setAttribute('title', sp.name.replace(/\(.*\)/, '') + ' · ' + p.kind + ' 사진');
+      hdr.setAttribute('meta', (idx + 1) + '/' + BZ.maxPhotos);
+      document.getElementById('photoBox').innerHTML = '<photo-tile src="' + BZ.esc(p.src) + '" label="' + BZ.esc(sp.name + ' ' + p.kind + ' 사진 ' + (idx + 1) + '장째') + '" ratio="wide" status="' + (p.upload || 'done') + '" caption="false"></photo-tile>';
+
+      var note = document.getElementById('note'), tags = document.getElementById('tags'), other = document.getElementById('other'), late = document.getElementById('late');
+      var fm = (BZ.getState().flawMode || {})[sid];
+      var showTags = !(fm === 'no' && !p.tag);
+      document.getElementById('tagBox').hidden = !showTags;
+      note.value = p.note || '';
+      tags.value = p.tag || '';
+      other.value = p.otherNote || '';
+      if (EXTRA) { late.hidden = false; late.value = p.lateNote || ''; }
+      function syncOther() { other.hidden = tags.value !== '기타'; }
+      syncOther();
+      tags.addEventListener('change', syncOther);
+      hdr.addEventListener('help', function (e) {
+        e.preventDefault();
+        BZ.dialog({ title: '상세 기록 도움말', body: '글과 이름표는 모두 선택이에요. 이름표만 눌러도 다음으로 넘어갈 수 있어요', actions: [{ id: 'ok', label: '알겠어요', primary: true }] });
+      });
+
+      var saveBtn = document.getElementById('saveBtn'), skipBtn = document.getElementById('skipBtn');
+      if (RO) {
+        document.getElementById('lockNote').hidden = false;
+        Array.prototype.forEach.call(document.querySelectorAll('textarea, .chip'), function (el) { el.disabled = true; });
+        saveBtn.hidden = true; skipBtn.textContent = '돌아가기';
+        skipBtn.addEventListener('click', function () { BZ.navigateTo(5, { space: sid }); });
+        return;
+      }
+            var failOnce = location.hash === '#save-error';   /* 시험용: 주소 끝에 #save-error를 붙이면 첫 저장이 실패함 */
+      function showErr() {
+        var b = document.getElementById('saveErr');
+        b.hidden = false;
+        b.innerHTML = '<div class="note note--error" role="alert"><app-icon name="x-circle" size="20"></app-icon><div class="note__body stack--s stack"><span>저장하지 못했어요. 쓴 글은 남아 있어요</span><button type="button" class="btn btn--secondary" id="retrySave">다시 시도</button></div></div>';
+        document.getElementById('retrySave').addEventListener('click', save);
+      }
+      function save() {
+        if (failOnce) { failOnce = false; showErr(); return; }
+        var patch = { note: note.value, tag: showTags ? tags.value : '', otherNote: tags.value === '기타' ? other.value : '' };
+        if (EXTRA) { patch.lateNote = late.value; }
+        BZ.setState(function (s) {
+          var arr = EXTRA ? s.extras : ((s.spaces[sid] || { photos: [] }).photos);
+          arr.forEach(function (x) { if (x.id === p.id) { for (var k in patch) { x[k] = patch[k]; } } });
+        });
+        BZ.clearPageData();
+        BZ.navigateTo(EXTRA ? 12 : 4);
+      }
+      saveBtn.addEventListener('click', save);
+      skipBtn.addEventListener('click', function () { BZ.clearPageData(); BZ.navigateTo(EXTRA ? 12 : 4); });
+    });
+  </script>
+</body>
+</html>

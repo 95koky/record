@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>11 기록 모아 보기 - 방증</title>
+  <link rel="stylesheet" href="common.css">
+  <style>
+    .sec-title { font-size: var(--font-size-h2); font-weight: 700; line-height: 1.4; }
+    .sec-meta { font-size: var(--font-size-body2); color: var(--color-text-secondary); }
+    .space-block { display: flex; flex-direction: column; gap: var(--spacing-s); }
+    .space-name { font-size: var(--font-size-h3); font-weight: 600; }
+    .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-s); }
+    .extra-note { font-size: var(--font-size-body2); color: var(--color-text-secondary); }
+    .keep-line { font-size: var(--font-size-body2); color: var(--color-text-secondary); }
+    .stale { opacity: 0.6; }
+  </style>
+  <script src="common.js" defer></script>
+</head>
+<body>
+  <app-frame kind="tenant">
+    <app-header title="모아 보기" back="none" banners="offline,upload"></app-header>
+    <main class="screen" id="main"></main>
+    <app-tabbar active="collect"></app-tabbar>
+  </app-frame>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var main = document.getElementById('main');
+
+      function tiles(photos, labelPrefix) {
+        return '<div class="strip">' + photos.map(function (p) {
+          return '<photo-tile src="' + BZ.esc(p.src) + '" label="' + BZ.esc((labelPrefix ? labelPrefix + ' · ' : '') + p.kind) + '" tag="' + BZ.esc(p.tag || '') + '" status="' + (p.upload || 'done') + '" ratio="square" zoomable></photo-tile>';
+        }).join('') + '</div>';
+      }
+
+      function render() {
+        var st = BZ.getState();
+        var isError = location.hash === '#error';
+        if (!st.confirmed) {
+          main.innerHTML = '<div class="card stack" id="empty-box"><h2 class="sec-title">아직 확정한 기록이 없어요</h2>' +
+            '<p class="text-body2 text-sub">입주 기록을 확정하면 여기에 공간별로 모여요</p>' +
+            '<button type="button" class="btn" id="go-record">기록 이어하기</button></div>';
+          document.getElementById('go-record').addEventListener('click', function () { BZ.navigateTo(4); });
+          return;
+        }
+        if (isError) {
+          main.innerHTML = '<div class="note note--error" role="alert" id="err-box">' + BZ.icon('x-circle', { size: 20 }) +
+            '<span class="note__body"><strong>기록을 불러오지 못했어요</strong></span></div>' +
+            '<button type="button" class="btn btn--secondary" id="reload-btn">다시 불러오기</button>';
+          document.getElementById('reload-btn').addEventListener('click', function () { location.hash = ''; render(); BZ.toast('기록을 다시 불러왔어요'); });
+          return;
+        }
+        var html = '<status-card compact></status-card>';
+        html += '<p class="keep-line">' + BZ.icon('check-circle', { size: 18 }) + ' 기록이 잘 보관되어 있어요</p>';
+        if (st.offline) {
+          html += '<p class="note note--info" role="note">' + BZ.icon('info', { size: 20 }) + '<span class="note__body">휴대폰에 남아 있는 작은 사본만 보여요. 원본은 인터넷이 연결되면 열려요</span></p>';
+        }
+        /* 입주 기록 */
+        html += '<section class="stack" aria-labelledby="h-in"><div><h2 class="sec-title" id="h-in">입주 기록</h2><div class="sec-meta">' + BZ.esc(BZ.fmt.date((st.confirmedAt || BZ.sample.confirmedAt).slice(0, 10))) + ' 확정</div></div>';
+        var any = false;
+        BZ.spaces.forEach(function (sp) {
+          var d = st.spaces[sp.id] || { na: false, photos: [] };
+          if (d.na) { html += '<div class="space-block"><div class="space-name">' + BZ.esc(sp.name) + '</div><span class="state state--muted">' + BZ.icon('minus-circle', { size: 18 }) + '해당 없음</span></div>'; any = true; return; }
+          if (!d.photos.length) { return; }
+          any = true;
+          html += '<div class="space-block"><div class="space-name">' + BZ.esc(sp.name) + ' <span class="sec-meta">사진 ' + d.photos.length + '장</span></div>' + tiles(d.photos, '') + '</div>';
+        });
+        if (!any) { html += '<p class="text-body2 text-sub">공간별로 모인 사진이 없어요</p>'; }
+        html += '</section>';
+        /* 추가 기록 */
+        var extras = st.extras.filter(function (x) { return x.registered !== false; });
+        var locked = st.landlordStatus === 4 || (st.landlord.openDay || 0) >= 5 || st.exit.started;
+        if (extras.length) {
+          html += '<hr class="divider"><section class="stack" aria-labelledby="h-ex"><div><h2 class="sec-title" id="h-ex">추가 기록</h2><div class="sec-meta">입주 ' + extras[0].day + '일째 추가</div></div>';
+          extras.forEach(function (x) {
+            var sp = BZ.spaceById(x.space);
+            html += '<div class="space-block"><div class="space-name">' + BZ.esc(sp ? sp.name.replace(/\(.*\)/, '') : '') + ' <span class="sec-meta">입주 ' + x.day + '일째 추가</span></div>' +
+              '<div class="strip"><photo-tile src="' + BZ.esc(x.src) + '" label="추가 · ' + BZ.esc(x.kind) + '" tag="' + BZ.esc(x.tag || '') + '" status="' + (x.upload || 'done') + '" ratio="square" zoomable></photo-tile></div>' +
+              (x.note ? '<div class="extra-note">' + BZ.esc(x.note) + '</div>' : '') + '</div>';
+          });
+          html += '<p class="note note--info" role="note" id="lock-note">' + BZ.icon('lock', { size: 20 }) + '<span class="note__body">' +
+            (locked ? '덧붙이기가 끝나 사진 첨부가 잠겼어요' : BZ.esc(BZ.fmt.short(BZ.extraDeadline())) + '까지 덧붙일 수 있어요(방증의 규칙이며 법으로 정한 기한이 아니에요)') + '</span></p></section>';
+        } else if (!locked) {
+          html += '<p class="sec-meta">' + BZ.esc(BZ.fmt.short(BZ.extraDeadline())) + '까지 사진을 덧붙일 수 있어요(방증의 규칙이며 법으로 정한 기한이 아니에요)</p>';
+        }
+        /* 퇴거 기록 */
+        var ex = st.exit;
+        if (ex.started && Object.keys(ex.photos).length) {
+          html += '<hr class="divider"><section class="stack" aria-labelledby="h-out"><div><h2 class="sec-title" id="h-out">퇴거 기록</h2><div class="sec-meta">' +
+            (ex.confirmed ? BZ.esc(BZ.fmt.date((ex.confirmedAt || BZ.sample.exitDate).slice(0, 10))) + ' 확정' : '아직 확정하지 않았어요') + '</div></div>';
+          BZ.spaces.forEach(function (sp) {
+            var list = ex.photos[sp.id] || [];
+            if (!list.length) { return; }
+            html += '<div class="space-block"><div class="space-name">' + BZ.esc(sp.name) + ' <span class="sec-meta">사진 ' + list.length + '장</span></div>' + tiles(list, '퇴거') + '</div>';
+          });
+          html += '</section>';
+        }
+        html += '<hr class="divider"><button type="button" class="btn btn--secondary" id="reshare">같은 링크 다시 공유하기</button>';
+        main.innerHTML = html;
+        bind();
+      }
+
+      function bind() {
+        var rs = document.getElementById('reshare');
+        if (rs) {
+          rs.addEventListener('click', function () {
+            var link = BZ.sample.house.link;
+            BZ.dialog({
+              type: 'sheet', title: '같은 링크 다시 공유하기', html: true,
+              body: '<p class="text-body2 text-sub">지금 링크를 그대로 다시 보내요</p><p class="text-body2" style="word-break:break-all">' + BZ.esc(link) + '</p>',
+              actions: [{ id: 'close', label: '닫기', kind: 'secondary' }, { id: 'copy', label: '링크 복사하기', primary: true }]
+            }).then(function (a) {
+              if (a === 'copy') {
+                try { if (navigator.clipboard) { navigator.clipboard.writeText(link).catch(function () {}); } } catch (e) { /* 무시 */ }
+                BZ.toast('링크를 복사했어요');
+              }
+            });
+          });
+        }
+      }
+
+      /* 끊김: 원본은 열리지 않고 작은 사본만 보임 */
+      document.addEventListener('photo-open', function (e) {
+        if (BZ.getState().offline) { e.preventDefault(); BZ.toast('원본은 인터넷이 연결되면 열려요'); }
+      });
+      window.addEventListener('hashchange', render);
+      render();
+    });
+  </script>
+</body>
+</html>
