@@ -130,7 +130,7 @@
 
 | 구분 | 주소 |
 |------|------|
-| 프로토타입 | https://bangjeung.netlify.app/prototype/ |
+| 프로토타입(이 수정안) | https://bangjeung.netlify.app/prototype/ |
 | 랜딩페이지(같은 사이트) | https://bangjeung.netlify.app |
 | Netlify 관리 화면 | https://app.netlify.com/projects/bangjeung |
 
@@ -141,7 +141,8 @@
 
 1. 파일 고치기  
    - 랜딩: `docs/plan/design/landing/site/index.html`, 사진은 `landing/site/images/`  
-   - 프로토타입: `docs/plan/design/uiux/prototype-v2/`의 `index.html`·`app.css`·`app.js`·`images/`
+   - 프로토타입: `docs/plan/design/uiux/prototype-v2-fixed/`의 `index.html`·`app.css`·`app.js`·`images/`  
+     (2026-12-10부터 수정안을 올림. 원본 `prototype-v2`는 사이트에 올리지 않음)
 2. 올릴 묶음 만들기: 프로젝트 맨 위 폴더에서 Git Bash로 아래 명령 실행  
    (공개용 키는 원래 웹페이지에 드러나는 값이라 적어 둠. 관리자용 키는 절대 넣지 않음)
 
@@ -165,3 +166,4 @@
 5. 되돌리기: 잘못 올렸으면 Netlify 프로젝트 화면의 **Activity**에서 이전 판을 골라 다시 Live로 되돌림
 
 - 2026-12-09 위 2 ~ 4번을 실제로 한 번 돌려 정상 게시 확인함(두 주소 모두 응답 200)
+- 2026-12-10 이 수정안으로 다시 게시함. 사이트의 `/prototype/app.js`가 이 폴더 `app.js`와 같은 것 확인

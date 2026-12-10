@@ -128,6 +128,9 @@
 
 ## 9. 주소
 
+> 2026-12-10부터 아래 `/prototype/` 주소에는 수정안(`../prototype-v2-fixed/`)이 올라감.  
+> 이 원본 판은 사이트에 올라가 있지 않음. 재배포 방법은 수정안 README 10번을 따름
+
 | 구분 | 주소 |
 |------|------|
 | 프로토타입 | https://bangjeung.netlify.app/prototype/ |

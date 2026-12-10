@@ -29,7 +29,8 @@
 
 1. 파일 고치기  
    - 랜딩: `docs/plan/design/landing/site/index.html`, 사진은 `landing/site/images/`  
-   - 프로토타입: `docs/plan/design/uiux/prototype-v2/`의 `index.html`·`app.css`·`app.js`·`images/`
+   - 프로토타입: `docs/plan/design/uiux/prototype-v2-fixed/`의 `index.html`·`app.css`·`app.js`·`images/`  
+     (2026-12-10부터 수정안을 올림. 원본 `prototype-v2`는 사이트에 올리지 않음)
 2. 올릴 묶음 만들기: 프로젝트 맨 위 폴더에서 Git Bash로 아래 명령 실행  
    (공개용 키는 원래 웹페이지에 드러나는 값이라 적어 둠. 관리자용 키는 절대 넣지 않음)
 

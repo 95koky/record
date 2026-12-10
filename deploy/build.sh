@@ -6,8 +6,9 @@ cd "$(dirname "$0")/.."
 OUT=deploy/dist
 rm -rf "$OUT"; mkdir -p "$OUT/prototype" "$OUT/landlord/images"
 cp -r docs/plan/design/landing/site/. "$OUT/"
-cp -r docs/plan/design/uiux/prototype-v2/index.html docs/plan/design/uiux/prototype-v2/app.css \
-      docs/plan/design/uiux/prototype-v2/app.js docs/plan/design/uiux/prototype-v2/images "$OUT/prototype/"
+# /prototype/에 올리는 임차인 프로토타입 폴더 (2026-12-10 수정안으로 바꿈. 원본은 prototype-v2)
+PT=docs/plan/design/uiux/prototype-v2-fixed
+cp -r "$PT/index.html" "$PT/app.css" "$PT/app.js" "$PT/images" "$OUT/prototype/"
 LW=docs/plan/design/uiux/landlord-web
 cp "$LW/site/index.html" "$LW/site/tokens.css" "$LW/project/components/bundle.css" "$LW/project/app/landlord.js" "$OUT/landlord/"
 for f in entry room bath window flaw-floor flaw-mold flaw-wall; do
