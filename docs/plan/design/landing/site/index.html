@@ -70,19 +70,19 @@
   .screen { width: 100%; height: 100%; border-radius: 40px; overflow: hidden; background: var(--bg-sub); display: flex; flex-direction: column; position: relative; }
   .notch { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: 104px; height: 28px; background: #000; border-radius: 20px; z-index: 3; }
   .sbar { height: 44px; flex: none; display: flex; align-items: center; padding: 4px 28px 0 30px; font-size: 14px; font-weight: 600; background: var(--bg); }
-  .homehead { background: var(--bg); padding: 8px 18px 18px; }
+  .homehead { background: var(--bg); padding: 8px 18px 14px; }
   .homehead .addr { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin-top: 4px; }
   .homehead .meta { display: flex; gap: 6px; margin-top: 8px; }
-  .prog { margin-top: 16px; }
+  .prog { margin-top: 12px; }
   .prog .label { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; }
   .prog .label em { font-style: normal; color: var(--primary); }
   .prog .label span { font-weight: 500; color: var(--ink-3); font-size: 12.5px; }
-  .segs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .segs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
   .seg { height: 8px; border-radius: 4px; background: var(--line); }
   .seg.on { background: var(--primary); }
-  .spaces { padding: 16px 16px 0; display: grid; gap: 10px; }
+  .spaces { padding: 12px 16px 0; display: grid; gap: 8px; }
   .spaces h4 { font-size: 13px; color: var(--ink-2); font-weight: 700; }
-  .space { display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; align-items: center; background: var(--bg); border-radius: var(--r-lg); padding: 10px 12px 10px 10px; box-shadow: var(--shadow-card); border: 2px solid transparent; }
+  .space { display: grid; grid-template-columns: 54px 1fr auto; gap: 12px; align-items: center; background: var(--bg); border-radius: var(--r-lg); padding: 8px 12px 8px 10px; box-shadow: var(--shadow-card); border: 2px solid transparent; }
   .space.next { border-color: var(--primary); }
   .thumb { width: 54px; height: 54px; border-radius: var(--r-md); overflow: hidden; background: var(--bg-sub); position: relative; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -307,7 +307,7 @@
         <a class="btn primary" href="#start">무료로 입주 기록 시작하기 <svg class="i"><use href="#right"/></svg></a>
         <a class="btn line" href="prototype/">화면 미리 써 보기</a>
       </div>
-      <p class="fine"><svg class="i"><use href="#clock"/></svg>필수 공간 3곳, 15분이면 끝나요 · 임차인은 늘 무료</p>
+      <p class="fine"><svg class="i"><use href="#clock"/></svg>필수 공간 4곳, 15분이면 끝나요 · 임차인은 늘 무료</p>
       <div class="promises">
         <div class="promise"><span class="ic"><svg class="i"><use href="#list"/></svg></span>빠짐없이</div>
         <div class="promise"><span class="ic"><svg class="i"><use href="#lock"/></svg></span>잃어버리지 않고</div>
@@ -322,10 +322,10 @@
         <div class="homehead">
           <span class="chip navy"><svg class="i"><use href="#home"/></svg>입주 기록</span>
           <div class="addr">봉천로12길 34</div>
-          <div class="meta"><span class="chip">입주 12월 9일</span><span class="chip">덧붙이기 12월 14일까지</span></div>
+          <div class="meta"><span class="chip">입주 12월 9일</span><span class="chip">덧붙이기 12월 15일까지</span></div>
           <div class="prog">
-            <div class="label"><b>필수 공간 <em>2</em> / 3</b><span>욕실만 남았어요</span></div>
-            <div class="segs"><div class="seg on"></div><div class="seg on"></div><div class="seg"></div></div>
+            <div class="label"><b>필수 4곳 중 <em>3</em>곳 채움</b><span>욕실만 남았어요</span></div>
+            <div class="segs"><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg"></div></div>
           </div>
         </div>
         <div class="spaces">
@@ -338,6 +338,11 @@
           <div class="space">
             <div class="thumb"><img src="images/room.jpg" alt=""><span class="cnt">2</span></div>
             <div><b>방</b><div class="pt">벽지·바닥·천장·콘센트</div><div class="st"><span class="chip flaw">흠 1 · 긁힘</span></div></div>
+            <span class="mk-ok"><svg class="i"><use href="#check"/></svg></span>
+          </div>
+          <div class="space">
+            <div class="thumb"><img src="images/kitchen.jpg" alt=""><span class="cnt">1</span></div>
+            <div><b>주방</b><div class="pt">싱크대·배수구·가스레인지·후드</div><div class="st"><span class="chip ok"><svg class="i"><use href="#check"/></svg>흠 없음</span></div></div>
             <span class="mk-ok"><svg class="i"><use href="#check"/></svg></span>
           </div>
           <div class="space next">
@@ -372,7 +377,7 @@
 
       <div class="k" role="rowheader"><span class="n">1</span>빠짐없이</div>
       <div class="old"><svg class="i"><use href="#x"/></svg>어디를 찍었는지 기억에 맡겨요. 욕실 천장, 창틀 실리콘은 자주 빠져요.</div>
-      <div class="new"><svg class="i"><use href="#check"/></svg>공간별 체크리스트가 다음에 찍을 곳을 알려 줘요. 필수 3곳을 채워야 확정돼요.</div>
+      <div class="new"><svg class="i"><use href="#check"/></svg>공간별 체크리스트가 다음에 찍을 곳을 알려 줘요. 필수 4곳(현관·방·주방·욕실)을 채워야 확정돼요.</div>
 
       <div class="k" role="rowheader"><span class="n">2</span>잃어버리지 않고</div>
       <div class="old"><svg class="i"><use href="#x"/></svg>휴대폰을 바꾸거나 대화방을 나가면 사진이 흩어지고 사라져요.</div>
@@ -402,11 +407,11 @@
         <div class="txt">
           <span class="num"><b>1</b>입주 기록 <span class="who">임차인 앱</span></span>
           <h3>체크리스트를 따라<br>공간마다 찍어요</h3>
-          <p>집 주소와 입주일 두 칸만 적으면 시작해요. 현관·방·욕실 순서로 전체 사진을 찍고, 흠이 있으면 가까이 한 장 더 찍어요.</p>
+          <p>집 주소와 입주일 두 칸만 적으면 시작해요. 현관·방·주방·욕실 순서로 전체 사진을 찍고, 흠이 있으면 가까이 한 장 더 찍어요. 주방이 없는 집은 "주방 없음"으로 채워요.</p>
           <ul>
             <li><svg class="i"><use href="#camera"/></svg>앱 안 카메라로만 찍어요. 사진첩에서 고르는 버튼이 없어요</li>
-            <li><svg class="i"><use href="#list"/></svg>흠 이름표(얼룩·긁힘·곰팡이 등)를 한 번 누르면 끝. 글은 100자까지 선택</li>
-            <li><svg class="i"><use href="#lock"/></svg>확정하면 잠겨요. 5일 동안은 사진을 덧붙일 수 있어요</li>
+            <li><svg class="i"><use href="#list"/></svg>흠 이름표(얼룩·긁힘·곰팡이·물 샘 등)를 한 번 누르면 끝. 글은 100자까지 선택</li>
+            <li><svg class="i"><use href="#lock"/></svg>확정하면 잠겨요. 입주 7일째까지는 사진을 덧붙일 수 있어요</li>
           </ul>
         </div>
         <div class="vis">
@@ -426,7 +431,7 @@
           <h3>링크 하나로 알리고,<br>열어 본 기록을 남겨요</h3>
           <p>확정하면 바로 휴대폰 공유하기로 집주인에게 링크를 보내요. 집주인은 링크를 열고 카카오로 로그인해서 공간별로 응답해요.</p>
           <ul>
-            <li><svg class="i"><use href="#msg"/></svg>메시지에는 흠 목록만 담겨요. 사진·동호수·이름은 넣지 않아요</li>
+            <li><svg class="i"><use href="#msg"/></svg>보내기 전에 "이 글이 그대로 가요"로 보여 줘요. 집 주소·동·호수와 흠 목록이 담겨요</li>
             <li><svg class="i"><use href="#eye"/></svg>로그인한 계정이 링크를 연 때만 "열람"으로 남아요</li>
             <li><svg class="i"><use href="#info"/></svg>응답하지 않은 것을 동의로 표시하지 않아요</li>
           </ul>
@@ -453,7 +458,7 @@
         <div class="txt">
           <span class="num"><b>3</b>퇴거 비교 <span class="who">임차인 앱</span></span>
           <h3>퇴거 날, 같은 자리에서<br>나란히 꺼내 봐요</h3>
-          <p>퇴거 한 달 전에 휴대폰 알림이 와요. 입주 사진을 반투명하게 겹쳐 같은 각도로 찍고, 공간별로 입주·퇴거를 나란히 보여 줘요.</p>
+          <p>퇴거 한 달 전·2주 전·당일에 휴대폰 알림이 와요. 입주 사진을 반투명하게 겹쳐 같은 각도로 찍고(겹쳐 보기는 켜고 끌 수 있어요), 공간별로 입주·퇴거를 나란히 보여 줘요.</p>
           <ul>
             <li><svg class="i"><use href="#refresh"/></svg>입주 때 흠을 남긴 곳이 맨 위에 와요</li>
             <li><svg class="i"><use href="#swap"/></svg>퇴거 점검 자리에서 한 공간씩 넘기며 보여 줘요</li>
@@ -491,6 +496,7 @@
         <li><svg class="i"><use href="#check"/></svg>입주 때 붙인 공간 이름 그대로 짝을 지어요</li>
         <li><svg class="i"><use href="#check"/></svg>겹쳐 보기 선은 찍을 때만 보이고, 사진에는 남지 않아요</li>
         <li><svg class="i"><use href="#check"/></svg>퇴거 기록도 확정하면 따로 잠겨요</li>
+        <li><svg class="i"><use href="#check"/></svg>살면서 생긴 흠은 따로 기록하지 않아요. 생활하며 자연히 닳는 부분(통상 손모) 안내를 함께 볼 수 있어요</li>
       </ul>
     </div>
   </div>
@@ -523,7 +529,7 @@
     <div class="tools">
       <div class="tool"><svg class="i"><use href="#camera"/></svg><b>앱 안 카메라로만</b><p>사진첩에서 고르는 버튼이 없어요. 그날 그 자리에서 찍은 사진만 남아요.</p></div>
       <div class="tool"><svg class="i"><use href="#clock"/></svg><b>찍은 시각이 함께</b><p>사진마다 찍은 날짜와 시각이 자동으로 붙어요.</p></div>
-      <div class="tool"><svg class="i"><use href="#lock"/></svg><b>확정하면 잠김</b><p>확정 뒤에는 고칠 수 없어요. 5일 동안 덧붙이기만 돼요.</p></div>
+      <div class="tool"><svg class="i"><use href="#lock"/></svg><b>확정하면 잠김</b><p>확정 뒤에는 고칠 수 없어요. 입주 7일째까지 덧붙이기만 돼요.</p></div>
       <div class="tool"><svg class="i"><use href="#user"/></svg><b>개인정보는 적게</b><p>이름과 전화번호를 받지 않아요. 카카오 계정 구분 번호만 써요.</p></div>
     </div>
     <div class="honest"><svg class="i"><use href="#info"/></svg><div>방증은 기록을 정리해 나란히 보여 주는 서비스예요. 공제 여부나 책임을 판단하지 않고, 결과를 약속하지 않아요. 퇴거 정산 자리에서 꺼내 보는 기록으로 써 주세요.</div></div>
