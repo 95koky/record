@@ -61,12 +61,9 @@
     { ch: 1, n: 5, id: 'camera', t: '공간 촬영', s: 'REC-070', seed: 1 },
     { ch: 1, id: 'camerakitchen', t: '공간 촬영(주방 · 주방 없음 칩)', s: 'REC-070', seed: 1, cur: 'kitchen' },
     { ch: 1, id: 'spacecheck', t: '흠 있나요? 한 번 고르기', s: 'REC-060 · 110', seed: 2 },
-    { ch: 1, id: 'camA', t: '[코멘트 A안] 공간 촬영 · 도움말 버튼', s: 'REC-050 · 070', seed: 1, cur: 'room', help: 'A' },
-    { ch: 1, id: 'camAsheet', t: '[코멘트 A안] 도움말 버튼을 누른 모습', s: 'REC-050 · 070', seed: 1, cur: 'room', help: 'A', sheet: true },
-    { ch: 1, id: 'checkA', t: '[코멘트 A안] 흠 있나요? · 도움말 버튼', s: 'REC-050 · 110', seed: 2, cur: 'room', help: 'A' },
-    { ch: 1, id: 'camB', t: '[코멘트 B안] 공간 촬영 · 볼 곳 칩', s: 'REC-050 · 070', seed: 1, cur: 'room', help: 'B' },
-    { ch: 1, id: 'camBopen', t: '[코멘트 B안] 볼 곳 칩을 펼친 모습', s: 'REC-050 · 070', seed: 1, cur: 'room', help: 'B', open: true },
-    { ch: 1, id: 'checkB', t: '[코멘트 B안] 흠 있나요? · 볼 곳 상자', s: 'REC-050 · 110', seed: 2, cur: 'room', help: 'B', open: true },
+    { ch: 1, id: 'camA', t: '[채택 A안] 공간 촬영 · 도움말 버튼', s: 'REC-050 · 070', seed: 1, cur: 'room', help: 'A' },
+    { ch: 1, id: 'camAsheet', t: '[채택 A안] 도움말 버튼을 누른 모습', s: 'REC-050 · 070', seed: 1, cur: 'room', help: 'A', sheet: true },
+    { ch: 1, id: 'checkB', t: '[채택 B안] 흠 있나요? · 볼 곳 상자', s: 'REC-050 · 110', seed: 2, cur: 'room', help: 'B', open: true },
     { ch: 1, n: 6, id: 'detail', t: '상세 기록', s: 'REC-090', seed: 3 },
     { ch: 1, n: 7, id: 'review', t: '최종확인', s: 'REC-130', seed: 4 },
     { ch: 1, id: 'reviewnone', t: '최종확인(주방 없음)', s: 'REC-130', seed: 4, kn: true },
@@ -418,8 +415,8 @@
     return h.replace(/(둘러보고 골라 주세요\.<\/p>)/, `$1${box}`);
   };
   R.outcambig = () => R.outcam();
-  R.camA = R.camAsheet = R.camB = R.camBopen = () => R.camera();
-  R.checkA = R.checkB = () => R.spacecheck();
+  R.camA = R.camAsheet = () => R.camera();
+  R.checkB = () => R.spacecheck();
 
   R.detail = () => {
     const id = S.cur.space, st = S.sp[id];
@@ -968,7 +965,7 @@ ${flawLines()}
     toClose() { S.sp[S.cur.space].status = 'flaw'; S.cur.kind = 'close'; S.screen = 'camera'; render(); },
     finishSpace() {
       const id = S.cur.space, st = S.sp[id];
-      if (S.screen === 'spacecheck' || S.screen === 'checkA' || S.screen === 'checkB') st.status = S._pick;
+      if (S.screen === 'spacecheck' || S.screen === 'checkB') st.status = S._pick;
       S._pick = null;
       S.screen = 'home'; render();
       toast(`${sname(id)} 채움 · 계정에 보관됐어요`);
