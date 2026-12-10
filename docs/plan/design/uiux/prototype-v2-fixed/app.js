@@ -396,18 +396,11 @@
   R.camera = () => {
     let h = _cam();
     const c = S.cur;
-    if (!S.help || c.mode === 'add') return h;
-    if (S.help === 'A') return h.replace(/(<div class="count">[^<]*<\/div>)/, `$1${helpBtn()}`);
-    const L = lookOf(c.space);
-    if (!L.length) return h;
-    const chip = `<button class="lookchip" onclick="A.lookToggle()">${ic('info')}먼저 볼 곳 ${L.length}가지<span class="car">${S.helpOpen ? '▴' : '▾'}</span></button>` +
-      (S.helpOpen ? `<div class="lookcard"><div class="lh">${sname(c.space)}에서 가까이 봐 두세요</div>${L.map(l => `<div class="li"><b>${l[0]}</b><span>${l[2]}</span></div>`).join('')}<div class="lf">전체 6곳은 진행판에서 다시 볼 수 있어요</div></div>` : '');
-    return h.replace('<div class="camprivacy">', chip + '<div class="camprivacy">');
+    if (c.mode === 'add') return h;
+    return h.replace(/(<div class="count">[^<]*<\/div>)/, `$1${helpBtn()}`);
   };
   R.spacecheck = () => {
     let h = _chk();
-    if (!S.help) return h;
-    if (S.help === 'A') return h.replace(/(<div class="ttl">[^<]*<\/div>)(<\/div>)/, `$1${helpBtn()}$2`);
     const L = lookOf(S.cur.space);
     if (!L.length) return h;
     const box = `<div class="lookbox mt12"><button class="lb" onclick="A.lookToggle()">${ic('info')}<b>이 공간에서 먼저 볼 곳 ${L.length}가지</b><span class="car">${S.helpOpen ? '▴' : '▾'}</span></button>` +
