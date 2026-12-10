@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방증 프로토타입 v2 — 입주부터 퇴거 비교까지 한 바퀴</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="stage">
+  <aside class="guide">
+    <h1>방증 프로토타입 v2</h1>
+    <p class="sub">화면 목록 20장(임차인 앱 15 · 임대인 웹 5)이 모두 이어져 있어요. 휴대폰 안의 버튼을 눌러
+      입주 기록 → 집주인 확인 → 보관·퇴거 비교까지 써 보세요. 번호는 화면 목록 번호이고, └ 줄은 사이에 끼는 중간 화면이에요.</p>
+    <button class="reset" onclick="A.reset()">↺ 처음부터 다시</button>
+    <div class="why" id="why"></div>
+    <div id="steps"></div>
+  </aside>
+  <main class="canvas">
+    <div class="phone"><div class="screen" id="screen"></div></div>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
