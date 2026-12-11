@@ -1,0 +1,60 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="server" type="PythonConfigurationType" factoryName="Python">
+    <option name="PARENT_ENVS" value="true" />
+    <envs>
+      <!-- 서버 설정: 기록 서비스 + 전달확인 서비스를 서버 1개(포트 8000)로 실행. 경로는 모두 /api 아래 -->
+      <env name="PYTHONUNBUFFERED" value="1" />
+      <env name="SERVER_PORT" value="8000" />
+      <!-- 실행 환경. production이면서 FIXED_NOW가 켜져 있으면 서버 시작을 거절함 -->
+      <env name="APP_ENV" value="local" />
+      <!-- 시험 전용 고정 시계(비워 두면 실제 시계). 운영에서는 비워 둠 -->
+      <env name="FIXED_NOW" value="${FIXED_NOW}" />
+
+      <!-- 데이터베이스: 서비스별 계정(rec_app, dlv_app)과 스키마(rec, dlv). 비밀번호만 OS 환경변수 참조 -->
+      <env name="REC_DB_DSN" value="postgresql://rec_app:${REC_APP_PASSWORD}@localhost:5432/bangjeung" />
+      <env name="DLV_DB_DSN" value="postgresql://dlv_app:${DLV_APP_PASSWORD}@localhost:5432/bangjeung" />
+
+      <!-- 로그인 정보(두 서비스가 같은 값을 씀) -->
+      <env name="TOKEN_SIGNING_KEY" value="${TOKEN_SIGNING_KEY}" />
+      <env name="TOKEN_TTL_SECONDS" value="2592000" />
+
+      <!-- 업무 설정 -->
+      <env name="IDEMPOTENCY_RETENTION_HOURS" value="24" />
+      <env name="LATE_UPLOAD_THRESHOLD_MINUTES" value="10" />
+      <env name="READ_URL_TTL_SECONDS" value="600" />
+      <env name="LINK_BASE_URL" value="http://localhost:3001" />
+
+      <!-- 사진 저장소(EXT-02): 값이 비어 있으면 서버가 AWS_PROFILE·AWS_ENDPOINT_URL_S3를 환경에서 치움 -->
+      <env name="PHOTO_BUCKET" value="${PHOTO_BUCKET}" />
+      <env name="AWS_PROFILE" value="${AWS_PROFILE}" />
+      <env name="AWS_ENDPOINT_URL_S3" value="${AWS_ENDPOINT_URL_S3}" />
+
+      <!-- 카카오 로그인(EXT-01) -->
+      <env name="KAKAO_CLIENT_ID" value="${KAKAO_CLIENT_ID}" />
+      <env name="KAKAO_CLIENT_SECRET" value="${KAKAO_CLIENT_SECRET}" />
+      <env name="KAKAO_WEB_REDIRECT_URI" value="${KAKAO_WEB_REDIRECT_URI}" />
+      <env name="KAKAO_APP_REDIRECT_URI" value="${KAKAO_APP_REDIRECT_URI}" />
+      <env name="KAKAO_TIMEOUT_SECONDS" value="5.0" />
+
+      <!-- 알림(EXT-03): 비어 있으면 알림 전송 안 함 -->
+      <env name="MESSENGER_WEBHOOK_URL" value="${MESSENGER_WEBHOOK_URL}" />
+
+      <!-- CORS: 앱 https://localhost, 개발 서버 3000(임차인)·3001(임대인) -->
+      <env name="CORS_ALLOWED_ORIGINS" value="https://localhost,http://localhost:3000,http://localhost:3001" />
+
+      <!-- 로깅 -->
+      <env name="LOG_LEVEL" value="INFO" />
+    </envs>
+    <option name="SDK_HOME" value="" />
+    <!-- 파이썬 가상환경은 두 서비스가 같은 의존 패키지를 써서 record-service/.venv를 함께 씀(run-backend.py가 작업 폴더의 .venv를 찾음).
+         스크립트는 루트의 run_server.py라서 import server.* 가 루트 기준으로 풀림 -->
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/record-service" />
+    <option name="IS_MODULE_SDK" value="false" />
+    <option name="ADD_CONTENT_ROOTS" value="true" />
+    <option name="ADD_SOURCE_ROOTS" value="true" />
+    <option name="SCRIPT_NAME" value="$PROJECT_DIR$/run_server.py" />
+    <option name="PARAMETERS" value="" />
+    <option name="MODULE_MODE" value="false" />
+    <method v="2" />
+  </configuration>
+</component>

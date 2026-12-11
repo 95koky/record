@@ -1,0 +1,226 @@
+[
+ {
+  "tc": "TC-43",
+  "name": "토큰 변형 거절: alg=HS512(키는 맞음)",
+  "status": "PASS",
+  "expect": "401(500 아님)",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "토큰 변형 거절: sub가 UUID 아님",
+  "status": "PASS",
+  "expect": "401(500 아님)",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-43",
+  "name": "토큰 변형 거절: sub에 SQL 문자",
+  "status": "PASS",
+  "expect": "401(500 아님)",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-43",
+  "name": "토큰 변형 거절: sub 없음",
+  "status": "PASS",
+  "expect": "401(500 아님)",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-43",
+  "name": "토큰 변형 거절: exp가 문자열",
+  "status": "PASS",
+  "expect": "401(500 아님)",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-43",
+  "name": "토큰 변형 거절: nbf가 미래",
+  "status": "PASS",
+  "expect": "401(500 아님)",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-43",
+  "name": "토큰 만료 시각 경계: 만료 전 200, 만료 후 401",
+  "status": "PASS",
+  "expect": "200 → 401",
+  "evidence": "200 → 401",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "Authorization에 토큰 2개를 이어 붙이면 거절",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "Bearer와 bj_session이 서로 다른 계정일 때 한쪽만 쓰임(관찰: 어느 쪽이 우선)",
+  "status": "관찰",
+  "expect": "계약에 우선순위 정의 없음",
+  "evidence": "200 기록 0건 (0건=Bearer(tenant-empty) 우선, 1건=쿠키 우선)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "허용 목록 밖 출처(evil.example)의 CORS 사전 요청에 허용 헤더를 주지 않음",
+  "status": "PASS",
+  "expect": "allow-origin 없음",
+  "evidence": "400 allow-origin=None",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-43",
+  "name": "허용된 출처(localhost:3000) 사전 요청 허용·Authorization·Idempotency-Key 허용",
+  "status": "PASS",
+  "expect": "허용",
+  "evidence": "200 allow-origin=http://localhost:3000 headers=authorization,idempotency-key,content-type",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "Origin: null 에 허용 헤더를 주지 않음",
+  "status": "PASS",
+  "expect": "없음",
+  "evidence": "allow-origin=None",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-43",
+  "name": "CORS: 와일드카드(*)와 자격 증명 허용을 함께 쓰지 않음",
+  "status": "PASS",
+  "expect": "* 아님",
+  "evidence": "allow-origin=http://localhost:3000 credentials=true",
+  "sev": ""
+ },
+ {
+  "tc": "TC-45",
+  "name": "민감 응답(임대인 상태·열람)에 Cache-Control: no-store",
+  "status": "PASS",
+  "expect": "no-store",
+  "evidence": "cache-control=no-store",
+  "sev": "Low"
+ },
+ {
+  "tc": "TC-45",
+  "name": "X-Content-Type-Options: nosniff",
+  "status": "PASS",
+  "expect": "nosniff(앞단에서 붙일 수도 있음)",
+  "evidence": "nosniff",
+  "sev": "Low"
+ },
+ {
+  "tc": "TC-45",
+  "name": "Server 헤더에 구현 정보 노출 최소화(관찰)",
+  "status": "관찰",
+  "expect": "",
+  "evidence": "server=uvicorn",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "TRACE 메서드 거절",
+  "status": "PASS",
+  "expect": "405",
+  "evidence": "405 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "2MB JSON 본문은 400/413으로 거절(처리 지연·500 없음)",
+  "status": "PASS",
+  "expect": "4xx 빠르게",
+  "evidence": "400 VALIDATION_FAILED 32ms",
+  "sev": "Low"
+ },
+ {
+  "tc": "TC-43",
+  "name": "30MB 본문도 서버가 죽지 않고 거절",
+  "status": "PASS",
+  "expect": "4xx",
+  "evidence": "400 VALIDATION_FAILED 36ms",
+  "sev": "Low"
+ },
+ {
+  "tc": "TC-43",
+  "name": "대용량 요청 뒤 서버가 계속 응답",
+  "status": "PASS",
+  "expect": "응답",
+  "evidence": "503",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "쿠키 인증 + 다른 출처 요청(CSRF 관찰: SameSite=Lax로 막힘을 전제)",
+  "status": "관찰",
+  "expect": "서버가 Origin을 보지 않으면 SameSite에만 의존",
+  "evidence": "201 (쿠키 속성은 카카오 로그인 성공 경로가 있어야 확인 가능)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-45",
+  "name": "서버 로그에 링크 값 0건",
+  "status": "PASS",
+  "expect": "0건",
+  "evidence": "0회",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-45",
+  "name": "서버 로그에 카카오 인가 코드(code=) 값 0건",
+  "status": "PASS",
+  "expect": "0건",
+  "evidence": "0회",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-45",
+  "name": "서버 로그의 토큰 모양 문자열(관찰: 이번 시험이 쿼리 문자열 토큰 거절 시험으로 만든 것. 헤더·쿠키 값은 0건)",
+  "status": "관찰",
+  "expect": "",
+  "evidence": "0회",
+  "sev": ""
+ },
+ {
+  "tc": "TC-45",
+  "name": "서버 로그에 Authorization·bj_session 쿠키 값 0건",
+  "status": "PASS",
+  "expect": "0건",
+  "evidence": "0건",
+  "sev": ""
+ },
+ {
+  "tc": "TC-45",
+  "name": "서버 로그에 가짜 시험 비밀(서명 키 이름·값) 0건",
+  "status": "PASS",
+  "expect": "0건",
+  "evidence": "0건",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-45",
+  "name": "서버 로그에 스택 트레이스·SQL 본문이 사용자 입력과 함께 남는지(관찰)",
+  "status": "관찰",
+  "expect": "",
+  "evidence": "Traceback 0회(동시성 시험의 500 1건 포함)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-45",
+  "name": "운영 설정에서 시험용 시계(FIXED_NOW) 켜짐 거절",
+  "status": "미검증",
+  "expect": "시작 거절",
+  "evidence": "운영 설정으로 서버를 띄우는 시험은 이번 단계에서 실행하지 않음(배포 단계)",
+  "sev": ""
+ }
+]

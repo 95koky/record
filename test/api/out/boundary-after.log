@@ -1,0 +1,2 @@
+[PASS] TC-23 마감 순간(8일째 00:00:00 KST) R-06 추가 기록 422 ADDITION_PERIOD_ENDED | 기대: 422 ADDITION_PERIOD_ENDED | 실제: 422 ADDITION_PERIOD_ENDED additionOpen=False
+[PASS] TC-23 마감 순간 모아 보기 additionOpen=false | 기대: false | 실제: additionOpen=False

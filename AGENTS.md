@@ -335,3 +335,18 @@ status
 - 설계 아키텍처 패턴: record-service→Layered Architecture (DIP), delivery-service→Layered Architecture (DIP)
 - 외부 연동 제공자: EXT-01→카카오 로그인, EXT-02→Amazon S3, EXT-03→Slack 웹훅 + Amazon Q Developer in chat applications(권장안, 확인 필요), EXT-04→Route 53 상태 확인 + CloudWatch + SNS
 - 마지막 완료 Phase/Step: Done (PlantUML 35개·Mermaid 13개·swagger-cli·스키마 SQL(postgres:18) 검증 통과. 동시 요청 경쟁 시험과 6장 쓰기 문장은 개발 단계에서 검증)
+
+### develop
+- 진행 모드: 자동 진행
+- 개발 범위: Phase 1 MVP + Phase 2 확장 (설계서 14.1). 단, 인프라 설정 항목(다중 가용 영역 DB, 자동 확장, WAF, 인프라 코드화 마무리)은  
+  개발 스킬이 아닌 배포 단계(/npd:deploy)에서 다룸. 코드 항목(React 전환, 쓰기 Valet Key, 지우기 작업, Rate Limiting)만 개발 범위
+- 마지막 완료 Phase/Step: Done (Phase 5. BE pytest 93+78+서버 38건, FE 시험 156건, API 시험 재시험 PASS 364·FAIL 3·미검증 15, 카카오·S3·Slack 실호출은 미검증. 상세: docs/develop/test/final-report.md)
+- 지원 변수:
+  - BACKEND_STACK: PYTHON (design 기록값 Python/FastAPI에서 변환)
+  - PLATFORM: REACT (사용자 선택 2026-12-11: 설계서 ADR-011의 HTML/JS+Capacitor 대신 React로 새로 만들기. Capacitor 감싸기는 유지)
+  - FRONTEND_PORT: 3000
+  - TEST_MODE: AUTO (자동 진행이라 자동 테스트로 고정)
+- 외부 연동: EXT-01(카카오 로그인): 미설정, EXT-02(Amazon S3): 미설정, EXT-03(Slack 웹훅): 미설정, EXT-04(Route 53·CloudWatch·SNS): 해당 없음(인프라 설정, 서버 크리덴셜 없음)
+- RAG 원본 문서: 해당 없음 (MVP에 AI 기능 없음, AI 서비스 SKIP)
+- 기술스택: 백엔드 Python 3.15.2 / FastAPI / SQLAlchemy 2.1 / uv, Node 22.23.5, 프론트 React 19.3.1 + Vite 8.4 + TypeScript 7 (상세: dev-plan.md 10-5)
+- 메모: Gemini API Key는 묻지 않음(이미지는 프로젝트 지침의 tools/codex_image.py로 생성)

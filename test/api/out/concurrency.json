@@ -1,0 +1,114 @@
+[
+ {
+  "tc": "TC-35",
+  "name": "5개 계정 동시 첫 열람 × 10회: 매번 정확히 1개만 묶이고(200 1건·나머지 403) 열람 요약 1줄·횟수 1",
+  "status": "PASS",
+  "expect": "매 회 200 1건 + 403 4건, 묶인 계정=200 받은 계정",
+  "evidence": "이상 0/10회 [] 총응답 {'403 LINK_BOUND_TO_OTHER_ACCOUNT': 40, '200': 10}",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-35",
+  "name": "동시 열람 중 5xx 0건",
+  "status": "PASS",
+  "expect": "5xx 0건",
+  "evidence": "{'403 LINK_BOUND_TO_OTHER_ACCOUNT': 40, '200': 10}",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-30",
+  "name": "같은 Idempotency-Key 10건 동시: 보냄 줄 1개만 늘어남·5xx 없음",
+  "status": "PASS",
+  "expect": "+1줄, 201 1건 + 200 replayed",
+  "evidence": "줄 2→3 응답 {'200': 9, '201': 1}",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-30",
+  "name": "동시 재시도 응답이 replayed=true로 첫 결과를 돌려줌",
+  "status": "PASS",
+  "expect": "201 1건",
+  "evidence": "201 1건, replayed 9건",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "다른 회원이 같은 키를 써도 서로 영향 없음(키 범위=회원+작업+키)",
+  "status": "PASS",
+  "expect": "둘 다 201",
+  "evidence": "201, 201 replayed=False",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "같은 키 응답 10건 동시: 응답 줄 1개만 늘어남·5xx 없음",
+  "status": "PASS",
+  "expect": "+1줄",
+  "evidence": "줄 3→4 응답 {'200': 9, '201': 1}",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-36",
+  "name": "다른 키 응답 6건 동시: 모두 쌓임(쌓기만)·5xx 없음",
+  "status": "PASS",
+  "expect": "+6줄 201×6",
+  "evidence": "줄 3→9 응답 {'201': 6}",
+  "sev": ""
+ },
+ {
+  "tc": "TC-22",
+  "name": "같은 키 추가 기록 8건 동시: 1건만 쌓임·5xx 없음",
+  "status": "PASS",
+  "expect": "+1건",
+  "evidence": "줄 2→3 응답 {'200': 7, '201': 1}",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-22",
+  "name": "다른 키 8건이 같은 사진을 동시에 묶음: 추가 기록 1건만·사진 1장은 한 추가 기록에만(중복 묶음 없음)",
+  "status": "PASS",
+  "expect": "+1건",
+  "evidence": "줄 2→3 사진 묶임 1 응답 {'409 RECORD_LOCKED': 4, '422 CONFIRM_REQUIREMENTS_UNMET': 3, '201': 1}",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-31",
+  "name": "새 링크 만들기 6건 동시: 활성 링크는 정확히 1개·5xx 없음",
+  "status": "PASS",
+  "expect": "활성 1개",
+  "evidence": "활성 1 응답 {'201': 6}",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-29",
+  "name": "링크가 없는 R-07에 최초 링크 가져오기 8건 동시: 활성 링크 1개·모두 같은 링크",
+  "status": "PASS",
+  "expect": "활성 1, 같은 링크",
+  "evidence": "활성 1 서로 다른 링크 1개 응답 {'200': 8}",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-31/36",
+  "name": "응답 남기기와 새 링크 만들기를 동시에 8회: '응답이 있으면 새 링크 거절' 규칙이 깨지지 않음",
+  "status": "PASS",
+  "expect": "둘 다 성공하는 경우 0회",
+  "evidence": "이상 0/8회 []",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-04",
+  "name": "같은 계정이 집 정보를 6건 동시 저장: 5xx 없음(중복 초안 허용 여부는 별도 관찰)",
+  "status": "PASS",
+  "expect": "5xx 0건",
+  "evidence": "응답 {'201': 6}",
+  "sev": ""
+ },
+ {
+  "tc": "TC-41",
+  "name": "임대인 상태 조회 30건 동시: 전부 200·5xx 0건(성능 실측은 배포 뒤)",
+  "status": "PASS",
+  "expect": "200×30",
+  "evidence": "전부 200=True p50=104ms max=126ms (로컬, 참고용)",
+  "sev": ""
+ }
+]

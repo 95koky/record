@@ -1,0 +1,27 @@
+# 서버 조립 폴더의 도구 설정. 의존 패키지는 두 서비스와 같아서 별도 가상환경을 만들지 않고 record-service/.venv를 씀.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".."]
+markers = [
+    "db: 실제 PostgreSQL에 연결하는 시험(루트 .env의 접속 정보 필요)",
+    "mutates_seed: 시험 데이터에 링크 접속·열람 기록을 더 쌓는 시험(시험 뒤 python3 test-data/load.py로 다시 적재)",
+]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "D1"]
+ignore = ["D105", "D107"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D101", "D102", "D103"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["server"]
+
+[tool.mypy]
+files = ["."]
+exclude = ["tests/"]
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true

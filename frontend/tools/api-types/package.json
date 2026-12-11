@@ -1,0 +1,9 @@
+{
+  "name": "bangjeung-api-types-generator",
+  "private": true,
+  "description": "openapi-typescript 7.13.0의 peer 의존성이 TypeScript 5.x라서 TypeScript 7 본체와 분리해 설치함",
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

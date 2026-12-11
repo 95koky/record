@@ -1,0 +1,1 @@
+{ "name": "bangjeung-e2e", "private": true, "description": "브라우저 자동 테스트. 의존성은 ../frontend/node_modules 를 심볼릭 링크로 씀(새로 내려받지 않음)" }

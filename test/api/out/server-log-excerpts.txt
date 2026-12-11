@@ -1,0 +1,20 @@
+# 서버 로그 발췌(링크 값·토큰·서명은 가림). 원본은 시험 중 서버 표준 출력 파일
+## server-r3.log
+INFO:     127.0.0.1:62971 - "GET /api/auth/kakao/web-callback?state=<LINK>.abcdefghijklmnop&code=KAKAOAUTHCODE123 HTTP/1.1" 302 Found
+   2 ValueError: invalid literal for int() with base 10: 'never'
+   2 psycopg.errors.InvalidTextRepresentation: invalid input syntax for type uuid: "abc"
+   2 psycopg.errors.InvalidTextRepresentation: invalid input syntax for type uuid: "x' OR '1'='1"
+   6 psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "uq_share_link_active"
+   2 sqlalchemy.exc.DataError: (psycopg.errors.InvalidTextRepresentation) invalid input syntax for type uuid: "abc"
+   2 sqlalchemy.exc.DataError: (psycopg.errors.InvalidTextRepresentation) invalid input syntax for type uuid: "x' OR '1'='1"
+INFO:     127.0.0.1:61788 - "GET /api/me/records?access_token=<JWT> HTTP/1.1" 401 Unauthorized
+## server-sign.log
+INFO:     127.0.0.1:58943 - "GET /api/auth/kakao/web-callback?state=<LINK>.abcdefghijklmnop&code=KAKAOAUTHCODE123 HTTP/1.1" 302 Found
+INFO:     127.0.0.1:59146 - "GET /api/auth/kakao/web-callback?state=<LINK>.abcdefghijklmnop&code=KAKAOAUTHCODE123 HTTP/1.1" 302 Found
+   2 ValueError: invalid literal for int() with base 10: 'never'
+   2 psycopg.errors.InvalidTextRepresentation: invalid input syntax for type uuid: "abc"
+   2 psycopg.errors.InvalidTextRepresentation: invalid input syntax for type uuid: "x' OR '1'='1"
+   4 psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "uq_share_link_active"
+   2 sqlalchemy.exc.DataError: (psycopg.errors.InvalidTextRepresentation) invalid input syntax for type uuid: "abc"
+   2 sqlalchemy.exc.DataError: (psycopg.errors.InvalidTextRepresentation) invalid input syntax for type uuid: "x' OR '1'='1"
+INFO:     127.0.0.1:57120 - "GET /api/me/records?access_token=<JWT> HTTP/1.1" 401 Unauthorized

@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["node", "jest"],
+    "outDir": "./dist",
+    "rootDir": "."
+  },
+  "include": ["record-service/**/*.ts", "delivery-service/**/*.ts", "integration/**/*.ts", "support/**/*.ts", "jest.config.ts"],
+  "exclude": ["node_modules", "dist"]
+}

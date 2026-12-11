@@ -4,6 +4,7 @@
 *.war
 build/
 !gradle/wrapper/gradle-wrapper.jar
+!**/gradle/wrapper/gradle-wrapper.jar
 .gradle/
 target/
 
@@ -43,3 +44,15 @@ Thumbs.db
 # NPD secrets
 .npd/.env
 .playwright-mcp/
+logs/
+
+# Android 껍데기(frontend/android): 빌드 산출물·로컬 설정·서명 키는 제외, 소스는 포함
+local.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+
+e2e/node_modules
+e2e/test-results/
+e2e/playwright-report/

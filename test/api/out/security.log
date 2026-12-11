@@ -1,0 +1,29 @@
+[PASS] TC-43 토큰 변형 거절: alg=HS512(키는 맞음) | 기대: 401(500 아님) | 실제: 401 UNAUTHENTICATED
+[PASS] TC-43 토큰 변형 거절: sub가 UUID 아님 | 기대: 401(500 아님) | 실제: 401 UNAUTHENTICATED
+[PASS] TC-43 토큰 변형 거절: sub에 SQL 문자 | 기대: 401(500 아님) | 실제: 401 UNAUTHENTICATED
+[PASS] TC-43 토큰 변형 거절: sub 없음 | 기대: 401(500 아님) | 실제: 401 UNAUTHENTICATED
+[PASS] TC-43 토큰 변형 거절: exp가 문자열 | 기대: 401(500 아님) | 실제: 401 UNAUTHENTICATED
+[PASS] TC-43 토큰 변형 거절: nbf가 미래 | 기대: 401(500 아님) | 실제: 401 UNAUTHENTICATED
+[PASS] TC-43 토큰 만료 시각 경계: 만료 전 200, 만료 후 401 | 기대: 200 → 401 | 실제: 200 → 401
+[PASS] TC-43 Authorization에 토큰 2개를 이어 붙이면 거절 | 기대: 401 | 실제: 401 UNAUTHENTICATED
+    -> 헤더 토큰 + 쿠키 토큰 충돌: 200 {"records":[]}
+[관찰] TC-43 Bearer와 bj_session이 서로 다른 계정일 때 한쪽만 쓰임(관찰: 어느 쪽이 우선) | 기대: 계약에 우선순위 정의 없음 | 실제: 200 기록 0건 (0건=Bearer(tenant-empty) 우선, 1건=쿠키 우선)
+[PASS] TC-43 허용 목록 밖 출처(evil.example)의 CORS 사전 요청에 허용 헤더를 주지 않음 | 기대: allow-origin 없음 | 실제: 400 allow-origin=None
+[PASS] TC-43 허용된 출처(localhost:3000) 사전 요청 허용·Authorization·Idempotency-Key 허용 | 기대: 허용 | 실제: 200 allow-origin=http://localhost:3000 headers=authorization,idempotency-key,content-type
+[PASS] TC-43 Origin: null 에 허용 헤더를 주지 않음 | 기대: 없음 | 실제: allow-origin=None
+[PASS] TC-43 CORS: 와일드카드(*)와 자격 증명 허용을 함께 쓰지 않음 | 기대: * 아님 | 실제: allow-origin=http://localhost:3000 credentials=true
+[PASS] TC-45 민감 응답(임대인 상태·열람)에 Cache-Control: no-store | 기대: no-store | 실제: cache-control=no-store
+[PASS] TC-45 X-Content-Type-Options: nosniff | 기대: nosniff(앞단에서 붙일 수도 있음) | 실제: nosniff
+[관찰] TC-45 Server 헤더에 구현 정보 노출 최소화(관찰) | 기대:  | 실제: server=uvicorn
+[PASS] TC-43 TRACE 메서드 거절 | 기대: 405 | 실제: 405 VALIDATION_FAILED
+[PASS] TC-43 2MB JSON 본문은 400/413으로 거절(처리 지연·500 없음) | 기대: 4xx 빠르게 | 실제: 400 VALIDATION_FAILED 32ms
+[PASS] TC-43 30MB 본문도 서버가 죽지 않고 거절 | 기대: 4xx | 실제: 400 VALIDATION_FAILED 36ms
+[PASS] TC-43 대용량 요청 뒤 서버가 계속 응답 | 기대: 응답 | 실제: 503
+[관찰] TC-43 쿠키 인증 + 다른 출처 요청(CSRF 관찰: SameSite=Lax로 막힘을 전제) | 기대: 서버가 Origin을 보지 않으면 SameSite에만 의존 | 실제: 201 (쿠키 속성은 카카오 로그인 성공 경로가 있어야 확인 가능)
+[PASS] TC-45 서버 로그에 링크 값 0건 | 기대: 0건 | 실제: 0회
+[PASS] TC-45 서버 로그에 카카오 인가 코드(code=) 값 0건 | 기대: 0건 | 실제: 0회
+[관찰] TC-45 서버 로그의 토큰 모양 문자열(관찰: 이번 시험이 쿼리 문자열 토큰 거절 시험으로 만든 것. 헤더·쿠키 값은 0건) | 기대:  | 실제: 0회
+[PASS] TC-45 서버 로그에 Authorization·bj_session 쿠키 값 0건 | 기대: 0건 | 실제: 0건
+[PASS] TC-45 서버 로그에 가짜 시험 비밀(서명 키 이름·값) 0건 | 기대: 0건 | 실제: 0건
+[관찰] TC-45 서버 로그에 스택 트레이스·SQL 본문이 사용자 입력과 함께 남는지(관찰) | 기대:  | 실제: Traceback 0회(동시성 시험의 500 1건 포함)
+[미검증] TC-45 운영 설정에서 시험용 시계(FIXED_NOW) 켜짐 거절 | 기대: 시작 거절 | 실제: 운영 설정으로 서버를 띄우는 시험은 이번 단계에서 실행하지 않음(배포 단계)

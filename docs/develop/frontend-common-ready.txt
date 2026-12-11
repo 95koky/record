@@ -1,0 +1,36 @@
+공통 부품 준비 완료 (프론트 1호 = 데브-프론트 A, 2026-12-11)
+
+위치   frontend/src/components/common/   (가져오기: import { Button, ... } from '@/components/common')
+규칙   - 이 폴더 파일은 1호만 고침. 바꿀 것이 있으면 1호에게 요청
+       - 스타일은 common.css 의 bj- 클래스(토큰은 styles/variables.css 변수만 사용). index.ts 가 css 를 함께 불러옴
+       - 이 폴더에는 @capacitor/* 를 가져오지 않음(임대인 번들 검사 때문). 캐패시터 호출은 각자 화면·features 에서
+       - 토스트는 App.tsx 에 ToastHost 가 이미 있음. 쓰는 쪽은 useUiStore.getState().showToast('문구') 한 줄이면 됨
+
+부품 목록과 사용 예
+  Icon      <Icon name="camera" />                       이름: camera check lock left right x info home share eye alert image
+                                                          pin cal sparkle flaw plus user list shield link msg refresh bell
+                                                         아이콘만 있는 곳은 <Icon name="x" label="닫기" />
+  Button    <Button variant="primary|seal|secondary|line|ghost|danger|kakao" small icon="camera" loading disabled onClick>찍기</Button>
+            loading 이면 눌러도 반응 없음 + aria-busy. 버튼 높이 54px(small 44px)
+  Chip      <Chip tone="plain|ok|flaw|navy|red|add" icon="check">흠 없음</Chip>
+  Note      <Note tone="info|warn|plain|danger" icon="info" live>안내 글</Note>        live 는 role=alert
+  AppBar    <AppBar title="추가 기록" onBack={() => navigate(-1)} right={...} left />
+  Dock      <Dock hint="한 줄 안내"><Button>다음</Button></Dock>                         화면 아래에 붙는 버튼 자리
+  TabBar    <TabBar />                                                                  홈(/status)·기록(/archive)·내 정보(/settings)
+  Switch    <Switch checked onChange={setOn} label="퇴거 알림" />                       role=switch
+  TextArea  <TextArea label="상세 기록" hint="선택" value onChange={setText} maxLength={100} />   글자 수 표시 포함
+  Loading   <Loading text="확정하는 중이에요" cover />                                  cover 는 화면 전체 덮기, role=status
+  PhotoImage <PhotoImage src={url} alt="현관 전체" />                                   못 불러오면 크기를 지킨 안내 글
+  Sheet     {open && <Sheet title="먼저 볼 곳" onClose={() => setOpen(false)}>...</Sheet>}   아래에서 올라오는 창(Esc·바깥 누르기로 닫힘, 포커스 가둠)
+  Dialog    {open && <Dialog title="탈퇴할까요?" onClose={...} actions={<><Button>..</Button></>}>설명</Dialog>}   가운데 확인창
+  ToastHost App.tsx 에 이미 있음
+
+화면 틀용 클래스(전역, common.css): bj-page(최대 640px 가운데 정렬) bj-page-sub(회색 바탕) bj-view bj-pad bj-eyebrow bj-h1 bj-h2 bj-h3
+  bj-body bj-small bj-tiny bj-mt4~bj-mt32 bj-row bj-card bj-card-pad bj-sect bj-sect-title bj-head bj-head-addr bj-meta bj-photo bj-photo-badge
+
+임차인 앱 공통 지붕(1호가 만듦, 라우터에 이미 연결 예정): src/layouts/TenantRoot.tsx
+  - 퇴거 알림을 누르면 /moveout 으로 보내는 처리와, 앱을 열 때 알림 예약을 다시 맞추는 처리가 들어 있음
+  - 라우트 합치기: 1호 화면은 src/router/tenantLateRoutes.tsx(배열 tenantLateRoutes), 2호 화면은 src/router/tenantEarlyRoutes.tsx 로
+    나눠 두면 tenantRoutes.tsx 에서 둘을 이어 붙임(상세는 단톡방 안내 참고)
+
+시험 도구: src/test/render.tsx 의 renderAt(<화면/>, { path, route }) — 쿼리·라우터 포함. 설정은 vitest.config.ts(jsdom)

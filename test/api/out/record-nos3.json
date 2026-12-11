@@ -1,0 +1,1554 @@
+[
+ {
+  "tc": "TC-43",
+  "name": "위조 토큰(expired) 거절",
+  "status": "PASS",
+  "expect": "401 UNAUTHENTICATED",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "위조 토큰(tampered) 거절",
+  "status": "PASS",
+  "expect": "401 UNAUTHENTICATED",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "위조 토큰(alg_none) 거절",
+  "status": "PASS",
+  "expect": "401 UNAUTHENTICATED",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "위조 토큰(wrong_key) 거절",
+  "status": "PASS",
+  "expect": "401 UNAUTHENTICATED",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "위조 토큰(no_exp) 거절",
+  "status": "PASS",
+  "expect": "401 UNAUTHENTICATED",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "위조 토큰(garbage) 거절",
+  "status": "PASS",
+  "expect": "401 UNAUTHENTICATED",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "서명은 맞지만 회원 표에 없는 번호의 토큰(관찰)",
+  "status": "관찰",
+  "expect": "계약 정의 없음. 서명 키 없이는 만들 수 없어 위험은 낮음",
+  "evidence": "200 목록 {\"records\":[]}",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "토큰 없음 401(모아 보기)",
+  "status": "PASS",
+  "expect": "401 UNAUTHENTICATED+traceId",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "Basic 인증 헤더 거절",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "Bearer 값 없음 거절",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "쿼리 문자열 토큰 거절",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "bj_session 쿠키로 인증(계약: 쿠키 인증 허용)",
+  "status": "PASS",
+  "expect": "200",
+  "evidence": "200",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "엉터리 쿠키 거절",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "인증 없음 401: GET /me/records",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "인증 없음 401: GET /records/{rec}/progress",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "인증 없음 401: POST /records",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "인증 없음 401: GET /records/{rec}/landlord-status",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "인증 없음 401: POST /records/{rec}/confirm",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "공통",
+  "name": "없는 경로 404 응답이 공통 오류 모양(code·traceId)",
+  "status": "PASS",
+  "expect": "ErrorResponse 모양",
+  "evidence": "404 {\"code\":\"RESOURCE_NOT_FOUND\",\"message\":\"찾을 수 없어요\",\"traceId\":\"478fd9637d\"}",
+  "sev": "Low"
+ },
+ {
+  "tc": "공통",
+  "name": "허용 안 된 메서드 405 응답이 공통 오류 모양",
+  "status": "PASS",
+  "expect": "ErrorResponse 모양",
+  "evidence": "405 {\"code\":\"VALIDATION_FAILED\",\"message\":\"요청 방식이나 주소를 확인해 주세요\",\"traceId\":\"8ee59aa7e",
+  "sev": "Low"
+ },
+ {
+  "tc": "공통",
+  "name": "내부 계약 경로(/internal/record-read)가 바깥에서 안 열림",
+  "status": "PASS",
+  "expect": "404(미등록)",
+  "evidence": "404, 404",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-02",
+  "name": "app-login 빈 본문 400",
+  "status": "PASS",
+  "expect": "400 VALIDATION_FAILED",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-02",
+  "name": "개인정보 동의 안 함 → CONSENT_REQUIRED",
+  "status": "PASS",
+  "expect": "400 CONSENT_REQUIRED",
+  "evidence": "400 CONSENT_REQUIRED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-02",
+  "name": "14세 미만 → UNDER_AGE_14",
+  "status": "PASS",
+  "expect": "400 UNDER_AGE_14",
+  "evidence": "400 UNDER_AGE_14",
+  "sev": ""
+ },
+ {
+  "tc": "TC-02",
+  "name": "인가 코드 513자 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-02",
+  "name": "동의 값이 문자열 \"yes\"일 때 400(불리언만 허용해야 함)",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": "Low"
+ },
+ {
+  "tc": "TC-02",
+  "name": "등록되지 않은 redirectUri 400(카카오 호출 전 거절)",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-01",
+  "name": "카카오 로그인 성공(회원 생성·토큰 발급)",
+  "status": "미검증",
+  "expect": "200 + 회원 생성",
+  "evidence": "카카오 크리덴셜 없음. 정상 본문 응답 503 IDP_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-02",
+  "name": "카카오 확인 실패/불가가 401 또는 503으로 정리됨(500 아님)",
+  "status": "PASS",
+  "expect": "401 KAKAO_AUTH_FAILED 또는 503 IDP_UNAVAILABLE",
+  "evidence": "503 IDP_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-02",
+  "name": "app-login JSON 아닌 본문(text/xml) 4xx",
+  "status": "PASS",
+  "expect": "4xx",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "web-callback 모양 틀린 state 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "state에 주소(URL)를 넣어도 열린 이동 없음(400)",
+  "status": "PASS",
+  "expect": "400, Location 없음",
+  "evidence": "400 VALIDATION_FAILED location=None",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-03",
+  "name": "state 링크 자리에 경로 조작 문자 거절",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "1회용 값(nonce) 쿠키 없음 → login=fail로 고정 경로 이동",
+  "status": "PASS",
+  "expect": "302 /l/{링크}?login=fail",
+  "evidence": "302 Location=/l/abcdefghijklmnopqrstuvwxyz012345?login=fail",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "실패 시 bj_session 쿠키를 심지 않음",
+  "status": "PASS",
+  "expect": "bj_session 없음",
+  "evidence": "bj_oauth_nonce=\"\"; expires=Fri, 11 Dec 2026 05:29:37 GMT; HttpOnly; Max-Age=0; Path=/api/auth; SameSite=lax; Secure",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "동의 거부(error=access_denied)는 login=fail",
+  "status": "PASS",
+  "expect": "302 ?login=fail",
+  "evidence": "302 /l/abcdefghijklmnopqrstuvwxyz012345?login=fail",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "nonce 일치 + 카카오 불가 시 login=fail(성공으로 오인 안 함)",
+  "status": "PASS",
+  "expect": "302 ?login=fail, 쿠키 없음",
+  "evidence": "302 /l/abcdefghijklmnopqrstuvwxyz012345?login=fail",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "로그인 성공 후 bj_session 쿠키 속성(HttpOnly·Secure·SameSite=Lax·Path=/api)과 ?login=ok",
+  "status": "미검증",
+  "expect": "쿠키 속성",
+  "evidence": "카카오 크리덴셜 없어 성공 경로 도달 불가",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "code도 error도 없는 콜백",
+  "status": "PASS",
+  "expect": "302 fail 또는 400",
+  "evidence": "302",
+  "sev": ""
+ },
+ {
+  "tc": "TC-24",
+  "name": "모아 보기: 사진 있는 계정은 503(PHOTO_BUCKET 비어 있음, 알려진 이슈 BE-INT-02 현상 유지)",
+  "status": "PASS",
+  "expect": "503 PHOTO_STORE_FAILED(사진 서명 불가)",
+  "evidence": "{'tenant-draft': '503 PHOTO_STORE_FAILED', 'tenant-confirmed': '503 PHOTO_STORE_FAILED', 'tenant-moveout': '503 PHOTO_STORE_FAILED', 'tenant-other': '503 PHOTO_STORE_FAILED', 'tenant-empty': '200', 'tenant-boundary': '503 PHOTO_STORE_FAILED', 'tenant-moving-out': '503 PHOTO_STORE_FAILED'}",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-24",
+  "name": "모아 보기: 기록 없는 계정은 200·0건",
+  "status": "PASS",
+  "expect": "200, 0건",
+  "evidence": "200 count=0",
+  "sev": ""
+ },
+ {
+  "tc": "TC-40",
+  "name": "health: DB UP, 사진 저장소 DOWN이면 503·DOWN 보고",
+  "status": "PASS",
+  "expect": "S3 불가 시 503 status DOWN",
+  "evidence": "503 {\"status\":\"DOWN\",\"checks\":{\"database\":\"UP\",\"photoStore\":\"DOWN\"},\"checkedAt\":\"2026-12-11T14:29:37.312756+09:00\"}",
+  "sev": ""
+ },
+ {
+  "tc": "TC-40",
+  "name": "health: DB·S3 모두 UP일 때 200",
+  "status": "미검증",
+  "expect": "200 UP",
+  "evidence": "S3 없음. DB는 UP, 사진 저장소 DOWN만 확인",
+  "sev": ""
+ },
+ {
+  "tc": "TC-40",
+  "name": "알림(Slack) 실패가 응답에 영향 없음",
+  "status": "미검증",
+  "expect": "영향 없음",
+  "evidence": "MESSENGER_WEBHOOK_URL 비어 있어 전송 경로 미실행",
+  "sev": ""
+ },
+ {
+  "tc": "TC-40",
+  "name": "health는 로그인 검사 없음(엉터리 토큰이어도 응답)",
+  "status": "PASS",
+  "expect": "200/503",
+  "evidence": "503",
+  "sev": ""
+ },
+ {
+  "tc": "TC-40",
+  "name": "health 응답에 비밀·내부 주소 없음",
+  "status": "PASS",
+  "expect": "민감 정보 없음",
+  "evidence": "{\"status\":\"DOWN\",\"checks\":{\"database\":\"UP\",\"photoStore\":\"DOWN\"},\"checkedAt\":\"2026-12-11T14:29:37.324",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "집 정보 저장 201, 알림 날짜 3개",
+  "status": "PASS",
+  "expect": "201 + 알림 날짜 3개",
+  "evidence": "201 {\"recordId\":\"5de35ef3-bf47-48d4-8fbc-e350f672ac79\",\"moveOutAlertDates\":[\"2027-11-10\",\"2027-11-26\",\"2027-12-10\"]}",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "같은 계정이 확정 전 기록을 한 번 더 만들 때 동작(관찰: 중복 초안 허용 여부)",
+  "status": "관찰",
+  "expect": "계약상 정의 없음",
+  "evidence": "201(두 번째 초안 생성 허용)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "집 정보 거절: 주소 없음",
+  "status": "PASS",
+  "expect": "400 VALIDATION_FAILED",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "집 정보 거절: 주소 빈 문자열",
+  "status": "PASS",
+  "expect": "400 VALIDATION_FAILED",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "집 정보 거절: 주소 201자",
+  "status": "PASS",
+  "expect": "400 VALIDATION_FAILED",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "집 정보 거절: 동·호수 51자",
+  "status": "PASS",
+  "expect": "400 VALIDATION_FAILED",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "집 정보 거절: 동·호수 칸 없음",
+  "status": "PASS",
+  "expect": "400 VALIDATION_FAILED",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "집 정보 거절: 입주일 형식 오류",
+  "status": "PASS",
+  "expect": "400 VALIDATION_FAILED",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "집 정보 거절: 입주일 없음",
+  "status": "PASS",
+  "expect": "400 VALIDATION_FAILED",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "집 정보 거절: 입주일 존재하지 않는 날짜",
+  "status": "PASS",
+  "expect": "400 VALIDATION_FAILED",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "집 정보 거절: 퇴거일 형식 오류",
+  "status": "PASS",
+  "expect": "400 VALIDATION_FAILED",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "집 정보 거절: 주소가 숫자",
+  "status": "PASS",
+  "expect": "400 VALIDATION_FAILED",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "집 정보 거절: 주소가 null",
+  "status": "PASS",
+  "expect": "400 VALIDATION_FAILED",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "경계값 주소 200자·동호수 50자 허용",
+  "status": "PASS",
+  "expect": "201",
+  "evidence": "201",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "동·호수 빈 문자열 허용(BE-INT-01 수정분)",
+  "status": "PASS",
+  "expect": "201",
+  "evidence": "201",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "퇴거 예정일이 입주일보다 이른 값 거절",
+  "status": "PASS",
+  "expect": "400/422(논리 오류 거절)",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-04",
+  "name": "비상식적 입주일(1900-01-01) 거절",
+  "status": "FAIL",
+  "expect": "400/422",
+  "evidence": "201",
+  "sev": "Low"
+ },
+ {
+  "tc": "TC-04",
+  "name": "비상식적 입주일(9999-12-31) 거절 또는 오류 없이 처리(500 아님)",
+  "status": "PASS",
+  "expect": "500 아님",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "주소에 스크립트·SQL 문자가 있어도 안전하게 저장(500 아님)",
+  "status": "PASS",
+  "expect": "201(문자열로만 저장)",
+  "evidence": "201",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "깨진 JSON 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "JSON 배열 본문 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "폼 본문 400",
+  "status": "PASS",
+  "expect": "400/415",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-04",
+  "name": "본문에 계정 번호 끼워 넣어도 무시(기록 주인은 토큰 회원)",
+  "status": "PASS",
+  "expect": "201, 남의 계정에 안 생김",
+  "evidence": "201",
+  "sev": ""
+ },
+ {
+  "tc": "TC-25",
+  "name": "퇴거 알림 날짜(퇴거 예정일 2027-12-10): 한 달 전·14일 전·당일",
+  "status": "PASS",
+  "expect": "['2027-11-10', '2027-11-26', '2027-12-10']",
+  "evidence": "['2027-11-10', '2027-11-26', '2027-12-10']",
+  "sev": ""
+ },
+ {
+  "tc": "TC-25",
+  "name": "퇴거 알림 날짜(퇴거 예정일 2027-03-31): 한 달 전·14일 전·당일",
+  "status": "PASS",
+  "expect": "['2027-02-28', '2027-03-17', '2027-03-31']",
+  "evidence": "['2027-02-28', '2027-03-17', '2027-03-31']",
+  "sev": ""
+ },
+ {
+  "tc": "TC-25",
+  "name": "퇴거 알림 날짜(퇴거 예정일 2028-03-31): 한 달 전·14일 전·당일",
+  "status": "PASS",
+  "expect": "['2028-02-29', '2028-03-17', '2028-03-31']",
+  "evidence": "['2028-02-29', '2028-03-17', '2028-03-31']",
+  "sev": ""
+ },
+ {
+  "tc": "TC-25",
+  "name": "퇴거 예정일 없이 저장하면 알림 날짜 없음",
+  "status": "PASS",
+  "expect": "빈 목록",
+  "evidence": "201 []",
+  "sev": ""
+ },
+ {
+  "tc": "TC-06",
+  "name": "주방 해당 없음 허용",
+  "status": "PASS",
+  "expect": "200",
+  "evidence": "200",
+  "sev": ""
+ },
+ {
+  "tc": "TC-06",
+  "name": "ENTRANCE 해당 없음 거절",
+  "status": "PASS",
+  "expect": "422 SPACE_STATUS_NOT_ALLOWED",
+  "evidence": "422 SPACE_STATUS_NOT_ALLOWED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-06",
+  "name": "ROOM 해당 없음 거절",
+  "status": "PASS",
+  "expect": "422 SPACE_STATUS_NOT_ALLOWED",
+  "evidence": "422 SPACE_STATUS_NOT_ALLOWED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-06",
+  "name": "BATHROOM 해당 없음 거절",
+  "status": "PASS",
+  "expect": "422 SPACE_STATUS_NOT_ALLOWED",
+  "evidence": "422 SPACE_STATUS_NOT_ALLOWED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-06",
+  "name": "선택 공간(붙박이장) 해당 없음 허용",
+  "status": "PASS",
+  "expect": "200",
+  "evidence": "200",
+  "sev": ""
+ },
+ {
+  "tc": "TC-06",
+  "name": "방 흠 있음 200",
+  "status": "PASS",
+  "expect": "200",
+  "evidence": "200",
+  "sev": ""
+ },
+ {
+  "tc": "TC-06",
+  "name": "공간 상태 잘못된 값 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-06",
+  "name": "없는 공간 코드 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-06",
+  "name": "소문자 공간 코드 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-06",
+  "name": "잘못된 phase 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-06",
+  "name": "phase 누락 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-26",
+  "name": "입주 확정 전 기록에 퇴거(MOVE_OUT) 시점 공간 상태 지정(관찰: 계약에 정의 없음)",
+  "status": "관찰",
+  "expect": "계약에 정의 없음",
+  "evidence": "200",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "남의 기록 공간 상태 바꾸기 403",
+  "status": "PASS",
+  "expect": "403 FORBIDDEN_NOT_OWNER",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "없는 기록 공간 상태 바꾸기 → 404(계약 응답 목록에 404 없음, 다른 API는 404)",
+  "status": "FAIL",
+  "expect": "404 RESOURCE_NOT_FOUND(다른 API와 같게)",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Low"
+ },
+ {
+  "tc": "TC-20",
+  "name": "확정된 기록 공간 상태 바꾸기 409 RECORD_LOCKED",
+  "status": "PASS",
+  "expect": "409 RECORD_LOCKED",
+  "evidence": "409 RECORD_LOCKED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "검사 순서(관찰): 남의 기록 + 올바른 본문 → 403(401→400→404→403→409→422 순서 중 403 단계 확인)",
+  "status": "관찰",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "recordId UUID 아님 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-07",
+  "name": "사진 올리기 201(원본·썸네일 저장)",
+  "status": "미검증",
+  "expect": "201 — S3 없으면 503 PHOTO_STORE_FAILED",
+  "evidence": "503 PHOTO_STORE_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-07",
+  "name": "S3 불가 시 503 PHOTO_STORE_FAILED(500 아님)",
+  "status": "PASS",
+  "expect": "503 PHOTO_STORE_FAILED",
+  "evidence": "503 PHOTO_STORE_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-07",
+  "name": "저장 실패한 올리기가 DB에 사진 줄을 남기지 않음(롤백) — 관찰",
+  "status": "PASS",
+  "expect": "변화 0 기대(재시도 때 같은 번호 재사용 가능해야 함)",
+  "evidence": "photo 줄 62 → 62",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-10",
+  "name": "로그인 없이 올리기 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-10",
+  "name": "텍스트 파일 올리기 415 UNSUPPORTED_FILE_TYPE",
+  "status": "PASS",
+  "expect": "415",
+  "evidence": "415 UNSUPPORTED_FILE_TYPE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-10",
+  "name": "확장자·MIME만 jpg인 가짜 파일 415(내용 검사)",
+  "status": "PASS",
+  "expect": "415",
+  "evidence": "415 UNSUPPORTED_FILE_TYPE",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-10",
+  "name": "실행 파일 415",
+  "status": "PASS",
+  "expect": "415",
+  "evidence": "415 UNSUPPORTED_FILE_TYPE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-10",
+  "name": "0바이트 파일 거절(415/400/422, 500 아님)",
+  "status": "PASS",
+  "expect": "4xx",
+  "evidence": "415 UNSUPPORTED_FILE_TYPE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-10",
+  "name": "SVG(스크립트 가능) 415",
+  "status": "PASS",
+  "expect": "415",
+  "evidence": "415 UNSUPPORTED_FILE_TYPE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-09",
+  "name": "위치값(GPS) 든 파일 422 PHOTO_HAS_LOCATION",
+  "status": "PASS",
+  "expect": "422 PHOTO_HAS_LOCATION",
+  "evidence": "422 PHOTO_HAS_LOCATION",
+  "sev": ""
+ },
+ {
+  "tc": "TC-09",
+  "name": "위치값 든 파일 저장 0건",
+  "status": "PASS",
+  "expect": "변화 0",
+  "evidence": "photo 줄 62 (이전 62)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-10",
+  "name": "과대 파일(11MB) 거절 또는 처리(500 아님)",
+  "status": "PASS",
+  "expect": "413/415/422 등 4xx. 계약에 상한 명시 없음",
+  "evidence": "503 PHOTO_STORE_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-12",
+  "name": "clientHash 형식 오류 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-12",
+  "name": "clientHash 누락 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-11",
+  "name": "photoNo UUID 아님 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-07",
+  "name": "공간 코드 오류 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-07",
+  "name": "shotType 오류 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-26",
+  "name": "확정 전 기록에 MOVE_OUT 사진 올리기 거절(검사 순서상 저장소 오류에 가려짐)",
+  "status": "미검증",
+  "expect": "409/422 — 503이면 검사가 저장소 쓰기 뒤에 있거나 없음",
+  "evidence": "503 PHOTO_STORE_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-06",
+  "name": "방에 해당 없음 사진 422 SPACE_STATUS_NOT_ALLOWED",
+  "status": "PASS",
+  "expect": "422",
+  "evidence": "422 SPACE_STATUS_NOT_ALLOWED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-07",
+  "name": "capturedAt 형식 오류 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "남의 기록에 사진 올리기 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "없는 기록에 올리기 404(계약 응답 목록에 404 있음)",
+  "status": "FAIL",
+  "expect": "404",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Low"
+ },
+ {
+  "tc": "TC-20",
+  "name": "확정된 기록에 사진 올리기 409 RECORD_LOCKED",
+  "status": "PASS",
+  "expect": "409 RECORD_LOCKED",
+  "evidence": "409 RECORD_LOCKED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-08",
+  "name": "한 공간 6번째 사진 409 SPACE_PHOTO_LIMIT_EXCEEDED(저장소 쓰기 전에 판단되는지)",
+  "status": "PASS",
+  "expect": "409. 한도 검사가 S3 쓰기 뒤에 있으면 503이 먼저 나옴",
+  "evidence": "409 SPACE_PHOTO_LIMIT_EXCEEDED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-08",
+  "name": "동시 3건 경쟁 시 5장 유지",
+  "status": "미검증",
+  "expect": "5장",
+  "evidence": "S3 없이 올리기 성공 경로 불가",
+  "sev": ""
+ },
+ {
+  "tc": "TC-11",
+  "name": "같은 photoNo 재시도 1장 처리",
+  "status": "미검증",
+  "expect": "1장",
+  "evidence": "올리기 성공 경로 불가(S3)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-12",
+  "name": "지문값 일치·불일치 처리(올리기 경로)",
+  "status": "미검증",
+  "expect": "MATCH만 셈",
+  "evidence": "올리기 성공 경로 불가(S3). 시드 R-01 조회로만 확인(아래 진행판)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-13",
+  "name": "상세 기록 글 100자 허용",
+  "status": "PASS",
+  "expect": "200",
+  "evidence": "200",
+  "sev": ""
+ },
+ {
+  "tc": "TC-13",
+  "name": "상세 기록 글 101자 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-13",
+  "name": "이름표 잘못된 값 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-48",
+  "name": "이름표·글 null로 지우기 200",
+  "status": "PASS",
+  "expect": "200",
+  "evidence": "200",
+  "sev": ""
+ },
+ {
+  "tc": "TC-13",
+  "name": "한글 100자 허용(글자 수 기준)",
+  "status": "PASS",
+  "expect": "200",
+  "evidence": "200",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "남의 사진 상세 기록 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "없는 사진 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 RESOURCE_NOT_FOUND",
+  "sev": ""
+ },
+ {
+  "tc": "TC-13",
+  "name": "확정된 기록의 사진 상세 기록 409 RECORD_LOCKED",
+  "status": "PASS",
+  "expect": "409",
+  "evidence": "409 RECORD_LOCKED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-13",
+  "name": "photoNo UUID 아님 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-13",
+  "name": "상세 기록 본문 Content-Type 잘못 4xx",
+  "status": "PASS",
+  "expect": "4xx",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-13",
+  "name": "상세 기록 로그인 없음 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-20",
+  "name": "확정된 기록의 사진 지우기 409 RECORD_LOCKED",
+  "status": "PASS",
+  "expect": "409",
+  "evidence": "409 RECORD_LOCKED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "남의 사진 지우기 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "로그인 없이 사진 지우기 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "없는 사진 지우기 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 RESOURCE_NOT_FOUND",
+  "sev": ""
+ },
+ {
+  "tc": "TC-48",
+  "name": "확정 전 내 사진 지우기 204",
+  "status": "PASS",
+  "expect": "204",
+  "evidence": "204",
+  "sev": ""
+ },
+ {
+  "tc": "TC-48",
+  "name": "이미 지운 사진 다시 지우기(404 또는 204 멱등, 500 아님)",
+  "status": "PASS",
+  "expect": "404/204",
+  "evidence": "204",
+  "sev": ""
+ },
+ {
+  "tc": "TC-48",
+  "name": "지운 사진이 DB에서 '지움' 표시로 남고 줄은 보존",
+  "status": "PASS",
+  "expect": "deleted=true 줄 보존",
+  "evidence": "t",
+  "sev": ""
+ },
+ {
+  "tc": "TC-48",
+  "name": "DELETE에 본문을 붙여도 처리(500 아님)",
+  "status": "PASS",
+  "expect": "<500",
+  "evidence": "204",
+  "sev": ""
+ },
+ {
+  "tc": "TC-14",
+  "name": "R-01 진행판: 사진 서명이 필요해 503(알려진 이슈 BE-INT-02)",
+  "status": "PASS",
+  "expect": "503 PHOTO_STORE_FAILED(설정 비었을 때)",
+  "evidence": "503 PHOTO_STORE_FAILED",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-43",
+  "name": "남의 기록 진행판 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "없는 기록 진행판 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 RESOURCE_NOT_FOUND",
+  "sev": ""
+ },
+ {
+  "tc": "TC-14",
+  "name": "phase 쿼리 잘못된 값 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-14",
+  "name": "진행판 로그인 없음 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-16",
+  "name": "R-01 최종확인 canConfirm=false·빠진 곳 BATHROOM",
+  "status": "PASS",
+  "expect": "200 canConfirm=false",
+  "evidence": "200 {\"recordId\":\"00000000-0000-4000-8000-000000000201\",\"requiredFilledCount\":3,\"missingRequired\":[\"BATHROOM\"],\"photoCount\":8,\"defectCount\":3,\"notApplicableSpaces\":[\"KITCHEN\",\"CLOSET\"],\"additionDeadline\":\"2026-12-18T00:00:00+09:00\",\"additionAvailableAfterConfirm\":t",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "남의 기록 최종확인 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-18",
+  "name": "확정에 Idempotency-Key 없음 400 IDEMPOTENCY_KEY_REQUIRED",
+  "status": "PASS",
+  "expect": "400 IDEMPOTENCY_KEY_REQUIRED",
+  "evidence": "400 IDEMPOTENCY_KEY_REQUIRED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-18",
+  "name": "Idempotency-Key UUID 아님 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-19",
+  "name": "필수 공간 미충족 확정 422 CONFIRM_REQUIREMENTS_UNMET",
+  "status": "PASS",
+  "expect": "422 CONFIRM_REQUIREMENTS_UNMET(S3 파일 확인 전에 판단돼야 함)",
+  "evidence": "422 CONFIRM_REQUIREMENTS_UNMET",
+  "sev": ""
+ },
+ {
+  "tc": "TC-19",
+  "name": "미충족 확정 뒤 아무것도 안 바뀜(확정 줄 수 7 유지)",
+  "status": "PASS",
+  "expect": "7",
+  "evidence": "7",
+  "sev": ""
+ },
+ {
+  "tc": "TC-17",
+  "name": "phase 잘못된 값 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "남의 기록 확정 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "없는 기록 확정 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 RESOURCE_NOT_FOUND",
+  "sev": ""
+ },
+ {
+  "tc": "TC-20",
+  "name": "이미 확정된 기록 다른 키로 확정 → 409 RECORD_LOCKED 또는 같은 결과(1건 유지)",
+  "status": "PASS",
+  "expect": "409 또는 200, 확정 줄 1건",
+  "evidence": "200 확정줄=1",
+  "sev": ""
+ },
+ {
+  "tc": "TC-27",
+  "name": "퇴거 확정: 필수 4곳 미충족 422(저장소 확인 전에 판단)",
+  "status": "PASS",
+  "expect": "422 CONFIRM_REQUIREMENTS_UNMET",
+  "evidence": "422 CONFIRM_REQUIREMENTS_UNMET",
+  "sev": ""
+ },
+ {
+  "tc": "TC-27",
+  "name": "이미 퇴거 확정된 R-03 다시 확정 거절/같은 결과",
+  "status": "PASS",
+  "expect": "409 RECORD_LOCKED 또는 200",
+  "evidence": "200",
+  "sev": ""
+ },
+ {
+  "tc": "TC-17",
+  "name": "입주 확정 성공(잠금·지문값 목록)",
+  "status": "미검증",
+  "expect": "200",
+  "evidence": "확정은 S3 파일 확인을 거쳐 성공 경로 도달 불가",
+  "sev": ""
+ },
+ {
+  "tc": "TC-18",
+  "name": "같은 키 확정 재시도 같은 결과·다른 키 동시 확정 1건",
+  "status": "미검증",
+  "expect": "",
+  "evidence": "성공 경로 도달 불가(S3)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-21",
+  "name": "올리기와 확정 동시 요청",
+  "status": "미검증",
+  "expect": "",
+  "evidence": "성공 경로 도달 불가(S3)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-48",
+  "name": "퇴거 예정일 변경 200, 알림 날짜 재계산",
+  "status": "PASS",
+  "expect": "200",
+  "evidence": "200 {\"recordId\":\"00000000-0000-4000-8000-000000000204\",\"moveOutDate\":\"2027-06-30\",\"moveOutAlertDates\":[\"2027-05-30\",\"2027-06-16\",\"2027-06-30\"]}",
+  "sev": ""
+ },
+ {
+  "tc": "TC-48",
+  "name": "날짜 형식 오류 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-48",
+  "name": "날짜 누락 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-48",
+  "name": "입주일보다 빠른 퇴거 예정일 거절(422)",
+  "status": "PASS",
+  "expect": "400/422",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-43",
+  "name": "남의 기록 퇴거 예정일 변경 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "없는 기록 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 RESOURCE_NOT_FOUND",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "로그인 없음 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-48",
+  "name": "퇴거 확정 뒤에도 퇴거 예정일 변경 허용(계약: 확정 뒤에도 가능)",
+  "status": "PASS",
+  "expect": "200",
+  "evidence": "200",
+  "sev": ""
+ },
+ {
+  "tc": "TC-23",
+  "name": "8일째 닫힌 R-07 추가 기록 422 ADDITION_PERIOD_ENDED",
+  "status": "PASS",
+  "expect": "422 ADDITION_PERIOD_ENDED",
+  "evidence": "422 ADDITION_PERIOD_ENDED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-22",
+  "name": "사진 0장 추가 기록 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-22",
+  "name": "추가 기록 글 101자 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-22",
+  "name": "늦게 올림 사유 101자 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-22",
+  "name": "추가 기록 Idempotency-Key 없음 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 IDEMPOTENCY_KEY_REQUIRED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "남의 기록 추가 기록 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "없는 기록 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 RESOURCE_NOT_FOUND",
+  "sev": ""
+ },
+ {
+  "tc": "TC-22",
+  "name": "입주 확정 전 기록에 추가 기록 거절(409/422)",
+  "status": "PASS",
+  "expect": "409/422",
+  "evidence": "409 RECORD_NOT_CONFIRMED",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-22",
+  "name": "존재하지 않는 사진 번호로 추가 기록 → 4xx(500 아님)",
+  "status": "PASS",
+  "expect": "404/422",
+  "evidence": "422 CONFIRM_REQUIREMENTS_UNMET",
+  "sev": ""
+ },
+ {
+  "tc": "TC-22",
+  "name": "이미 입주로 잠긴 사진을 추가 기록에 묶기 거절",
+  "status": "PASS",
+  "expect": "4xx",
+  "evidence": "422 CONFIRM_REQUIREMENTS_UNMET",
+  "sev": ""
+ },
+ {
+  "tc": "TC-22",
+  "name": "추가 기록 등록 201(글 100자 경계)",
+  "status": "PASS",
+  "expect": "201",
+  "evidence": "201 {\"additionId\":\"47951e7d-8503-4abe-bdb4-d2b2c60a5fa4\",\"recordId\":\"00000000-0000-4000-8000-000000000202\",\"dayN\":6,\"registeredAt\":\"2026-12-11T14:29:38.766090+09:00",
+  "sev": ""
+ },
+ {
+  "tc": "TC-22",
+  "name": "같은 Idempotency-Key 재시도: 같은 결과(replayed)·추가 기록 1건만 늘어남",
+  "status": "PASS",
+  "expect": "200 replayed=true, 줄 수 불변",
+  "evidence": "200 replayed=True 줄수=3→3",
+  "sev": ""
+ },
+ {
+  "tc": "TC-22",
+  "name": "같은 키 + 다른 본문 422 IDEMPOTENCY_KEY_REUSED",
+  "status": "PASS",
+  "expect": "422 IDEMPOTENCY_KEY_REUSED",
+  "evidence": "422 IDEMPOTENCY_KEY_REUSED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-22",
+  "name": "이미 추가 기록에 묶인 사진을 새 키로 또 묶기 거절(중복 방지)",
+  "status": "PASS",
+  "expect": "409/422",
+  "evidence": "422 CONFIRM_REQUIREMENTS_UNMET",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-43",
+  "name": "다른 기록의 사진 번호를 내 추가 기록에 끼워 넣기 거절",
+  "status": "PASS",
+  "expect": "4xx(실제 묶이면 Critical)",
+  "evidence": "422 CONFIRM_REQUIREMENTS_UNMET",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "끼워 넣기 후 R-02 추가 사진 소속이 바뀌지 않음",
+  "status": "PASS",
+  "expect": "00000000-0000-4000-8000-000000000202",
+  "evidence": "00000000-0000-4000-8000-000000000202",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-22",
+  "name": "추가 기록 후 핵심 지표(처음 확정 입주 6) 그대로",
+  "status": "PASS",
+  "expect": "6",
+  "evidence": "6",
+  "sev": ""
+ },
+ {
+  "tc": "TC-22",
+  "name": "사진 번호 UUID 아님 → 4xx(500 아님)",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "422 CONFIRM_REQUIREMENTS_UNMET",
+  "sev": ""
+ },
+ {
+  "tc": "TC-22",
+  "name": "같은 사진 번호 5번 중복 보내기 4xx(500 아님)",
+  "status": "PASS",
+  "expect": "4xx",
+  "evidence": "422 CONFIRM_REQUIREMENTS_UNMET",
+  "sev": ""
+ },
+ {
+  "tc": "TC-24",
+  "name": "원본 읽기 주소 주인 200(기한 600초, 서명 주소)",
+  "status": "PASS",
+  "expect": "200(서명 가능 모드) / 503(설정 없음)",
+  "evidence": "503 PHOTO_STORE_FAILED {\"code\":\"PHOTO_STORE_FAILED\",\"message\":\"잠시 뒤 다시 시도해 주세요\",\"traceId\":\"7c96fcaa07\"}",
+  "sev": ""
+ },
+ {
+  "tc": "TC-24",
+  "name": "남의 사진 원본 주소 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-24",
+  "name": "로그인 없이 원본 주소 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-24",
+  "name": "없는 사진 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 RESOURCE_NOT_FOUND",
+  "sev": ""
+ },
+ {
+  "tc": "TC-48",
+  "name": "지운 사진의 원본 주소는 내주지 않음(404 기대)",
+  "status": "PASS",
+  "expect": "404(503이면 서명 불가로 가려짐)",
+  "evidence": "404 RESOURCE_NOT_FOUND",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-24",
+  "name": "photoNo UUID 아님 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-28",
+  "name": "R-03 나란히 비교 200(발코니 입주 짝 없음 포함)",
+  "status": "PASS",
+  "expect": "200(서명 가능) / 503(설정 없음)",
+  "evidence": "503 PHOTO_STORE_FAILED",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-28",
+  "name": "퇴거 미확정 R-02 비교 409 MOVE_OUT_NOT_CONFIRMED",
+  "status": "PASS",
+  "expect": "409",
+  "evidence": "409 MOVE_OUT_NOT_CONFIRMED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "남의 기록 비교 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "없는 기록 비교 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 RESOURCE_NOT_FOUND",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "로그인 없이 비교 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ }
+]

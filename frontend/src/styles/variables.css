@@ -1,0 +1,55 @@
+/* 방증 디자인 토큰. 값은 docs/plan/design/uiux/prototype-v2-fixed/app.css 의 :root 와
+   landlord-web/site/tokens.css 에서 그대로 옮김 (색 기준은 프로토타입 남색, dev-plan A-13) */
+:root {
+  /* 색 */
+  --primary: #1d3a6e;
+  --primary-press: #142a52;
+  --primary-soft: #edf2fa;
+  --ink: #111a2b;
+  --ink-2: #4a5568;
+  --ink-3: #687387;
+  --line: #dde3eb;
+  --line-strong: #8a95a5;
+  --bg: #ffffff;
+  --bg-sub: #f4f6f9;
+  --success: #1e7a4c;
+  --success-soft: #e7f4ec;
+  --warn: #8a5a00;
+  --warn-soft: #fff4d9;
+  --danger: #b3261e;
+  --danger-soft: #fdecea;
+  --add: #3a3fa8;
+  --add-soft: #eef0ff;
+  --add-line: #9ea3e0;
+  --kakao: #fee500;
+  --kakao-ink: #191600;
+
+  /* 여백 (landlord-web/site/tokens.css) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 32px;
+
+  /* 모서리·그림자 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --shadow-card: 0 1px 2px rgba(17, 26, 43, 0.06), 0 2px 8px rgba(17, 26, 43, 0.04);
+
+  /* 글꼴과 글자 크기 (app.css 의 .h1 .h2 .h3 .body .small .tiny) */
+  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui,
+    sans-serif;
+  --font-size-h1: 26px;
+  --font-size-h2: 20px;
+  --font-size-h3: 16px;
+  --font-size-body: 15px;
+  --font-size-small: 13px;
+  --font-size-tiny: 12px;
+  --line-height-body: 1.6;
+
+  /* 누르는 칸 최소 크기 (NFR-06: 44px) */
+  --tap-min: 44px;
+}

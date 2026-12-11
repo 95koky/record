@@ -1014,7 +1014,7 @@ components:
     # ---------- LandlordAccess ----------
     LinkLandingResponse:
       type: object
-      description: 로그인 전 첫 화면 6줄 내용(집 사진·기록 내용 없음)
+      description: 로그인 전 첫 화면 6줄 내용(집 사진·기록 내용 없음). 줄 순서는 senderLabel+maskedAddress(①) -> meaningNotice(②) -> landlordNotice(③) -> bindingNotice(④) -> loginGuide(⑤) -> 로그인 버튼(⑥)
       required: [senderLabel, maskedAddress, meaningNotice, bindingNotice, landlordNotice, loginGuide]
       properties:
         senderLabel:
@@ -1026,19 +1026,20 @@ components:
           example: 서울시 관악구 봉천로 123 ***동 ***호
         meaningNotice:
           type: string
-          description: 뜻 안내(입주 때 집 상태 기록이며 확인은 내용 동의가 아님)
-          example: 입주 때 집 상태를 남긴 기록이에요. "받아 보았어요"는 내용에 동의한다는 뜻이 아니에요
-        bindingNotice:
-          type: string
-          description: 계정 묶임 알림
-          example: 처음 로그인한 카카오 계정 1개로만 볼 수 있어요
+          description: "②줄: 같이 봐 두는 이유(PRD FR-17 확정 문구)"
+          example: 입주 날 집 상태를 같이 봐 두면, 퇴거 때 같은 사진을 보고 이야기할 수 있어요
         landlordNotice:
           type: string
-          description: 임대인용 고지 문안(수집 항목·목적)
-          example: 열람 시각과 카카오 계정 구분 번호만 남겨요
+          description: "③줄: 확인 버튼의 뜻(받아 보았다는 뜻이며 내용 동의가 아님, PRD FR-17 확정 문구)"
+          example: 확인 버튼은 받아 보았다는 뜻이에요. 내용에 동의한다는 뜻이 아니에요
+        bindingNotice:
+          type: string
+          description: "④줄: 계정 묶임 안내와 보낸 사람 확인 방법(작은 글 부분 포함, PRD FR-17 확정 문구)"
+          example: "이 기록은 처음 로그인한 카카오 계정 1개에서만 열려요. 기록을 받으실 분의 계정으로 로그인해 주세요. 보내신 분은 앱의 '집주인 화면으로 보기'에서 확인할 수 있어요"
         loginGuide:
           type: string
-          example: 카카오로 로그인하면 기록을 볼 수 있어요
+          description: "⑤줄: 카카오 계정 기준 안내(실제 집주인인지 확인하지 않음, 문구는 임대인 웹 프로토타입 README 3장 기준)"
+          example: 로그인은 카카오 계정 기준이며, 방증은 실제 집주인인지 확인하지 않아요
     LoginStartResponse:
       type: object
       required: [authorizeUrl]

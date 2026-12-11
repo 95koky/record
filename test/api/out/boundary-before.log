@@ -1,0 +1,2 @@
+[PASS] TC-23 마감 1초 전(7일째 23:59:59 KST) R-06 추가 기록은 기간 검사를 통과 | 기대: ADDITION_PERIOD_ENDED 아님(사진 번호가 없어 다른 422) | 실제: 422 CONFIRM_REQUIREMENTS_UNMET additionOpen=True
+[PASS] TC-23 마감 1초 전 모아 보기 additionOpen=true | 기대: true | 실제: additionOpen=True

@@ -1,0 +1,52 @@
+    [project]
+    name = "delivery-service"
+    version = "0.1.0"
+    description = "방증 전달확인 서비스: 공유 링크·보냄 기록·임대인 열람·응답·상태 보기"
+    requires-python = ">=3.15"
+    dependencies = [
+        "fastapi>=0.167.0",
+"uvicorn[standard]>=0.56.0",
+"pydantic>=2.14.4",
+"pydantic-settings>=2.16.4",
+"python-multipart>=0.0.34",
+"sqlalchemy>=2.1.10",
+"alembic>=1.20.1",
+"psycopg[binary]>=3.3.10",
+"PyJWT>=2.15.1",
+"boto3>=1.44.23",
+    ]
+
+    [project.optional-dependencies]
+    dev = [
+        "pytest>=9.2.0",
+        "httpx>=0.29.0",
+        "mypy>=2.4.1",
+        "ruff>=0.17.7",
+    ]
+
+    [build-system]
+    requires = ["setuptools>=61"]
+    build-backend = "setuptools.build_meta"
+
+    [tool.setuptools.packages.find]
+    include = ["app*"]
+
+    [tool.pytest.ini_options]
+    testpaths = ["tests"]
+    pythonpath = ["."]
+    markers = ["db: 실제 PostgreSQL(dlv_app 계정)에 연결하는 시험. DLV_DB_DSN이 없으면 건너뜀"]
+
+    [tool.ruff]
+    line-length = 120
+
+    [tool.ruff.lint]
+    select = ["E", "F", "I", "D1"]
+    ignore = ["D105", "D107"]
+
+    [tool.ruff.lint.per-file-ignores]
+    "tests/*" = ["D101", "D102", "D103"]
+
+    [tool.mypy]
+    files = ["app"]
+    plugins = ["pydantic.mypy"]
+    ignore_missing_imports = true

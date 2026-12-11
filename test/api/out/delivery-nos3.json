@@ -1,0 +1,1266 @@
+[
+ {
+  "tc": "TC-29",
+  "name": "공유 링크 가져오기 200·메시지 초안",
+  "status": "PASS",
+  "expect": "200 + messageDraft",
+  "evidence": "200 흠 5건",
+  "sev": ""
+ },
+ {
+  "tc": "TC-29",
+  "name": "같은 기록 재호출 시 같은 링크",
+  "status": "PASS",
+  "expect": "같은 링크",
+  "evidence": "같은 링크=True",
+  "sev": ""
+ },
+ {
+  "tc": "TC-29",
+  "name": "링크 값 길이 32자 이상·URL 안전 문자만",
+  "status": "PASS",
+  "expect": "[A-Za-z0-9_-]{32,64}",
+  "evidence": "길이 40",
+  "sev": ""
+ },
+ {
+  "tc": "TC-42",
+  "name": "메시지 초안에 법적 증거력 보장·불안 키우는 문구 없음",
+  "status": "PASS",
+  "expect": "금지 문구 0건",
+  "evidence": "새로 입주한 분이 보냈어요. / 서울특별시 가상구 시험로 22 202동 1202호, 2026-12-06 입주 때 집 상태 기록이에요. / 흠 5건: 방 긁힘, 방 얼룩, 욕실 곰팡이, 욕실 곰팡이, 창문 작동 안 됨 / 아래 링크에서 카카오 로그인 후 볼 수 있어요.",
+  "sev": ""
+ },
+ {
+  "tc": "TC-29",
+  "name": "흠 10건 초과 시 '외 n건'",
+  "status": "미검증",
+  "expect": "흠 10건 + 외 n건",
+  "evidence": "시드에 흠 10건 넘는 확정 기록 없음(최대 5건)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-29",
+  "name": "공유 링크 거절: draftKind 없음",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-29",
+  "name": "공유 링크 거절: draftKind 잘못된 값",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-29",
+  "name": "공유 링크 거절: draftKind null",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-49",
+  "name": "2번째 전달 초안(SECOND) 200",
+  "status": "PASS",
+  "expect": "200",
+  "evidence": "200",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "확정 전 기록 링크 만들기 409 RECORD_NOT_CONFIRMED",
+  "status": "PASS",
+  "expect": "409",
+  "evidence": "409 RECORD_NOT_CONFIRMED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-31",
+  "name": "남의 기록 링크 만들기 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "로그인 없이 링크 만들기 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "임대인 계정(주인 아님)이 링크 만들기 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "없는 기록 링크 만들기: 404(계약 응답 목록에는 404 없음) 관찰",
+  "status": "관찰",
+  "expect": "404 또는 403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "recordId UUID 아님 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "Idempotency-Key 없음 400 IDEMPOTENCY_KEY_REQUIRED",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 IDEMPOTENCY_KEY_REQUIRED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "Idempotency-Key UUID 아님 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "보냄 줄 남기기 201",
+  "status": "PASS",
+  "expect": "201 replayed=false",
+  "evidence": "201 replayed=False",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "같은 키 재시도 200 replayed=true·줄 1개만 늘어남",
+  "status": "PASS",
+  "expect": "200 replayed, +1줄",
+  "evidence": "200 줄 2→3",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "같은 키 + 다른 본문 422 IDEMPOTENCY_KEY_REUSED",
+  "status": "PASS",
+  "expect": "422",
+  "evidence": "422 IDEMPOTENCY_KEY_REUSED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "다른 키는 새 줄(+1)",
+  "status": "PASS",
+  "expect": "201",
+  "evidence": "201",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "남의 기록 보냄 남기기 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "로그인 없이 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "없는 기록 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "확정 전 기록 보냄 남기기 거절(계약 목록: 404 LINK_UNAVAILABLE, 링크 만들기는 409)",
+  "status": "PASS",
+  "expect": "404/409",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "보냄 거절: channel 잘못된 값",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "보냄 거절: round 잘못된 값",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "보냄 거절: channel 없음",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "보냄 거절: round 없음",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "보냄 거절: 빈 본문",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "보냄 거절: channel 소문자",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-30",
+  "name": "깨진 JSON 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "로그인 전 열기 200",
+  "status": "PASS",
+  "expect": "200",
+  "evidence": "200",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "로그인 전 응답에 동·호수·집 사진·주소 번호 노출 0건",
+  "status": "PASS",
+  "expect": "가림 문구만",
+  "evidence": "maskedAddress=서울특별시 가상구 시험로 22 ***동 ***호",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "로그인 전 열기가 열람 수를 올리지 않음",
+  "status": "PASS",
+  "expect": "열람 수 불변",
+  "evidence": "4→4",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "로그인 전 열기는 '링크 열림' 단계 줄 +1",
+  "status": "PASS",
+  "expect": "+1",
+  "evidence": "1→2",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "카카오톡 미리보기 봇(kakaotalk-scrap) 접속은 열림 단계로 세지 않음(응답은 200)",
+  "status": "PASS",
+  "expect": "+0(봇 제외)",
+  "evidence": "200 링크열림 1→2(봇 접속 후)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "카카오톡 앱 안 브라우저(사람) 접속은 열림 단계로 셈",
+  "status": "PASS",
+  "expect": "+1",
+  "evidence": "링크열림 3",
+  "sev": ""
+ },
+ {
+  "tc": "TC-31",
+  "name": "모양 맞는 없는 링크 → 404 LINK_UNAVAILABLE",
+  "status": "PASS",
+  "expect": "404 LINK_UNAVAILABLE",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-31",
+  "name": "폐기된 옛 링크(L-04) → 404 LINK_UNAVAILABLE",
+  "status": "PASS",
+  "expect": "404 LINK_UNAVAILABLE",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-31",
+  "name": "없는 링크와 폐기된 링크의 응답 본문이 같음(존재 여부 추측 방지)",
+  "status": "PASS",
+  "expect": "같은 문구",
+  "evidence": "열 수 없는 링크예요 / 열 수 없는 링크예요",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "이상한 링크 값 안전 처리: 짧은 값",
+  "status": "PASS",
+  "expect": "4xx(500 아님)",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "이상한 링크 값 안전 처리: 점 포함",
+  "status": "PASS",
+  "expect": "4xx(500 아님)",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "이상한 링크 값 안전 처리: 65자",
+  "status": "PASS",
+  "expect": "4xx(500 아님)",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "이상한 링크 값 안전 처리: 유니코드",
+  "status": "PASS",
+  "expect": "4xx(500 아님)",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "이상한 링크 값 안전 처리: 공백 포함",
+  "status": "PASS",
+  "expect": "4xx(500 아님)",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "이상한 링크 값 안전 처리: 널 문자",
+  "status": "PASS",
+  "expect": "4xx(500 아님)",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "이상한 링크 값 안전 처리: SQL 문자",
+  "status": "PASS",
+  "expect": "4xx(500 아님)",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "이상한 링크 값 안전 처리: 경로 조작",
+  "status": "PASS",
+  "expect": "4xx(500 아님)",
+  "evidence": "404 RESOURCE_NOT_FOUND",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "이상한 링크 값 안전 처리: 아주 긴 값(4000자)",
+  "status": "PASS",
+  "expect": "4xx(500 아님)",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "이상한 링크 값이 404(LINK_UNAVAILABLE)로 통일되는지 — 400/422면 형식 정보 노출(관찰)",
+  "status": "관찰",
+  "expect": "",
+  "evidence": "404 LINK_UNAVAILABLE, 404 RESOURCE_NOT_FOUND",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "login-start 200 + 카카오 이동 주소에 state={링크}.{1회용값}",
+  "status": "PASS",
+  "expect": "200",
+  "evidence": "200",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "bj_oauth_nonce 쿠키 속성: HttpOnly·Secure·SameSite·Max-Age",
+  "status": "PASS",
+  "expect": "HttpOnly; Secure; SameSite; 만료 있음",
+  "evidence": "bj_oauth_nonce=<NONCE>; HttpOnly; Max-Age=600; Path=/api/auth; SameSite=lax; Secure",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "1회용 값이 요청마다 다름(추측·재사용 방지)",
+  "status": "PASS",
+  "expect": "다름",
+  "evidence": "서로 다름",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "state의 1회용 값이 쿠키 값과 같음",
+  "status": "PASS",
+  "expect": "일치",
+  "evidence": "일치",
+  "sev": ""
+ },
+ {
+  "tc": "TC-03",
+  "name": "콜백이 1회용 값 쿠키를 지울 때 심을 때와 같은 Path(/api/auth)를 씀",
+  "status": "PASS",
+  "expect": "Path 일치(안 맞으면 브라우저가 못 지움)",
+  "evidence": "bj_oauth_nonce=\"\"; HttpOnly; Max-Age=0; Path=/api/auth; SameSite=lax; Secure",
+  "sev": "Low"
+ },
+ {
+  "tc": "TC-32",
+  "name": "없는 링크 login-start 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "login-events LOGIN_FAILED 204·단계 줄 +1",
+  "status": "PASS",
+  "expect": "204, +1",
+  "evidence": "204 0→1",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "login-events LOGIN_CANCELLED 204·단계 줄 +1",
+  "status": "PASS",
+  "expect": "204, +1",
+  "evidence": "204 1→2",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "login-events PHONE_LOGIN_CLICKED 204·단계 줄 +1",
+  "status": "PASS",
+  "expect": "204, +1",
+  "evidence": "204 1→2",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "login-events 거절: LOGIN_COMPLETED(보고 불가 단계)",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "login-events 거절: OTHER_ACCOUNT_ATTEMPT(서버만 남기는 단계)",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "login-events 거절: 잘못된 값",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "login-events 거절: kind 없음",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "없는 링크 login-events 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-32",
+  "name": "로그인 없이 부르는 login-events 반복 호출 제한(관찰: 30회 → 단계 줄 증가분)",
+  "status": "관찰",
+  "expect": "제한 정책은 계약에 없음(Rate Limiting은 개발 범위 항목)",
+  "evidence": "단계 줄 +30 (30회 호출). 호출 제한 없음이면 지표 오염·저장 증가 가능",
+  "sev": ""
+ },
+ {
+  "tc": "TC-33",
+  "name": "로그인 없이 열람 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-33",
+  "name": "위조 토큰(expired)으로 열람 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-33",
+  "name": "위조 토큰(tampered)으로 열람 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-33",
+  "name": "위조 토큰(alg_none)으로 열람 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-33",
+  "name": "위조 토큰(wrong_key)으로 열람 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-33",
+  "name": "위조 토큰(garbage)으로 열람 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-33",
+  "name": "없는 링크 열람 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-31",
+  "name": "폐기된 옛 링크(L-04 옛) 열람 404 — 묶였던 계정이어도 거절",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-33",
+  "name": "묶인 계정(landlord-a) 열람 200·mode=LANDLORD·응답 가능",
+  "status": "FAIL",
+  "expect": "200 LANDLORD",
+  "evidence": "503 DEPENDENCY_UNAVAILABLE mode=None",
+  "sev": ""
+ },
+ {
+  "tc": "TC-33",
+  "name": "열람 수 +1",
+  "status": "FAIL",
+  "expect": "+1",
+  "evidence": "4→4",
+  "sev": ""
+ },
+ {
+  "tc": "TC-45",
+  "name": "열람 응답에 저장소 내부 키·회원 번호·지문값·비밀 이름이 없음",
+  "status": "PASS",
+  "expect": "0건",
+  "evidence": "없음",
+  "sev": ""
+ },
+ {
+  "tc": "TC-33",
+  "name": "열람 응답에 '늦게 올라감' 표시가 없음(임대인에게 숨김 규칙)",
+  "status": "PASS",
+  "expect": "없음",
+  "evidence": "lateUpload 없음",
+  "sev": ""
+ },
+ {
+  "tc": "TC-34",
+  "name": "다른 계정(landlord-b) 열람 403 LINK_BOUND_TO_OTHER_ACCOUNT",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 LINK_BOUND_TO_OTHER_ACCOUNT",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-34",
+  "name": "다른 계정 시도는 기록만 남고 열람 수는 그대로",
+  "status": "FAIL",
+  "expect": "+1 / 불변",
+  "evidence": "시도줄 1→2 열람수 4",
+  "sev": ""
+ },
+ {
+  "tc": "TC-34",
+  "name": "403 본문에 묶인 계정 번호가 새지 않음",
+  "status": "PASS",
+  "expect": "없음",
+  "evidence": "{\"code\":\"LINK_BOUND_TO_OTHER_ACCOUNT\",\"message\":\"이 링크는 다른 계정에서 이미 열었어요. 보낸 분께 알려 주세요\",\"traceId\":\"03add896b8\"}",
+  "sev": ""
+ },
+ {
+  "tc": "TC-38",
+  "name": "주인(임차인) 본인 접근은 OWNER_PREVIEW·열람 수 불변·묶지 않음",
+  "status": "FAIL",
+  "expect": "200 OWNER_PREVIEW, 0",
+  "evidence": "503 DEPENDENCY_UNAVAILABLE mode=None 열람수 4→4",
+  "sev": ""
+ },
+ {
+  "tc": "TC-34",
+  "name": "제3자 임차인 계정도 묶인 링크 열람 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 LINK_BOUND_TO_OTHER_ACCOUNT",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-33",
+  "name": "L-06 처음 열람 200·그 계정에 링크 묶임·열람 1건",
+  "status": "FAIL",
+  "expect": "200, 묶임, 1",
+  "evidence": "503 DEPENDENCY_UNAVAILABLE 묶임= 열람=0",
+  "sev": ""
+ },
+ {
+  "tc": "TC-34",
+  "name": "L-06 묶인 뒤 다른 계정 403",
+  "status": "FAIL",
+  "expect": "403",
+  "evidence": "503 DEPENDENCY_UNAVAILABLE",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-37",
+  "name": "R-07 보내지 않음 → NOT_SENT",
+  "status": "PASS",
+  "expect": "NOT_SENT",
+  "evidence": "(200, 'NOT_SENT', None)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-37",
+  "name": "R-06은 방금 L-06 첫 열람으로 보냄+열람 단계(시드의 SENT_NOT_VIEWED에서 바뀜)",
+  "status": "FAIL",
+  "expect": "열람 단계",
+  "evidence": "(200, 'SENT_NOT_VIEWED', None)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-37",
+  "name": "R-05 첫 열람 6일째 → VIEWED_NO_RESPONSE(경계)",
+  "status": "PASS",
+  "expect": "VIEWED_NO_RESPONSE",
+  "evidence": "(200, 'VIEWED_NO_RESPONSE', None)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-37",
+  "name": "R-03 → ACKNOWLEDGED",
+  "status": "PASS",
+  "expect": "ACKNOWLEDGED",
+  "evidence": "(200, 'ACKNOWLEDGED', None)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-37",
+  "name": "R-04 → OBJECTED",
+  "status": "FAIL",
+  "expect": "OBJECTED",
+  "evidence": "(503, None, None)",
+  "sev": ""
+ },
+ {
+  "tc": "TC-37",
+  "name": "R-02 열람 5일째 → VIEWED_AWAITING(경계 직전)",
+  "status": "PASS",
+  "expect": "VIEWED_AWAITING 5일째",
+  "evidence": "VIEWED_AWAITING 5일째",
+  "sev": ""
+ },
+ {
+  "tc": "TC-37",
+  "name": "상태 응답에 열람 계정 번호·이름이 노출되지 않음",
+  "status": "PASS",
+  "expect": "없음",
+  "evidence": "없음",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "남의 기록 임대인 상태 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "임대인(열람 계정)이 임차인용 상태 조회 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-43",
+  "name": "없는 기록 상태 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 RESOURCE_NOT_FOUND",
+  "sev": ""
+ },
+ {
+  "tc": "TC-43",
+  "name": "로그인 없이 상태 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-38",
+  "name": "집주인 화면으로 보기 200·열람 수 불변",
+  "status": "FAIL",
+  "expect": "200, 불변",
+  "evidence": "503 DEPENDENCY_UNAVAILABLE 4→4",
+  "sev": ""
+ },
+ {
+  "tc": "TC-38",
+  "name": "남의 기록 미리보기 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-38",
+  "name": "로그인 없이 미리보기 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-38",
+  "name": "확정 전 기록 미리보기 409(계약 목록 409)",
+  "status": "PASS",
+  "expect": "409",
+  "evidence": "409 RECORD_NOT_CONFIRMED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-38",
+  "name": "없는 기록 미리보기 404/403 관찰",
+  "status": "관찰",
+  "expect": "계약 목록에 404 없음",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "로그인 없이 응답 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "묶이지 않은 다른 계정 응답 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 NOT_BOUND_ACCOUNT",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-38",
+  "name": "기록 주인 본인 응답 403 OWNER_PREVIEW_ONLY",
+  "status": "PASS",
+  "expect": "403 OWNER_PREVIEW_ONLY",
+  "evidence": "403 OWNER_PREVIEW_ONLY",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-36",
+  "name": "응답에 Idempotency-Key 없음 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 IDEMPOTENCY_KEY_REQUIRED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "Idempotency-Key UUID 아님 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "없는 링크 응답 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-31",
+  "name": "폐기된 옛 링크로 응답 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-36",
+  "name": "응답 거절: kind 잘못된 값",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "응답 거절: target 없음",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "응답 거절: kind 없음",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "응답 거절: scope 잘못된 값",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "응답 거절: 글 301자",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "응답 거절: section 잘못된 값",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "응답 거절: 공간 코드 잘못된 값",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "응답 거절: photoKeys가 문자열",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "응답 거절: 빈 본문",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "확인 응답 201",
+  "status": "PASS",
+  "expect": "201",
+  "evidence": "201 {\"responseId\":\"af8f5574-8351-4ab4-924d-a615d2e9969c\",\"kind\":\"ACKNOWLEDGED\",\"target\":{\"scope\":\"ALL\",\"section\":null,\"spaceCode\":null,\"photoNo\"",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "같은 키 재시도 200 replayed·응답 줄 1개만 늘어남",
+  "status": "PASS",
+  "expect": "200, +1",
+  "evidence": "200 줄 3→4",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "같은 키 + 다른 본문 422 IDEMPOTENCY_KEY_REUSED",
+  "status": "PASS",
+  "expect": "422",
+  "evidence": "422 IDEMPOTENCY_KEY_REUSED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-49",
+  "name": "이의 글 300자 허용(바꾸면 새 줄)",
+  "status": "PASS",
+  "expect": "201",
+  "evidence": "201",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "응답은 쌓기만: 줄 수가 줄지 않고 이전 줄이 그대로",
+  "status": "PASS",
+  "expect": "+2",
+  "evidence": "3→5",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "존재하지 않는 사진을 대상으로 한 응답 거절",
+  "status": "PASS",
+  "expect": "4xx",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-36",
+  "name": "다른 기록(R-03)의 사진을 대상으로 한 응답 거절(대상 소속 검증)",
+  "status": "PASS",
+  "expect": "4xx",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-36",
+  "name": "다른 기록(R-06)의 추가 기록을 대상으로 한 응답 거절",
+  "status": "PASS",
+  "expect": "4xx",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": "Medium"
+ },
+ {
+  "tc": "TC-36",
+  "name": "이의 사진 키로 이 링크가 올린 적 없는 저장소 키(다른 기록 원본)를 넣을 수 없음",
+  "status": "PASS",
+  "expect": "4xx(받아들이면 임차인 조회 때 남의 원본 읽기 주소가 발급될 수 있음)",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-36",
+  "name": "임차인 상태 응답에 주입 키의 읽기 주소가 나타나지 않음",
+  "status": "PASS",
+  "expect": "없음",
+  "evidence": "노출 없음",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-49",
+  "name": "photoKeys 200개 같은 과다 입력 거절(상한 없음이면 저장 폭증)",
+  "status": "PASS",
+  "expect": "4xx",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": "Low"
+ },
+ {
+  "tc": "TC-36",
+  "name": "응답 후 상태 단계 갱신·응답 줄 노출",
+  "status": "PASS",
+  "expect": "OBJECTED 등",
+  "evidence": "OBJECTED 응답 2줄 canFixLink=False",
+  "sev": ""
+ },
+ {
+  "tc": "TC-39",
+  "name": "응답이 생기면 canFixLink=false",
+  "status": "PASS",
+  "expect": "false",
+  "evidence": "canFixLink=False",
+  "sev": ""
+ },
+ {
+  "tc": "TC-36",
+  "name": "L-06에 묶이지 않은 계정(landlord-b)이 응답 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 NOT_BOUND_ACCOUNT",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-36",
+  "name": "열람 안 한 계정이 남의 링크(L-05)에 응답 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 NOT_BOUND_ACCOUNT",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-36",
+  "name": "열람(묶기) 전에 응답부터 보내면 거절·묶이지 않음",
+  "status": "PASS",
+  "expect": "403, 묶이지 않음",
+  "evidence": "403 NOT_BOUND_ACCOUNT bound=''",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-49",
+  "name": "로그인 없이 이의 사진 올리기 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-49",
+  "name": "묶이지 않은 계정 이의 사진 올리기 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 NOT_BOUND_ACCOUNT",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-49",
+  "name": "없는 링크에 이의 사진 올리기 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-49",
+  "name": "텍스트 파일 이의 사진 415",
+  "status": "PASS",
+  "expect": "415",
+  "evidence": "415 UNSUPPORTED_FILE_TYPE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-49",
+  "name": "파일 없이 올리기 400",
+  "status": "PASS",
+  "expect": "400",
+  "evidence": "400 VALIDATION_FAILED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-49",
+  "name": "이의 사진 올리기 201(사진 키 발급)",
+  "status": "미검증",
+  "expect": "201",
+  "evidence": "S3 없음. 이 모드에서 저장소 쓰기는 실행하지 않음",
+  "sev": ""
+ },
+ {
+  "tc": "TC-31",
+  "name": "응답이 있는 R-03 새 링크 409 LANDLORD_ALREADY_RESPONDED",
+  "status": "PASS",
+  "expect": "409",
+  "evidence": "409 LANDLORD_ALREADY_RESPONDED",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-31",
+  "name": "응답이 있는 R-04 새 링크 409",
+  "status": "PASS",
+  "expect": "409",
+  "evidence": "409 LANDLORD_ALREADY_RESPONDED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-39",
+  "name": "응답이 있는 R-03 계정 풀기 409",
+  "status": "PASS",
+  "expect": "409",
+  "evidence": "409 LANDLORD_ALREADY_RESPONDED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-39",
+  "name": "응답이 있는 R-04 계정 풀기 409",
+  "status": "PASS",
+  "expect": "409",
+  "evidence": "409 LANDLORD_ALREADY_RESPONDED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-31",
+  "name": "남의 기록 새 링크 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-31",
+  "name": "남의 기록 계정 풀기 403",
+  "status": "PASS",
+  "expect": "403",
+  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-31",
+  "name": "로그인 없이 새 링크·계정 풀기 401",
+  "status": "PASS",
+  "expect": "401",
+  "evidence": "401 UNAUTHENTICATED, 401 UNAUTHENTICATED",
+  "sev": ""
+ },
+ {
+  "tc": "TC-31",
+  "name": "없는 기록 새 링크 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-31",
+  "name": "확정 전 기록 새 링크 거절(409/404)",
+  "status": "PASS",
+  "expect": "409",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-31",
+  "name": "응답 없는 R-05 새 링크 201·새 값",
+  "status": "PASS",
+  "expect": "201, 다른 링크",
+  "evidence": "201",
+  "sev": ""
+ },
+ {
+  "tc": "TC-31",
+  "name": "새 링크 값이 32자 이상 무작위·옛 링크와 겹치지 않음",
+  "status": "PASS",
+  "expect": "32자+",
+  "evidence": "길이 43",
+  "sev": ""
+ },
+ {
+  "tc": "TC-31",
+  "name": "이전 링크(L-05) 열기 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-31",
+  "name": "이전 링크로 묶였던 계정이 열람해도 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-31",
+  "name": "이전 링크로 응답 404",
+  "status": "PASS",
+  "expect": "404",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": "Critical"
+ },
+ {
+  "tc": "TC-31",
+  "name": "새 링크는 새로 열람·묶기 가능(이전 묶음 이어받지 않음)",
+  "status": "FAIL",
+  "expect": "200",
+  "evidence": "503 DEPENDENCY_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-39",
+  "name": "응답 없는 R-02 계정 풀기 200",
+  "status": "PASS",
+  "expect": "200",
+  "evidence": "200 {\"linkUrl\":\"http://localhost:3001/l/<LINK:L02>\",\"unboundAt\":\"2026-12-1",
+  "sev": ""
+ },
+ {
+  "tc": "TC-39",
+  "name": "풀린 계정(landlord-a)이 다시 열람 → 200으로 다시 묶임(관찰). 시나리오 문구 '풀린 계정 거절'과 설계(묶음 비우고 같은 링크 재사용)가 어긋남",
+  "status": "관찰",
+  "expect": "설계 확인 필요",
+  "evidence": "503 DEPENDENCY_UNAVAILABLE",
+  "sev": ""
+ },
+ {
+  "tc": "TC-39",
+  "name": "계정 풀기 뒤 열람·단계 줄이 지워지지 않음(풀기 전보다 줄지 않음)",
+  "status": "PASS",
+  "expect": "줄지 않음",
+  "evidence": "단계 줄 6→8, 열람 요약 줄 1→1",
+  "sev": ""
+ },
+ {
+  "tc": "TC-39",
+  "name": "링크 없는 기록(R-07) 계정 풀기 4xx(500 아님)",
+  "status": "PASS",
+  "expect": "404/409",
+  "evidence": "404 LINK_UNAVAILABLE",
+  "sev": ""
+ }
+]

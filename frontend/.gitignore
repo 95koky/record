@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# tools/generate-runtime-env.sh 가 만드는 파일
+public/runtime-env.js
+tools/api-types/node_modules/

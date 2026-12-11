@@ -1,0 +1,16 @@
+/* 기록 읽기 화면(임대인 웹과 임차인 앱의 "집주인 화면으로 보기"가 함께 씀). 모양은 prototype-v2-fixed 의 rsect·pgrid */
+.bj-rechead { padding: 18px var(--space-5) 14px; background: var(--bg); }
+.bj-rsect { margin: var(--space-3) var(--space-4) 0; background: var(--bg); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-4); }
+.bj-rsect-hd { display: flex; align-items: center; gap: var(--space-2); }
+.bj-rsect-hd b { font-size: 17px; flex: 1; }
+.bj-pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-3); }
+.bj-pgrid .bj-photo { aspect-ratio: 3 / 4; border-radius: var(--radius-md); }
+.bj-pgrid .bj-photo-wide { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+.bj-photo-open { cursor: zoom-in; }
+.bj-flawnote { margin-top: 10px; display: flex; gap: var(--space-2); align-items: center; font-size: 14px; flex-wrap: wrap; }
+.bj-addblock { margin-top: 14px; padding: var(--space-3); border: 1.5px dashed var(--add-line); border-radius: 14px; background: var(--add-soft); }
+.bj-addblock-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: var(--space-2); flex-wrap: wrap; }
+.bj-previewbar { background: var(--warn-soft); color: var(--ink); padding: 10px var(--space-4); font-size: 13px; font-weight: 600; display: flex; gap: var(--space-2); align-items: center; }
+.bj-previewbar .bj-icon { width: 16px; height: 16px; color: var(--warn); }
+.bj-previewbar button { margin-left: auto; min-width: var(--tap-min); font-weight: 700; color: var(--primary); font-size: 13px; min-height: var(--tap-min); padding: 0 var(--space-2); }
+.bj-flawrow { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }

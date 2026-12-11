@@ -1,0 +1,23 @@
+# 프론트엔드(tools/generate-runtime-env.sh, frontend/vite.config.ts)가 읽는 키 목록. 값은 적지 않음.
+# 모두 없어도 동작하며 괄호 안은 코드에 있는 기본값임. 비밀값은 하나도 없음.
+
+# .env.example 에 아직 없는 키 (추가 요청)
+API_MODE             # mock 이면 개발 프록시가 Prism(4010·4011)으로, server 이면 서버로 보냄 (mock)
+SERVER_PORT          # API_MODE=server 일 때 프록시가 보내는 서버 포트 (8000)
+API_ORIGIN           # 안드로이드 앱(https://localhost)이 부를 서버 주소. 비우면 같은 출처 /api (빈 값)
+FRONTEND_PORT        # 임차인 개발 서버 포트 (3000)
+LANDLORD_FRONTEND_PORT  # 임대인 개발 서버 포트 (3001)
+
+# .env.example 에 이미 있는 키를 그대로 읽음 (공개값만)
+PRISM_RECORD_PORT     # 기록 서비스 Prism (4010)
+PRISM_DELIVERY_PORT   # 전달확인 서비스 Prism (4011)
+KAKAO_CLIENT_ID      # runtime-env.js 로 앱에 전달(공개 앱 키). KAKAO_CLIENT_SECRET 은 읽지 않음
+KAKAO_APP_REDIRECT_URI
+
+# 선택(코드 기본값 있음, .env.example 에 넣지 않아도 됨)
+APP_ENV              # development
+API_GROUP            # /api
+
+# 빌드 때 npm 스크립트가 셸 환경변수로 줌(.env 에 넣지 않음)
+VITE_TARGET          # tenant 또는 landlord
+# VITE_API_BASE_URL 은 runtime-env.js 에 서버 주소가 없을 때만 쓰는 보조값(필수 아님)

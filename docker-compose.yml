@@ -1,0 +1,53 @@
+# 방증 로컬 백킹서비스. 캐시·MQ는 쓰지 않음(dev-plan 10-2). AI 서비스 없음.
+# 기본 기동:  docker compose up -d                  (PostgreSQL 18)
+# Mock 포함:  docker compose --profile mock up -d   (Prism 2개)
+# 값은 .env(커밋 금지) 또는 --env-file 로 주입. 템플릿은 .env.example
+name: bangjeung
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: bangjeung-postgres
+    environment:
+      POSTGRES_USER: ${DB_ADMIN_USER:-record}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?DB_ADMIN_PASSWORD를 .env에 설정}
+      POSTGRES_DB: ${DB_NAME:-bangjeung}
+      REC_APP_PASSWORD: ${REC_APP_PASSWORD:?REC_APP_PASSWORD를 .env에 설정}
+      DLV_APP_PASSWORD: ${DLV_APP_PASSWORD:?DLV_APP_PASSWORD를 .env에 설정}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18 이미지는 버전별 하위 폴더를 쓰므로 /var/lib/postgresql 에 마운트
+      - postgres-data:/var/lib/postgresql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_ADMIN_USER:-record} -d ${DB_NAME:-bangjeung}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # mock 프로파일: yaml마다 Prism 1개. 컨테이너 안 포트는 4010 고정
+  prism-record:
+    image: stoplight/prism:5
+    container_name: bangjeung-prism-record
+    profiles: ["mock"]
+    platform: linux/amd64   # 공식 이미지가 amd64만 제공(Apple 실리콘에서는 에뮬레이션)
+    command: mock -h 0.0.0.0 -p 4010 --multiprocess=false /api/record-service-api.yaml
+    volumes:
+      - ./docs/design/api:/api:ro
+    ports:
+      - "127.0.0.1:${PRISM_RECORD_PORT:-4010}:4010"
+
+  prism-delivery:
+    image: stoplight/prism:5
+    container_name: bangjeung-prism-delivery
+    profiles: ["mock"]
+    platform: linux/amd64   # 공식 이미지가 amd64만 제공(Apple 실리콘에서는 에뮬레이션)
+    command: mock -h 0.0.0.0 -p 4010 --multiprocess=false /api/delivery-service-api.yaml
+    volumes:
+      - ./docs/design/api:/api:ro
+    ports:
+      - "127.0.0.1:${PRISM_DELIVERY_PORT:-4011}:4010"
+
+volumes:
+  postgres-data:

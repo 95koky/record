@@ -1,0 +1,31 @@
+import { test } from '@playwright/test'
+import { loginTenant, TENANT, bodyText, rec, reseed, spa } from './helpers'
+const phone = { viewport: { width: 390, height: 844 } }
+test.setTimeout(180_000)
+test('FN 보충2: 집 정보·안내·메시지의 작은 동작', async ({ browser }) => {
+  reseed()
+  const ctx = await browser.newContext(phone); await loginTenant(ctx, 'tenant-empty')
+  const page = await ctx.newPage(); await page.goto(TENANT + '/house'); await page.waitForTimeout(1500)
+  const t0 = await bodyText(page)
+  const open = page.getByText(/퇴거 예정일/).first()
+  rec('FN house 퇴거 예정일 칸(접힘/열기)', (await open.count()) ? 'PASS' : 'FAIL', `퇴거 예정일 문구 존재=${/퇴거 예정일/.test(t0)}`)
+  if (await open.count()) { await open.click().catch(() => {}); await page.waitForTimeout(400); rec('FN house 퇴거 예정일 열기 뒤 입력 칸', (await page.locator('input[type=date]').count()) >= 2 ? 'PASS' : 'NOTE', `날짜 칸 수=${await page.locator('input[type=date]').count()}`) }
+  await ctx.close()
+  const c2 = await browser.newContext(phone); await loginTenant(c2, 'tenant-draft')
+  const p2 = await c2.newPage(); await p2.goto(TENANT + '/record'); await p2.waitForTimeout(2000)
+  await spa(p2, '/guide'); await p2.waitForTimeout(800)
+  const g = await bodyText(p2)
+  const items = p2.getByRole('button', { name: /펼|보기|열기/ })
+  rec('FN guide 안내 화면 열림', /먼저 볼 곳/.test(g) ? 'PASS' : 'FAIL', g.slice(0, 80).replace(/\n/g, ' | '))
+  await p2.getByRole('button', { name: /시작|찍기|찍으러|진행판|확인했어요/ }).first().click().catch(() => {}); await p2.waitForTimeout(1000)
+  rec('FN guide → 진행판 이동', p2.url().endsWith('/record') ? 'PASS' : 'NOTE', p2.url().replace(TENANT, ''))
+  await c2.close()
+  const c3 = await browser.newContext(phone); await loginTenant(c3, 'tenant-confirmed')
+  const p3 = await c3.newPage(); await p3.goto(TENANT + '/share'); await p3.waitForTimeout(2000)
+  await p3.getByRole('button', { name: '나중에 보내기' }).click(); await p3.waitForTimeout(1200)
+  rec('FN message 나중에 보내기 → 상태', p3.url().endsWith('/status') ? 'PASS' : 'FAIL', p3.url().replace(TENANT, ''))
+  await p3.goto(TENANT + '/share'); await p3.waitForTimeout(1500)
+  const tr = p3.getByText(/링크에 문제|문제가 있나요/).first()
+  rec('FN message 링크 문제 입구', (await tr.count()) ? 'PASS' : 'NOTE', `입구 수=${await tr.count()}`)
+  await c3.close()
+})

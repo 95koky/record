@@ -1,0 +1,33 @@
+/* 임대인 웹 화면 모양. prototype-v2-fixed 의 webhead·hero·sixline·segtabs 를 옮김 */
+.bj-webhead { display: flex; align-items: center; gap: var(--space-2); padding: 14px var(--space-5); border-bottom: 1px solid var(--line); background: var(--bg); }
+.bj-logo { display: flex; align-items: center; gap: var(--space-2); font-weight: 800; font-size: 16px; color: var(--primary); }
+.bj-logo-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--primary); display: grid; place-items: center; color: #fff; }
+.bj-logo-mark .bj-icon { width: 15px; height: 15px; }
+.bj-webhead .bj-chip { margin-left: auto; }
+.bj-hero { margin: var(--space-5) var(--space-5) 0; background: var(--primary); color: #fff; border-radius: var(--radius-xl); padding: var(--space-5); }
+.bj-hero-from { font-size: 14px; opacity: 0.92; font-weight: 600; }
+.bj-hero-title { font-size: 21px; font-weight: 800; margin-top: 6px; line-height: 1.4; letter-spacing: -0.02em; }
+.bj-hero-addr { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.3); font-size: 14px; display: flex; gap: var(--space-2); align-items: flex-start; }
+.bj-hero-addr .bj-icon { width: 18px; height: 18px; margin-top: 1px; }
+.bj-sixlines { margin: var(--space-2) var(--space-5) 0; list-style: none; }
+.bj-sixline { display: grid; grid-template-columns: 36px 1fr; gap: var(--space-3); padding: 14px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.bj-sixline:last-child { border-bottom: 0; }
+.bj-sixline-ic { width: 36px; height: 36px; border-radius: 10px; background: var(--bg-sub); color: var(--primary); display: grid; place-items: center; }
+.bj-sixline-ic .bj-icon { width: 18px; height: 18px; }
+.bj-sixline p { font-size: 14.5px; line-height: 1.55; color: var(--ink); }
+.bj-webfoot { order: 8; display: flex; justify-content: center; gap: var(--space-4); padding: var(--space-4) 0 var(--space-2); font-size: 12.5px; color: var(--ink-2); }
+.bj-webfoot button { color: inherit; text-decoration: underline; min-height: var(--tap-min); padding: 0 var(--space-2); }
+.bj-respond-card { margin: var(--space-3) var(--space-4) 0; padding: var(--space-4); }
+.bj-ansrow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-3); }
+.bj-ansrow .bj-btn { min-height: 46px; font-size: 14px; border-radius: 10px; }
+.bj-ansdone { margin-top: var(--space-3); display: flex; align-items: center; gap: var(--space-2); background: var(--bg-sub); border-radius: 10px; padding: 4px var(--space-3); font-size: 14px; flex-wrap: wrap; }
+.bj-ansdone-text { display: flex; align-items: center; gap: var(--space-2); flex: 1; min-height: var(--tap-min); flex-wrap: wrap; }
+.bj-quote { margin-top: var(--space-2); font-size: 13px; color: var(--ink-2); background: var(--bg-sub); border-radius: 10px; padding: 8px 10px; line-height: 1.5; }
+.bj-attach { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.bj-attach-add { min-width: 64px; min-height: 64px; border-radius: var(--radius-md); border: 1.5px dashed var(--line-strong); display: grid; place-items: center; color: var(--ink-2); font-size: 12px; background: var(--bg); }
+.bj-attach-item { position: relative; }
+.bj-attach-item .bj-thumb { width: 64px; height: 64px; border-radius: var(--radius-md); }
+.bj-attach-remove { position: absolute; top: -8px; right: -8px; width: var(--tap-min); height: var(--tap-min); display: grid; place-items: center; }
+.bj-attach-remove span { width: 22px; height: 22px; border-radius: 11px; background: var(--ink); color: #fff; display: grid; place-items: center; }
+.bj-attach-remove .bj-icon { width: 12px; height: 12px; stroke-width: 3; }
+.bj-opt-list { display: grid; gap: var(--space-2); margin-top: var(--space-5); }

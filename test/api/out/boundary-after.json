@@ -1,0 +1,18 @@
+[
+ {
+  "tc": "TC-23",
+  "name": "마감 순간(8일째 00:00:00 KST) R-06 추가 기록 422 ADDITION_PERIOD_ENDED",
+  "status": "PASS",
+  "expect": "422 ADDITION_PERIOD_ENDED",
+  "evidence": "422 ADDITION_PERIOD_ENDED additionOpen=False",
+  "sev": "Major"
+ },
+ {
+  "tc": "TC-23",
+  "name": "마감 순간 모아 보기 additionOpen=false",
+  "status": "PASS",
+  "expect": "false",
+  "evidence": "additionOpen=False",
+  "sev": ""
+ }
+]

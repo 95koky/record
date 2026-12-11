@@ -1,0 +1,4 @@
+# 백엔드 골격 단계에서 새로 생긴 환경변수 (.env.example에 이름과 비밀 아닌 기본값만 추가)
+# 두 서비스를 서로 다른 포트로 동시에 띄울 때만 SERVER_PORT를 바꿈. 서버 1개 실행(run_server.py)은 8000 고정.
+LOG_LEVEL=INFO
+SERVER_PORT=8000
