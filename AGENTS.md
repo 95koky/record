@@ -326,3 +326,12 @@ status
 ### plan
 - 진행 모드: 단계별 승인
 - 마지막 완료 Phase/Step: Phase 6/Step 3
+
+### design
+- 진행 모드: 자동 진행
+- BACKEND_STACK: Python/FastAPI
+- ORG: ai-pm-bangjeung, ROOT: record
+- CLOUD: AWS
+- 설계 아키텍처 패턴: record-service→Layered Architecture (DIP), delivery-service→Layered Architecture (DIP)
+- 외부 연동 제공자: EXT-01→카카오 로그인, EXT-02→Amazon S3, EXT-03→Slack 웹훅 + Amazon Q Developer in chat applications(권장안, 확인 필요), EXT-04→Route 53 상태 확인 + CloudWatch + SNS
+- 마지막 완료 Phase/Step: Done (PlantUML 35개·Mermaid 13개·swagger-cli·스키마 SQL(postgres:18) 검증 통과. 동시 요청 경쟁 시험과 6장 쓰기 문장은 개발 단계에서 검증)

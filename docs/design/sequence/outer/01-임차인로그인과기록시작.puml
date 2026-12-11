@@ -1,0 +1,78 @@
+@startuml 01-임차인로그인과기록시작
+' 유저스토리: UFR-REC-010(임차인 로그인), UFR-REC-040(로그인 뒤 기록 시작), UFR-REC-120(다시 로그인해 초안 불러오기), NFR-REC-050
+' 논리 아키텍처 플로우: F1
+' 작성: 아키 / 2026-12-11 / API 경로는 API 설계 단계에서 확정(여기서는 동작 이름만 적음)
+' MVP AI 없음(0개). AI 서비스 참여자는 Phase 3 확장 자리로만 남김
+!theme mono
+
+title 임차인 로그인과 기록 시작 - 외부 시퀀스
+
+actor "임차인" as user
+participant "임차인 앱" as app
+participant "https 앞단" as gw
+participant "기록 서비스\n(Record Service)" as rec
+database "기록 데이터" as recdb
+participant "카카오 로그인(E)" as kakao
+participant "팀 메신저(E)" as msg
+
+== 첫 실행: 로그인 전 안내 ==
+user -> app : 앱 처음 열기
+app --> user : "찍은 기록을 잃지 않게 계정에 보관해요" 한 줄,\n수집 목적·보관 기간·만 14세 이상 확인
+user -> app : 동의·만 14세 이상 확인 후 카카오 로그인 누름
+
+alt 만 14세 미만 또는 동의 거부
+  app --> user : "만 14세 미만은 가입할 수 없어요" 또는\n동의 화면으로 돌아가기(로그인 정보 만들지 않음)
+else 동의 완료
+  == 카카오 로그인(앱 연결) ==
+  app -> kakao : 카카오 로그인 요청(앱 안 브라우저로 카카오 웹 로그인 열기)
+  kakao --> app : 돌아올 주소 → 딥링크로 앱 복귀, 인가 코드
+  note right of app
+    구현 수단(2026-12-11 리뷰 반영): @capacitor/browser + appUrlOpen 딥링크.
+    서버 신원 제공자 포트는 인가 코드 한 가지만 받음(웹 연결과 같은 방식).
+    카카오 콘솔에 돌아올 주소·앱 정보 등록 필요.
+    API 필드: authorizationCode, redirectUri / 포트 메서드: exchange_app_code.
+    돌아올 주소 모양만 개발 단계에서 확정
+  end note
+
+  app -> gw : [HTTPS] 로그인 요청(인가 코드, 돌아올 주소, 동의 내역)
+  gw -> rec : 로그인 요청 전달\n(https는 앞단에서 종료)
+  rec -> kakao : [신원 제공자 포트] 인가 코드 → 카카오 토큰 교환,\n계정 구분 번호 조회(시간 제한 있음)
+
+  alt 카카오 확인 성공
+    kakao --> rec : 계정 구분 번호 1개\n(이름·전화번호 받지 않음)
+    rec -> recdb : 계정 구분 번호로 회원 찾기, 없으면 만들기\n동의 시각 저장
+    recdb --> rec : 회원 정보
+    rec -> recdb : 이 회원의 기록 상태 조회\n(없음 / 확정 전 초안 / 확정 기록)
+    recdb --> rec : 기록 상태
+    rec --> gw : 로그인 성공(서비스 로그인 정보, 다음 화면 종류)
+    gw --> app : 로그인 성공 응답
+    app -> app : 로그인 정보 보관
+
+    alt 처음 사용
+      app --> user : 집 정보 입력 화면(UFR-REC-030)
+    else 확정 전 초안 있음(앱 재설치·휴대폰 바꿈 포함)
+      app -> gw : [HTTPS] 진행판 불러오기
+      gw -> rec : 진행판 요청(공통 검사: 로그인·기록 주인)
+      rec -> recdb : 초안의 공간·사진 정보·상세 기록 조회
+      recdb --> rec : 초안 정보
+      rec --> gw : 진행판 내용(올라간 사진 키 목록 포함)
+      gw --> app : 진행판 내용
+      app --> user : 진행판에 이어서 표시\n(휴대폰에만 남은 사진은 "아직 올라가지 않음")
+    else 확정 기록 있음
+      app --> user : 기록 모아 보기(UFR-REC-160)
+    end
+  else 취소·카카오 응답 오류·시간 초과
+    kakao --> rec : 오류 또는 응답 없음
+    rec -->> msg : 로그인 실패 알림(비동기, 응답에 영향 없음)
+    rec --> gw : 로그인 실패
+    gw --> app : 로그인 실패 응답
+    app --> user : "로그인해야 기록을 시작할 수 있어요"와 다시 시도 버튼
+  end
+end
+
+note over app, rec
+  로그인 없이 집 정보·촬영 화면으로 가는 길이 없음(UFR-REC-040).
+  서버도 로그인 없는 요청은 공통 검사 계층에서 거절함.
+end note
+
+@enduml

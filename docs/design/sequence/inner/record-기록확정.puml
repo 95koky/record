@@ -1,0 +1,113 @@
+@startuml record-기록확정
+' 유저스토리: UFR-REC-140(입주 기록 확정·잠금), UFR-REC-210(퇴거 기록 확정), NFR-REC-020(확정 잠금·기록 주인 확인·시각 기준)
+' 외부 시퀀스: outer/04-입주기록확정.puml, outer/09-기록모아보기와퇴거비교.puml
+' 기록 시점(입주·퇴거)을 값으로 받는 공통 확정 처리. 핵심 지표는 입주 처음 확정에서만 셈
+' 확정은 링크 만들기를 부르지 않음(전달확인 서비스 호출 없음)
+' 구조: Python Layered(DIP). Service는 포트만 호출함. 포트·구현체 이름은 가칭이며 클래스 설계·물리 설계에서 확정
+' 공통 검사 계층(Gatekeeper): presentation은 DIP상 저장소를 직접 부를 수 없어 로그인 검사만 하고,
+'   기록 주인·잠금·링크 묶인 계정 검사는 Service가 포트로 조회해 요청마다 다시 수행함
+!theme mono
+
+title record - 기록 확정·잠금(입주·퇴거 공통)
+
+participant "RecordRouter\n(presentation)" as router
+participant "공통 검사 계층\n(Gatekeeper, presentation)" as guard
+participant "ConfirmService\n(application)" as svc
+participant "도메인 규칙\n(domain)" as domain
+participant "RecordRepositoryPort\n(SqlRecordRepository)" as repo
+participant "PhotoStoragePort\n(ObjectPhotoStorage)" as storage
+participant "ClockPort\n(KstClock)" as clock
+participant "AlertPort\n(MessengerAlertGateway)" as alert
+database "기록 데이터(E)" as db
+database "사진 저장소(E)" as s3
+participant "팀 메신저(E)" as msg
+
+-> router : 확정 요청(기록 번호, 기록 시점, 같은 요청 키)
+activate router
+router -> guard : 로그인 검사
+activate guard
+guard --> router : 회원 번호
+deactivate guard
+router -> svc : 기록 확정(회원 번호, 기록 번호, 기록 시점, 같은 요청 키)
+activate svc
+
+svc -> repo : 같은 요청 키로 처리된 결과 조회
+activate repo
+repo -> db : 요청 키 기록 조회
+db --> repo : 조회 결과
+repo --> svc : 기존 결과 또는 없음
+deactivate repo
+
+alt 같은 요청 키 결과 있음 또는 이미 확정됨
+  svc --> router : 첫 확정 결과 그대로(확정 1건 유지)
+  [<-- router : 성공 응답(같은 결과)
+else 처음 요청
+  svc -> repo : 서버에 저장된 초안 조회(화면이 다시 보낸 묶음이 아님)
+  activate repo
+  repo -> db : 기록·공간·사진 정보 조회(빠른 거절용, 최종 판정은 아래 잠금 안에서 다시 함)
+  db --> repo : 초안
+  repo --> svc : 초안(주인, 잠금 상태, 공간, 사진 대조 결과)
+  deactivate repo
+
+  svc -> storage : 사진 파일 있음 확인(다시 계산하지 않음)
+  activate storage
+  storage -> s3 : 저장 키별 파일 있음 확인
+  s3 --> storage : 확인 결과
+  storage --> svc : 없는 파일 목록
+  deactivate storage
+
+  svc -> clock : 지금 시각(한국 시간)
+  activate clock
+  clock --> svc : 확정 시각
+  deactivate clock
+
+  svc -> domain : 확정 가능 검사(기록 주인, 잠금 전, 필수 4곳 채움(퇴거는 퇴거 체크리스트),\n모든 사진 "지문값 일치" 기록, 파일 있음, 입주일이 확정일보다 뒤가 아님)
+  activate domain
+  domain --> svc : 검사 결과(실패면 다시 올릴 공간)
+  deactivate domain
+
+  alt 검사 실패
+    svc -> alert : 확정 실패 알림 요청
+    activate alert
+    alert -->> msg : 실패 알림(비동기)
+    deactivate alert
+    svc --> router : 확정 실패(다시 올릴 공간), 바뀐 것 없음
+    [<-- router : 실패 응답
+  else 검사 통과
+    svc -> repo : 한 번에 저장(하나의 트랜잭션):\n확정 시각, 잠금 상태, 입주일 잠금(입주만), 사진 지문값 목록,\n처음 확정 표시(입주만, 핵심 지표), 같은 요청 키 결과
+    activate repo
+    repo -> db : 한 트랜잭션: 기록 행 잠금(SELECT ... FOR UPDATE) →\n필수 공간 채움 다시 셈 → "일치"·안 지운 사진 잠금 표시(UPDATE ... RETURNING) →\n돌려받은 줄로 지문값 목록·잠근 사진 수 만듦 →\n기록 갱신(아직 확정 안 된 경우에만 갱신하는 조건부 갱신), 요청 키 저장 후 커밋
+    note right of db
+      사진 받기(record-사진받기)도 같은 기록 행을 잠근 뒤 저장하므로
+      잠금 안에서는 새 사진이 끼어들지 못함. 지문값 목록은 앞의 조회가 아니라
+      잠금 안 RETURNING 결과로 만들어, 잠근 사진과 목록이 어긋나지 않음.
+      잠금 안 다시 셈에서 필수 공간이 모자라면 되돌림(CONFIRM_REQUIREMENTS_UNMET).
+      결과: 확정 뒤 잠기지 않은 "일치" 사진이 남지 않음
+    end note
+    note right of db
+      하나라도 실패하면 전체 되돌림(아무것도 바꾸지 않음).
+      두 휴대폰이 다른 요청 키로 동시에 확정해도 조건부 갱신으로 1건만 성공.
+      확정 기록의 수정·삭제를 막는 저장 규칙이 두 번째 겹(NFR-12)
+    end note
+    db --> repo : 저장 결과(갱신됨 / 이미 확정됨)
+    repo --> svc : 저장 결과
+    deactivate repo
+    alt 이미 확정됨(동시 확정에서 진 요청)
+      svc -> repo : 먼저 확정된 결과 조회
+      activate repo
+      repo -> db : 확정 결과 조회
+      db --> repo : 첫 확정 결과
+      repo --> svc : 첫 확정 결과
+      deactivate repo
+      svc --> router : 첫 확정 결과 그대로(확정 1건, 핵심 지표 1건)
+      [<-- router : 성공 응답(같은 결과)
+    else 갱신됨
+      svc --> router : 확정 성공(확정 시각)
+      [<-- router : 성공 응답(앱이 공유 화면으로 이동)
+    end
+  end
+end
+deactivate svc
+deactivate router
+
+@enduml

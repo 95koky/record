@@ -1,0 +1,100 @@
+@startuml delivery-응답남기기
+' 유저스토리: UFR-DLV-060(확인·이의 남기기), UFR-DLV-070(다른 의견의 글·사진 붙이기, S), NFR-DLV-020(표현 규칙)
+' 외부 시퀀스: outer/06-임대인열람과응답.puml (확인·이의 구간)
+' 응답은 전달확인 데이터에만 쌓기만 함. 기록 서비스 쪽으로 쓰는 길 없음
+' 구조: Python Layered(DIP). Service는 포트만 호출함. 포트·구현체 이름은 가칭이며 클래스 설계·물리 설계에서 확정
+' 공통 검사 계층(Gatekeeper): presentation은 DIP상 저장소를 직접 부를 수 없어 로그인 검사만 하고,
+'   기록 주인·잠금·링크 묶인 계정 검사는 Service가 포트로 조회해 요청마다 다시 수행함
+!theme mono
+
+title delivery - 확인·이의 남기기(글·사진 붙이기 포함)
+
+participant "ResponseRouter\n(presentation)" as router
+participant "공통 검사 계층\n(Gatekeeper, presentation)" as guard
+participant "ResponseService\n(application)" as svc
+participant "도메인 규칙\n(domain)" as domain
+participant "DeliveryRepositoryPort\n(SqlDeliveryRepository)" as repo
+participant "PhotoStoragePort\n(ObjectPhotoStorage)" as storage
+participant "ClockPort\n(KstClock)" as clock
+database "전달확인 데이터(E)" as db
+database "사진 저장소(E)" as s3
+
+== 이의 사진 올리기(UFR-DLV-070) ==
+-> router : 이의 사진 올리기(링크 값, 사진 파일)
+activate router
+router -> guard : 로그인 검사, 파일 종류 검사
+activate guard
+guard --> router : 회원 번호
+deactivate guard
+router -> svc : 이의 사진 받기(회원 번호, 링크 값, 파일)
+activate svc
+svc -> repo : 링크 묶인 계정 조회
+activate repo
+repo -> db : 링크 조회
+db --> repo : 링크
+repo --> svc : 묶인 계정
+deactivate repo
+alt 묶인 계정 아님
+  svc --> router : 거절
+  [<-- router : 거절 응답
+else 묶인 계정
+  svc -> storage : 이의 사진 저장(기록 사진과 같은 방식, 덮어쓰지 않음)
+  activate storage
+  storage -> s3 : 파일 저장
+  s3 --> storage : 저장 결과
+  storage --> svc : 사진 키
+  deactivate storage
+  svc --> router : 사진 키
+  [<-- router : 성공 응답
+end
+deactivate svc
+deactivate router
+
+== 응답 남기기 ==
+-> router : 응답 남기기(링크 값, 항목 번호 또는 전체, 응답 종류, 글, 사진 키, 같은 요청 키)
+activate router
+router -> guard : 로그인 검사
+activate guard
+guard --> router : 회원 번호
+deactivate guard
+router -> svc : 응답 쌓기(회원 번호, 요청 값)
+activate svc
+svc -> repo : 링크 묶인 계정·같은 요청 키 결과 조회
+activate repo
+repo -> db : 링크·응답 줄 조회
+db --> repo : 조회 결과
+repo --> svc : 묶인 계정, 기존 결과
+deactivate repo
+svc -> domain : 검사(묶인 계정인지, 응답 종류가 "받아 보았어요(내용 동의 아님)" /\n"다른 의견 남기기"뿐인지, 글 300자 이내, 대상이 처음 기록 / 추가 기록)
+activate domain
+domain --> svc : 검사 결과
+deactivate domain
+alt 같은 요청 키 결과 있음
+  svc --> router : 첫 결과 그대로(1줄)
+  [<-- router : 성공 응답
+else 로그인 계정이 묶인 계정 아님 또는 검사 실패
+  svc --> router : 거절(안내 문구)
+  [<-- router : 거절 응답
+else 통과
+  svc -> clock : 지금 시각(한국 시간)
+  activate clock
+  clock --> svc : 응답 시각
+  deactivate clock
+  svc -> repo : 응답 새 줄 쌓기(바꾸면 새 줄, 이전 줄은 지우지 않음)
+  activate repo
+  repo -> db : 응답 한 줄 저장(수정·삭제 금지 저장 규칙)
+  db --> repo : 저장 결과
+  repo --> svc : 저장 결과
+  deactivate repo
+  svc --> router : 최신 응답 줄
+  [<-- router : 성공 응답
+end
+deactivate svc
+deactivate router
+
+note over svc, repo
+  응답이 한 줄이라도 생기면 새 링크 만들기·열람 계정 풀기가 막힘(delivery-링크고치기).
+  응답 순간 임차인에게 서버가 보내는 알림은 없음(앱을 열면 보임)
+end note
+
+@enduml

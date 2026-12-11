@@ -1,0 +1,234 @@
+@startuml common-base
+!theme mono
+
+title 방증 공통 규약(common-base) - 클래스 다이어그램 (Python Layered Architecture + DIP)
+
+' 작성: 아키(소프트웨어 아키텍트) / 2026-12-11 / 설계 Phase 2 Step 3-3 클래스 설계 1단계
+' 유저스토리: NFR-REC-020(확정 잠금·기록 주인 확인·시각 기준), NFR-REC-030(사진 받기 보안),
+'            NFR-REC-080(서비스 구조, 칸막이), NFR-DLV-010(공유 링크 보호), NFR-DLV-020(표현 규칙)
+' 입력: docs/design/api/record-service-api.yaml, delivery-service-api.yaml(공통 스키마 구간),
+'      docs/design/logical-architecture.md, docs/design/pattern-definition.md
+' 성격: 공유 라이브러리가 아니라 "두 서비스가 똑같이 지키는 규약"임. import로 나눠 쓰지 않음.
+'      record-service, delivery-service가 각자 application/models.py에 같은 정의를 직접 둠(서비스 독립성 유지)
+' MVP AI 없음(0개). AI Pipeline 공통 규약은 만들지 않음(Phase 3 확장 자리)
+'
+' 표기 규칙
+' - DTO: <<pydantic>>, 값 객체: <<dataclass>>, 고정 값 목록: enum, 함수 모음: <<module>>
+' - 생성자: <<create>> {클래스명}(인자)
+' - 이 파일은 규약 정의만 하며 포트·어댑터는 각 서비스 파일에서 정의함
+
+package "common-contract (각 서비스 application/models.py에 복제)" {
+
+    package "오류 규약" {
+        enum ErrorCode {
+            UNAUTHENTICATED
+            FORBIDDEN_NOT_OWNER
+            VALIDATION_FAILED
+            IDEMPOTENCY_KEY_REQUIRED
+            IDEMPOTENCY_KEY_REUSED
+            RESOURCE_NOT_FOUND
+            INTERNAL_ERROR
+            CONSENT_REQUIRED
+            UNDER_AGE_14
+            KAKAO_AUTH_FAILED
+            IDP_UNAVAILABLE
+            RECORD_LOCKED
+            SPACE_PHOTO_LIMIT_EXCEEDED
+            UNSUPPORTED_FILE_TYPE
+            PHOTO_HAS_LOCATION
+            PHOTO_STORE_FAILED
+            SPACE_STATUS_NOT_ALLOWED
+            CONFIRM_REQUIREMENTS_UNMET
+            ADDITION_PERIOD_ENDED
+            RECORD_NOT_CONFIRMED
+            MOVE_OUT_NOT_CONFIRMED
+            LINK_UNAVAILABLE
+            LINK_BOUND_TO_OTHER_ACCOUNT
+            NOT_BOUND_ACCOUNT
+            OWNER_PREVIEW_ONLY
+            LANDLORD_ALREADY_RESPONDED
+            DEPENDENCY_UNAVAILABLE
+        }
+
+        class ServiceError {
+            + code: ErrorCode
+            + message: str
+            + status_code: int
+            + details: dict | None
+            + field_errors: list[FieldError]
+            + <<create>> ServiceError(code: ErrorCode, message: str, status_code: int, details: dict | None, field_errors: list[FieldError])
+        }
+
+        class FieldError <<pydantic>> {
+            + field: str
+            + reason: str
+        }
+
+        class ErrorResponse <<pydantic>> {
+            + code: ErrorCode
+            + message: str
+            + field_errors: list[FieldError] | None
+            + details: dict | None
+            + trace_id: str
+        }
+
+        class error_mapping <<module>> {
+            + status_of(code: ErrorCode): int
+            + to_error_response(error: ServiceError, trace_id: str): ErrorResponse
+        }
+    }
+
+    package "고정 값 목록" {
+        enum SpaceCode {
+            ENTRANCE
+            ROOM
+            KITCHEN
+            BATHROOM
+            WINDOW
+            OTHER_ROOM
+            BALCONY
+            CLOSET
+            APPLIANCE
+        }
+
+        enum SpaceStatus {
+            DEFECT
+            NO_DEFECT
+            NOT_APPLICABLE
+        }
+
+        enum ShotType {
+            WIDE
+            CLOSE
+        }
+
+        enum RecordPhase {
+            MOVE_IN
+            ADDITION
+            MOVE_OUT
+        }
+
+        enum HashMatch {
+            MATCH
+            MISMATCH
+        }
+
+        enum DefectLabel {
+            STAIN
+            SCRATCH
+            MOLD
+            NOT_WORKING
+            SMELL
+            OTHER
+        }
+    }
+
+    package "사진 읽기 주소 규약(Valet Key)" {
+        class PhotoReadUrl <<pydantic>> {
+            + photo_no: UUID | None
+            + url: str
+            + expires_at: datetime
+        }
+    }
+
+    package "로그인 정보 규약" {
+        class AccessTokenClaims <<dataclass>> {
+            + member_id: UUID
+            + issued_at: datetime
+            + expires_at: datetime
+        }
+
+        enum TokenCarrier {
+            BEARER_HEADER
+            SESSION_COOKIE
+        }
+    }
+
+    package "같은 요청 키 규약" {
+        class IdempotencyScope <<dataclass>> {
+            + member_id: UUID
+            + operation_id: str
+            + key: UUID
+            + request_digest: str
+        }
+    }
+}
+
+ServiceError --> ErrorCode
+ServiceError o-- FieldError
+ErrorResponse --> ErrorCode
+ErrorResponse o-- FieldError
+error_mapping ..> ServiceError
+error_mapping ..> ErrorResponse
+AccessTokenClaims ..> TokenCarrier : 실어 보내는 방식
+
+note right of ServiceError
+  계층 공통 오류(python-layered-architecture-guide.md §5.2)
+  - domain·application에서 발생시키고 presentation이 ErrorResponse로 바꿈
+  - 이름은 서비스마다 RecordError, DeliveryError로 둠(같은 모양)
+  - message는 화면에 그대로 보여 줄 쉬운 문구.
+    법적 효력·결과 약속 문구는 쓰지 않음(NFR-DLV-020)
+end note
+
+note bottom of error_mapping
+  오류 코드 → HTTP 상태(두 서비스 같음)
+  401 UNAUTHENTICATED, KAKAO_AUTH_FAILED
+  400 VALIDATION_FAILED, IDEMPOTENCY_KEY_REQUIRED, CONSENT_REQUIRED, UNDER_AGE_14
+  403 FORBIDDEN_NOT_OWNER, LINK_BOUND_TO_OTHER_ACCOUNT, NOT_BOUND_ACCOUNT, OWNER_PREVIEW_ONLY
+  404 RESOURCE_NOT_FOUND, LINK_UNAVAILABLE (내부 계약의 RECORD_NOT_CONFIRMED도 404)
+  409 RECORD_LOCKED, SPACE_PHOTO_LIMIT_EXCEEDED, RECORD_NOT_CONFIRMED,
+      MOVE_OUT_NOT_CONFIRMED, LANDLORD_ALREADY_RESPONDED
+  415 UNSUPPORTED_FILE_TYPE
+  422 IDEMPOTENCY_KEY_REUSED, SPACE_STATUS_NOT_ALLOWED,
+      CONFIRM_REQUIREMENTS_UNMET, ADDITION_PERIOD_ENDED, PHOTO_HAS_LOCATION
+  500 INTERNAL_ERROR / 503 IDP_UNAVAILABLE, PHOTO_STORE_FAILED, DEPENDENCY_UNAVAILABLE
+
+  검사 순서(모든 창구 공통, 앞에서 걸리면 뒤는 보지 않음)
+  401 로그인 → 400 입력 모양 → 404 대상 없음 → 403 주인·묶인 계정
+  → 409 상태(잠금·확정 전·응답 뒤) → 422 업무 규칙·같은 요청 키 다른 본문
+  이유: 주인이 아닌 사람에게 기록 상태(확정 여부)를 알려 주지 않음
+  예외: yaml에 404가 없는 창구(getOrCreateShareLink, getOwnerPreview)는
+  기록 없음도 403 FORBIDDEN_NOT_OWNER로 돌려줌(기록 유무를 알리지 않음)
+end note
+
+note right of AccessTokenClaims
+  로그인 정보(서명된 토큰) 공통 모양
+  - 발급: record-service만 함(카카오 앱 로그인·웹 연결)
+  - 확인: 두 서비스가 각자의 포트로 같은 서명 키 규칙을 따라 확인함
+  - 앱: Authorization Bearer / 임대인 웹: bj_session 쿠키(HttpOnly, Secure,
+    SameSite=Lax, Path=/api). 토큰 모양은 같음
+  - 계정 번호는 요청 본문에 싣지 않고 이 값에서만 꺼냄
+end note
+
+note right of PhotoReadUrl
+  짧은 기한 읽기 주소. 기한 600초 [가정]
+  기한이 지나면 같은 조회를 다시 부름.
+  사진 파일은 서버를 거치지 않고 저장소에서 바로 읽음
+end note
+
+note right of IdempotencyScope
+  Idempotency-Key 헤더(UUID v4) 규칙
+  - 범위: (회원 번호, operationId, 키), 보관 최소 24시간 [가정]
+  - 같은 키 + 같은 본문: 첫 결과 그대로(replayed=true)
+  - 같은 키 + 다른 본문: IDEMPOTENCY_KEY_REUSED(422)
+  - 결과 저장은 업무 저장과 같은 트랜잭션(각 서비스 저장 포트의 한 메서드 안)
+  - 사진 올리기는 헤더 대신 사진 번호(photoNo)가 같은 역할
+end note
+
+note top of SpaceCode
+  주고받는 칸 이름 규칙(두 서비스 같음)
+  - 코드 안 필드는 snake_case, 주고받는 JSON·폼 칸은 yaml 그대로 camelCase
+  - pydantic: alias_generator=to_camel, populate_by_name=True, 응답은 by_alias=True로 내보냄
+  - multipart 폼 칸(photoNo 등)은 경로 함수 인자에 alias로 지정
+  - 기록 읽기 창구가 넘기는 dict도 by_alias=True JSON 모양(나중 HTTP 응답과 같음)
+end note
+
+note bottom of DefectLabel
+  nullable 처리 규칙(yaml의 allOf + nullable)
+  - yaml(OpenAPI 3.0.3)은 "allOf: [$ref] + nullable: true"로 적음
+  - pydantic DTO는 "label: DefectLabel | None = None"으로 둠. 뜻은 "값이 없을 수 있음"으로 같음
+  - FastAPI가 내놓는 문서(OpenAPI 3.1)에는 anyOf [DefectLabel, null]로 보임.
+    yaml과 표기만 다르고 뜻은 같음. 화면은 null을 "이름표 없음"으로 처리함
+end note
+
+@enduml

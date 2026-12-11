@@ -1,0 +1,79 @@
+@startuml delivery-링크고치기
+' 유저스토리: UFR-DLV-030(새 링크 만들기), UFR-DLV-110(열람 계정 풀기), NFR-DLV-010(공유 링크 보호)
+' 외부 시퀀스: outer/07-임대인상태보기와링크고치기.puml (링크 고치기 구간)
+' 임대인 응답 뒤에는 둘 다 거절(팀 결정 20번)
+' 구조: Python Layered(DIP). Service는 포트만 호출함. 포트·구현체 이름은 가칭이며 클래스 설계·물리 설계에서 확정
+' 공통 검사 계층(Gatekeeper): presentation은 DIP상 저장소를 직접 부를 수 없어 로그인 검사만 하고,
+'   기록 주인·잠금·링크 묶인 계정 검사는 Service가 포트로 조회해 요청마다 다시 수행함
+!theme mono
+
+title delivery - 링크 고치기(새 링크 만들기·열람 계정 풀기)
+
+participant "LinkRouter\n(presentation)" as router
+participant "공통 검사 계층\n(Gatekeeper, presentation)" as guard
+participant "LinkService\n(application)" as svc
+participant "도메인 규칙\n(domain)" as domain
+participant "RecordReaderPort\n(InProcessRecordReader)" as reader
+participant "DeliveryRepositoryPort\n(SqlDeliveryRepository)" as repo
+participant "ClockPort\n(KstClock)" as clock
+participant "기록 서비스(E)" as rec
+database "전달확인 데이터(E)" as db
+
+-> router : 링크 고치기 요청(기록 번호, 종류: 새 링크 / 계정 풀기)
+activate router
+router -> guard : 로그인 검사
+activate guard
+guard --> router : 회원 번호
+deactivate guard
+router -> svc : 링크 고치기(회원 번호, 기록 번호, 종류)
+activate svc
+svc -> reader : 기록 주인 계정 조회(읽기만)
+activate reader
+reader -> rec : 기록 주인 조회
+rec --> reader : 주인 번호
+reader --> svc : 주인 번호
+deactivate reader
+svc -> repo : 사용 중 링크, 응답 줄 있는지 조회
+activate repo
+repo -> db : 링크·응답 줄 조회
+db --> repo : 조회 결과
+repo --> svc : 링크, 응답 여부
+deactivate repo
+
+alt 기록 주인 아님
+  svc --> router : 거절
+  [<-- router : 거절 응답
+else 응답 있음
+  svc --> router : 거절("집주인이 이미 응답해서 링크를 바꿀 수 없어요")
+  [<-- router : 거절 응답
+else 계정 풀기(UFR-DLV-110)
+  svc -> repo : 묶인 계정만 비우기(같은 링크 유지,\n풀린 계정의 열람·시도 줄은 지우지 않음)
+  activate repo
+  repo -> db : 묶인 계정 갱신(응답 줄이 없을 때만)
+  db --> repo : 갱신 결과
+  repo --> svc : 갱신 결과
+  deactivate repo
+  svc --> router : 풀기 완료
+  [<-- router : 성공 응답(같은 링크 다시 쓰기)
+else 새 링크 만들기(UFR-DLV-030)
+  svc -> domain : 임의 문자 32자 이상 새 링크 값 만들기
+  activate domain
+  domain --> svc : 새 링크 값
+  deactivate domain
+  svc -> clock : 지금 시각(한국 시간)
+  activate clock
+  clock --> svc : 폐기·생성 시각
+  deactivate clock
+  svc -> repo : 한 번에 처리: 이전 링크 폐기, 새 링크 저장
+  activate repo
+  repo -> db : 이전 링크 폐기 표시, 새 링크 저장(하나의 트랜잭션, 응답 줄이 없을 때만)
+  db --> repo : 저장 결과
+  repo --> svc : 새 링크
+  deactivate repo
+  svc --> router : 새 링크(메시지 초안은 delivery-공유링크만들기 규칙으로 채움)
+  [<-- router : 성공 응답(보내기 화면으로)
+end
+deactivate svc
+deactivate router
+
+@enduml

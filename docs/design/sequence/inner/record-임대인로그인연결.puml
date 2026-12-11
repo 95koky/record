@@ -1,0 +1,66 @@
+@startuml record-임대인로그인연결
+' 유저스토리: UFR-REC-020(임대인 로그인 연결), NFR-REC-050
+' 외부 시퀀스: outer/06-임대인열람과응답.puml (카카오 로그인 웹 연결 구간)
+' 단계별 횟수·돌아올 주소 정하기는 전달확인 서비스(delivery-링크열기와로그인단계)가 맡음. 여기는 카카오 확인·계정 번호 저장만
+' 구조: Python Layered(DIP). Service는 포트만 호출함. 포트·구현체 이름은 가칭이며 클래스 설계·물리 설계에서 확정
+' 공통 검사 계층(Gatekeeper): presentation은 DIP상 저장소를 직접 부를 수 없어 로그인 검사만 하고,
+'   기록 주인·잠금·링크 묶인 계정 검사는 Service가 포트로 조회해 요청마다 다시 수행함
+!theme mono
+
+title record - 임대인 로그인 연결(웹 연결)
+
+participant "AuthRouter\n(presentation)" as router
+participant "AuthService\n(application)" as svc
+participant "IdentityProviderPort\n(KakaoIdentityGateway)" as idp
+participant "MemberRepositoryPort\n(SqlMemberRepository)" as memberRepo
+participant "AuthTokenPort\n(JwtTokenIssuer)" as token
+participant "AlertPort\n(MessengerAlertGateway)" as alert
+participant "카카오 로그인(E)" as kakao
+database "기록 데이터(E)" as db
+participant "팀 메신저(E)" as msg
+
+-> router : 카카오 돌아오기 요청(인증 코드, 돌아올 화면 값)
+activate router
+router -> svc : 웹 로그인 연결 처리(인증 코드)
+activate svc
+
+svc -> idp : 인증 코드로 계정 구분 번호 확인 요청(웹 연결)
+activate idp
+idp -> kakao : 인증 코드 확인(웹용 등록, 시간 제한)
+kakao --> idp : 확인 결과
+
+alt 취소·실패·동의 거부
+  idp --> svc : 신원 확인 실패
+  deactivate idp
+  svc -> alert : 로그인 실패 알림 요청
+  activate alert
+  alert -->> msg : 실패 알림(비동기)
+  deactivate alert
+  svc --> router : 로그인 실패
+  [<-- router : 돌아올 화면 값의 링크 화면으로 이동(실패 표시)
+else 성공
+  activate idp
+  idp --> svc : 계정 구분 번호
+  deactivate idp
+  svc -> memberRepo : 계정 구분 번호로 회원 조회, 없으면 만들기
+  activate memberRepo
+  note right of memberRepo
+    계정 종류(임대인·임차인)를 고정하지 않음.
+    한 사람이 임차인 기록과 남의 링크 열람을 함께 쓸 수 있음.
+    기록 주인 여부는 요청마다 기록 기준으로 판정함
+  end note
+  memberRepo -> db : 회원 조회·없으면 저장
+  db --> memberRepo : 회원
+  memberRepo --> svc : 회원
+  deactivate memberRepo
+  svc -> token : 서비스 로그인 정보 발급(회원 번호)
+  activate token
+  token --> svc : 로그인 정보
+  deactivate token
+  svc --> router : 로그인 성공(로그인 정보)
+  [<-- router : 돌아올 화면 값의 링크 화면으로 이동(로그인 정보 포함)
+end
+deactivate svc
+deactivate router
+
+@enduml

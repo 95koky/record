@@ -1,0 +1,38 @@
+@startuml 10-운영상태확인과실패알림
+' 유저스토리: NFR-REC-040(끊김 없는 운영·백업·알림·암호 통신), NFR-REC-080(서비스 구조, S)
+' 논리 아키텍처 플로우: F12
+' 작성: 아키 / 2026-12-11 / 확인 도구·메신저 연결 방식은 물리 아키텍처 단계에서 확정
+!theme mono
+
+title 운영 상태 확인과 실패 알림 - 외부 시퀀스
+
+participant "바깥 확인 도구(E)" as monitor
+participant "https 앞단" as gw
+participant "방증 서버\n[상태 확인 창구]" as health
+database "기록·전달확인 데이터" as db
+database "사진 저장소\n(비공개)" as store
+participant "팀 메신저(E)" as msg
+
+loop 5분마다
+  monitor -> gw : [HTTPS] 상태 확인 요청
+  gw -> health : 상태 확인 전달(로그인 검사 없음, 민감 정보 없음)
+  health -> db : 연결만 가볍게 확인
+  db --> health : 응답
+  health -> store : 연결만 가볍게 확인
+  store --> health : 응답
+  alt 모두 정상
+    health --> gw : 정상
+    gw --> monitor : 정상
+  else 하나라도 실패 또는 응답 없음
+    health --> gw : 이상(실패 항목)
+    gw --> monitor : 이상
+    monitor -->> msg : 실패 알림(10분 안)
+  end
+end
+
+note over health, msg
+  올리기·확정·로그인 실패 알림은 각 플로우(01·03·04)에서 서버가 비동기로 보냄.
+  알림 실패는 서비스 응답에 영향 없음. 메시지 큐 없음(MVP).
+end note
+
+@enduml

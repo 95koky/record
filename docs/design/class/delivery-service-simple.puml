@@ -1,0 +1,150 @@
+@startuml delivery-service-simple
+!theme mono
+
+title 전달확인 서비스(delivery-service, DLV) - 요약 클래스 다이어그램 (Python Layered Architecture + DIP)
+
+' 작성: 아키(소프트웨어 아키텍트) / 2026-12-11 / 설계 Phase 2 Step 3-3
+' 유저스토리: UFR-DLV-010 ~ 110, NFR-DLV-010 ~ 030, UFR-REC-020(단계 횟수 몫), NFR-REC-090
+' 상세판: docs/design/class/delivery-service.puml (프라퍼티·메서드는 상세판에만 적음)
+' 칸막이: 기록 서비스 코드 import 없음. RecordReaderPort(읽기만) 하나로만 기록에 닿음
+' MVP AI 없음(0개). AI Pipeline 클래스 없음
+
+package "delivery-service.app.domain" {
+    class ShareLink <<dataclass>>
+    class DeliveryLine <<dataclass>>
+    class AccessStepLine <<dataclass>>
+    class ViewSummary <<dataclass>>
+    class ResponseLine <<dataclass>>
+    class ResponseTargetValue <<dataclass>>
+    class DefectFact <<dataclass>>
+    class MessageDraftText <<dataclass>>
+    class StageResult <<dataclass>>
+    class link_rules <<module>>
+    class message_rules <<module>>
+    class landing_rules <<module>>
+    class view_rules <<module>>
+    class stage_rules <<module>>
+    class response_rules <<module>>
+}
+
+package "delivery-service.app.application" {
+    package "models" {
+        class DeliveryError
+        class "요청·응답 DTO (yaml 스키마 이름 그대로)" as Dtos <<pydantic>>
+        class "기록 읽기 결과 Snapshot\n(전달확인 쪽 복사본)" as Snapshots <<pydantic>>
+        class ServicePolicy <<dataclass>>
+    }
+    package "ports" {
+        interface RecordReaderPort <<Protocol>>
+        interface DeliveryRepositoryPort <<Protocol>>
+        interface PhotoStoragePort <<Protocol>>
+        interface ClockPort <<Protocol>>
+        interface AccessTokenVerifierPort <<Protocol>>
+        interface LoginUrlPort <<Protocol>>
+    }
+    package "services" {
+        class MemberAuthService
+        class LinkService
+        class ViewerService
+        class StatusService
+        class ResponseService
+        class DeliveryServices <<dataclass>>
+    }
+}
+
+package "delivery-service.app.infrastructure" {
+    class InProcessRecordReader
+    class SqlDeliveryRepository
+    class ObjectPhotoStorage
+    class KstClock
+    class FixedClock
+    class JwtAccessTokenVerifier
+    class KakaoLoginUrlBuilder
+    class Settings <<dataclass>>
+    class settings_loader <<module>>
+}
+
+package "delivery-service.app.presentation" {
+    class api <<module>>
+    class request_guard <<module>>
+    class ShareLinkRouter <<module>>
+    class LandlordStatusRouter <<module>>
+    class LandlordAccessRouter <<module>>
+    class LandlordResponseRouter <<module>>
+}
+
+package "delivery-service.app" {
+    class bootstrap <<module>>
+}
+
+note bottom of ShareLinkRouter
+  경로 함수 ↔ API 매핑 (12개)
+  get_or_create_share_link: POST /records/{recordId}/share-link 공유 링크와 메시지 초안 가져오기
+  record_delivery: POST /records/{recordId}/deliveries 보냈다고 남기기
+  reissue_share_link: POST /records/{recordId}/share-link/reissue 새 링크 만들기
+  unbind_link_viewer: DELETE /records/{recordId}/share-link/bound-account 열람 계정 풀기
+  get_landlord_status: GET /records/{recordId}/landlord-status 임대인 상태 보기
+  get_owner_preview: GET /records/{recordId}/landlord-preview 집주인 화면으로 보기
+  open_share_link: GET /links/{linkToken} 링크 열기(로그인 전)
+  start_landlord_login: POST /links/{linkToken}/login-start 임대인 카카오 로그인 시작
+  record_login_event: POST /links/{linkToken}/login-events 로그인 실패·취소 횟수 남기기
+  view_shared_record: POST /links/{linkToken}/views 기록 열람(열람 기록과 링크 계정 묶기)
+  upload_objection_photo: POST /links/{linkToken}/objection-photos 이의 사진 올리기
+  submit_landlord_response: POST /links/{linkToken}/responses 확인·이의 남기기
+  (Router 이름: ShareLinkRouter 4, LandlordStatusRouter 2, LandlordAccessRouter 4, LandlordResponseRouter 2)
+end note
+
+ResponseLine *-- ResponseTargetValue
+message_rules ..> DefectFact
+message_rules ..> MessageDraftText
+stage_rules ..> StageResult
+LinkService ..> link_rules
+LinkService ..> message_rules
+ViewerService ..> landing_rules
+ViewerService ..> view_rules
+StatusService ..> stage_rules
+ResponseService ..> response_rules
+
+MemberAuthService --> AccessTokenVerifierPort
+LinkService --> RecordReaderPort
+LinkService --> DeliveryRepositoryPort
+ViewerService --> RecordReaderPort
+ViewerService --> DeliveryRepositoryPort
+ViewerService --> PhotoStoragePort
+ViewerService --> LoginUrlPort
+StatusService --> RecordReaderPort
+StatusService --> DeliveryRepositoryPort
+StatusService --> PhotoStoragePort
+ResponseService --> RecordReaderPort
+ResponseService --> DeliveryRepositoryPort
+ResponseService --> PhotoStoragePort
+LinkService --> ClockPort
+ViewerService --> ClockPort
+StatusService --> ClockPort
+ResponseService --> ClockPort
+RecordReaderPort ..> Snapshots
+
+InProcessRecordReader ..|> RecordReaderPort
+SqlDeliveryRepository ..|> DeliveryRepositoryPort
+ObjectPhotoStorage ..|> PhotoStoragePort
+KstClock ..|> ClockPort
+FixedClock ..|> ClockPort
+JwtAccessTokenVerifier ..|> AccessTokenVerifierPort
+KakaoLoginUrlBuilder ..|> LoginUrlPort
+settings_loader ..> Settings
+
+request_guard --> MemberAuthService
+ShareLinkRouter --> LinkService
+LandlordStatusRouter --> StatusService
+LandlordStatusRouter --> ViewerService
+LandlordAccessRouter --> ViewerService
+LandlordResponseRouter --> ResponseService
+api ..> DeliveryServices
+
+bootstrap ..> settings_loader : 설정 로딩
+bootstrap ..> InProcessRecordReader : 생성
+bootstrap ..> SqlDeliveryRepository : 생성
+bootstrap ..> DeliveryServices : 포트 주입·생성
+api ..> bootstrap : services 미주입 시에만
+
+@enduml

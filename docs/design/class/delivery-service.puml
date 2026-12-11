@@ -1,0 +1,924 @@
+@startuml delivery-service
+!theme mono
+
+title 전달확인 서비스(delivery-service, DLV) - 클래스 다이어그램 (Python Layered Architecture + DIP)
+
+' 작성: 아키(소프트웨어 아키텍트) / 2026-12-11 / 설계 Phase 2 Step 3-3 클래스 설계 2단계
+' 유저스토리: UFR-DLV-010, 020, 030, 040, 050, 060, 070, 080, 090, 100, 110, NFR-DLV-010, 020, 030,
+'            UFR-REC-020(로그인 단계 횟수 몫), NFR-REC-090(보낸 시각)
+' 입력: docs/design/api/delivery-service-api.yaml(경로 12개), docs/design/sequence/inner/delivery-*.puml(7개),
+'      record-service-api.yaml의 RecordReadPort 내부 계약 2개, docs/design/class/common-base.puml(규약 복제)
+' 설계 아키텍처 패턴: Layered Architecture (DIP) 고정(python-layered-architecture-guide.md)
+' 칸막이: 기록 서비스 코드를 import하지 않음. 기록에 닿는 길은 RecordReaderPort(읽기만) 하나뿐.
+'        기록 → 전달확인 호출은 없음. 읽기 결과 모양은 이 서비스 안에 따로 정의함(Snapshot DTO)
+' MVP AI 없음(0개). AI Pipeline 클래스는 만들지 않음(Phase 3 확장 자리)
+'
+' 표기 규칙
+' - 생성자: <<create>> {클래스명}(인자), 서비스 생성자 인자는 포트 타입(+ 정책 값 묶음)만 사용
+' - 포트: interface {역할}Port <<Protocol>>, 메서드는 {abstract}
+' - 어댑터: 포트 실현 관계(..|>), DTO: <<pydantic>>, 값 객체·엔티티: <<dataclass>>, 함수 모음: <<module>>
+' - 의존 방향: presentation·infrastructure → application → domain
+
+' =====================================================================
+package "delivery-service.app.domain" {
+
+    enum SpaceCode {
+        ENTRANCE
+        ROOM
+        KITCHEN
+        BATHROOM
+        WINDOW
+        OTHER_ROOM
+        BALCONY
+        CLOSET
+        APPLIANCE
+    }
+
+    enum SpaceStatus {
+        DEFECT
+        NO_DEFECT
+        NOT_APPLICABLE
+    }
+
+    enum ShotType {
+        WIDE
+        CLOSE
+    }
+
+    enum DefectLabel {
+        STAIN
+        SCRATCH
+        MOLD
+        NOT_WORKING
+        SMELL
+        OTHER
+    }
+
+    enum DraftKind {
+        FIRST
+        SECOND
+    }
+
+    enum DeliveryChannel {
+        KAKAOTALK
+        SMS
+        OTHER
+    }
+
+    enum AccessStep {
+        LINK_OPENED
+        LOGIN_CLICKED
+        LOGIN_FAILED
+        LOGIN_CANCELLED
+        PHONE_LOGIN_CLICKED
+        LOGIN_COMPLETED
+        OTHER_ACCOUNT_ATTEMPT
+    }
+
+    enum LoginEventKind {
+        LOGIN_FAILED
+        LOGIN_CANCELLED
+        PHONE_LOGIN_CLICKED
+    }
+
+    enum ResponseKind {
+        ACKNOWLEDGED
+        OBJECTION
+    }
+
+    enum LandlordStage {
+        NOT_SENT
+        SENT_NOT_VIEWED
+        VIEWED_AWAITING
+        VIEWED_NO_RESPONSE
+        ACKNOWLEDGED
+        OBJECTED
+    }
+
+    enum ViewDecision {
+        LINK_UNAVAILABLE
+        OWNER_PREVIEW
+        BIND_AND_VIEW
+        SAME_ACCOUNT_VIEW
+        OTHER_ACCOUNT
+    }
+
+    class ShareLink <<dataclass>> {
+        + link_id: UUID
+        + record_id: UUID
+        + token: str
+        + created_at: datetime
+        + revoked_at: datetime | None
+        + bound_member_id: UUID | None
+        + bound_at: datetime | None
+        + is_active(): bool
+    }
+
+    class DeliveryLine <<dataclass>> {
+        + delivery_id: UUID
+        + record_id: UUID
+        + link_id: UUID
+        + channel: DeliveryChannel
+        + round: DraftKind
+        + sent_at: datetime
+    }
+
+    class AccessStepLine <<dataclass>> {
+        + link_id: UUID
+        + step: AccessStep
+        + member_id: UUID | None
+        + occurred_at: datetime
+    }
+
+    class ViewSummary <<dataclass>> {
+        + link_id: UUID
+        + member_id: UUID
+        + first_viewed_at: datetime
+        + last_viewed_at: datetime
+        + view_count: int
+    }
+
+    class ResponseTargetValue <<dataclass>> {
+        + scope: str
+        + section: str | None
+        + space_code: SpaceCode | None
+        + photo_no: UUID | None
+        + addition_id: UUID | None
+    }
+
+    class ResponseLine <<dataclass>> {
+        + response_id: UUID
+        + link_id: UUID
+        + member_id: UUID
+        + kind: ResponseKind
+        + target: ResponseTargetValue
+        + text: str | None
+        + photo_keys: list[str]
+        + responded_at: datetime
+    }
+
+    class DefectFact <<dataclass>> {
+        + space_code: SpaceCode
+        + label: DefectLabel | None
+        + text: str | None
+    }
+
+    class MessageDraftText <<dataclass>> {
+        + text: str
+        + defect_count: int
+        + omitted_defect_count: int
+    }
+
+    class StageResult <<dataclass>> {
+        + stage: LandlordStage
+        + stage_day_n: int | None
+        + status_text: str
+        + can_fix_link: bool
+    }
+
+    class link_rules <<module>> {
+        + TOKEN_PATTERN: str
+        + new_link_token(): str
+        + new_nonce(): str
+        + build_login_state(link_token: str, nonce: str): str
+        + check_can_fix_link(has_responses: bool): None
+    }
+
+    class message_rules <<module>> {
+        + MAX_DEFECTS_IN_DRAFT: int
+        + build_message_draft(address: str, address_detail: str, move_in_date: date, defects: list[DefectFact], addition_defects: list[DefectFact], kind: DraftKind): MessageDraftText
+    }
+
+    class landing_rules <<module>> {
+        + mask_address(address: str, address_detail: str): str
+        + is_link_preview_agent(user_agent: str | None): bool
+        + landing_texts(): dict[str, str]
+    }
+
+    class view_rules <<module>> {
+        + decide_view(link: ShareLink | None, owner_member_id: UUID | None, requester_id: UUID): ViewDecision
+    }
+
+    class stage_rules <<module>> {
+        + NO_RESPONSE_AFTER_DAYS: int
+        + compute_stage(deliveries: list[DeliveryLine], view: ViewSummary | None, responses: list[ResponseLine], now: datetime): StageResult
+    }
+
+    class response_rules <<module>> {
+        + TEXT_MAX: int
+        + validate_response(kind: ResponseKind, target: ResponseTargetValue, text: str | None): None
+    }
+}
+
+' =====================================================================
+package "delivery-service.app.application" {
+
+    package "models" {
+        enum ErrorCode {
+            UNAUTHENTICATED
+            FORBIDDEN_NOT_OWNER
+            VALIDATION_FAILED
+            IDEMPOTENCY_KEY_REQUIRED
+            IDEMPOTENCY_KEY_REUSED
+            RESOURCE_NOT_FOUND
+            INTERNAL_ERROR
+            CONSENT_REQUIRED
+            UNDER_AGE_14
+            KAKAO_AUTH_FAILED
+            IDP_UNAVAILABLE
+            RECORD_LOCKED
+            SPACE_PHOTO_LIMIT_EXCEEDED
+            UNSUPPORTED_FILE_TYPE
+            PHOTO_HAS_LOCATION
+            PHOTO_STORE_FAILED
+            SPACE_STATUS_NOT_ALLOWED
+            CONFIRM_REQUIREMENTS_UNMET
+            ADDITION_PERIOD_ENDED
+            RECORD_NOT_CONFIRMED
+            MOVE_OUT_NOT_CONFIRMED
+            LINK_UNAVAILABLE
+            LINK_BOUND_TO_OTHER_ACCOUNT
+            NOT_BOUND_ACCOUNT
+            OWNER_PREVIEW_ONLY
+            LANDLORD_ALREADY_RESPONDED
+            DEPENDENCY_UNAVAILABLE
+        }
+
+        class DeliveryError {
+            + code: ErrorCode
+            + message: str
+            + status_code: int
+            + details: dict | None
+            + field_errors: list[FieldError]
+            + <<create>> DeliveryError(code: ErrorCode, message: str, status_code: int, details: dict | None, field_errors: list[FieldError])
+        }
+
+        class FieldError <<pydantic>> {
+            + field: str
+            + reason: str
+        }
+
+        class ErrorResponse <<pydantic>> {
+            + code: ErrorCode
+            + message: str
+            + field_errors: list[FieldError] | None
+            + details: dict | None
+            + trace_id: str
+        }
+
+        class PhotoReadUrl <<pydantic>> {
+            + photo_no: UUID | None
+            + url: str
+            + expires_at: datetime
+        }
+
+        class ServicePolicy <<dataclass>> {
+            + read_url_ttl_seconds: int
+            + link_base_url: str
+            + idempotency_retention_hours: int
+        }
+
+        class IdempotencyScope <<dataclass>> {
+            + member_id: UUID
+            + operation_id: str
+            + key: UUID
+            + request_digest: str
+        }
+
+        enum ReadScope {
+            SUMMARY
+            FULL
+        }
+
+        class ConfirmedPhotoSnapshot <<pydantic>> {
+            + photo_no: UUID
+            + shot_type: ShotType
+            + received_at: datetime
+            + label: DefectLabel | None
+            + text: str | None
+            + thumbnail_key: str | None
+            + original_key: str | None
+        }
+
+        class ConfirmedSpaceSnapshot <<pydantic>> {
+            + space_code: SpaceCode
+            + status: SpaceStatus
+            + photos: list[ConfirmedPhotoSnapshot]
+        }
+
+        class ConfirmedAdditionSnapshot <<pydantic>> {
+            + addition_id: UUID
+            + day_n: int
+            + registered_at: datetime
+            + spaces: list[ConfirmedSpaceSnapshot]
+        }
+
+        class ConfirmedRecordSnapshot <<pydantic>> {
+            + record_id: UUID
+            + owner_member_id: UUID
+            + address: str
+            + address_detail: str
+            + move_in_date: date
+            + move_in_confirmed_at: datetime
+            + spaces: list[ConfirmedSpaceSnapshot]
+            + additions: list[ConfirmedAdditionSnapshot]
+        }
+
+        class RecordOwnerSnapshot <<pydantic>> {
+            + record_id: UUID
+            + owner_member_id: UUID
+            + move_in_confirmed: bool
+        }
+
+        class ShareLinkRequest <<pydantic>> {
+            + draft_kind: DraftKind
+        }
+
+        class MessageDraft <<pydantic>> {
+            + text: str
+            + defect_count: int
+            + omitted_defect_count: int
+        }
+
+        class ShareLinkResponse <<pydantic>> {
+            + link_url: str
+            + link_created_at: datetime
+            + message_draft: MessageDraft
+        }
+
+        class DeliveryRequest <<pydantic>> {
+            + channel: DeliveryChannel
+            + round: DraftKind
+        }
+
+        class DeliveryResponse <<pydantic>> {
+            + delivery_id: UUID
+            + channel: DeliveryChannel
+            + round: DraftKind
+            + sent_at: datetime
+            + replayed: bool
+        }
+
+        class UnbindResponse <<pydantic>> {
+            + link_url: str
+            + unbound_at: datetime
+        }
+
+        class ResponseTarget <<pydantic>> {
+            + scope: str
+            + section: str | None
+            + space_code: SpaceCode | None
+            + photo_no: UUID | None
+            + addition_id: UUID | None
+        }
+
+        class LandlordResponseLine <<pydantic>> {
+            + response_id: UUID
+            + kind: ResponseKind
+            + target: ResponseTarget
+            + text: str | None
+            + photo_keys: list[str]
+            + photos: list[PhotoReadUrl]
+            + responded_at: datetime
+            + replayed: bool | None
+        }
+
+        class LandlordStatusResponse <<pydantic>> {
+            + record_id: UUID
+            + stage: LandlordStage
+            + stage_day_n: int | None
+            + status_text: str
+            + last_sent_at: datetime | None
+            + first_viewed_at: datetime | None
+            + last_viewed_at: datetime | None
+            + view_count: int
+            + responses: list[LandlordResponseLine]
+            + other_account_attempts: list[datetime]
+            + can_fix_link: bool
+        }
+
+        class LinkLandingResponse <<pydantic>> {
+            + sender_label: str
+            + masked_address: str
+            + meaning_notice: str
+            + binding_notice: str
+            + landlord_notice: str
+            + login_guide: str
+        }
+
+        class LoginStartResponse <<pydantic>> {
+            + authorize_url: str
+        }
+
+        class LoginStartResult <<dataclass>> {
+            + response: LoginStartResponse
+            + nonce: str
+        }
+
+        class LoginEventRequest <<pydantic>> {
+            + kind: LoginEventKind
+        }
+
+        class LandlordPhotoView <<pydantic>> {
+            + photo_no: UUID
+            + shot_type: ShotType
+            + received_at: datetime
+            + label: DefectLabel | None
+            + text: str | None
+            + thumbnail: PhotoReadUrl
+            + original: PhotoReadUrl | None
+        }
+
+        class LandlordSpaceView <<pydantic>> {
+            + space_code: SpaceCode
+            + status: SpaceStatus
+            + photos: list[LandlordPhotoView]
+        }
+
+        class LandlordAdditionView <<pydantic>> {
+            + addition_id: UUID
+            + day_label: str
+            + registered_at: datetime
+            + spaces: list[LandlordSpaceView]
+        }
+
+        class LandlordRecordView <<pydantic>> {
+            + mode: str
+            + respond_enabled: bool
+            + address: str
+            + move_in_date: date
+            + move_in_confirmed_at: datetime
+            + first_record: list[LandlordSpaceView]
+            + additions: list[LandlordAdditionView]
+            + my_responses: list[LandlordResponseLine]
+        }
+
+        class ObjectionPhotoUploadResponse <<pydantic>> {
+            + photo_key: str
+            + uploaded_at: datetime
+        }
+
+        class LandlordResponseRequest <<pydantic>> {
+            + target: ResponseTarget
+            + kind: ResponseKind
+            + text: str | None
+            + photo_keys: list[str]
+        }
+    }
+
+    package "ports" {
+        interface RecordReaderPort <<Protocol>> {
+            {abstract} + read_confirmed(record_id: UUID, scope: ReadScope): ConfirmedRecordSnapshot | None
+            {abstract} + read_owner(record_id: UUID): RecordOwnerSnapshot | None
+        }
+
+        interface DeliveryRepositoryPort <<Protocol>> {
+            {abstract} + find_active_link_by_record(record_id: UUID): ShareLink | None
+            {abstract} + find_link_by_token(token: str): ShareLink | None
+            {abstract} + save_link_if_absent(link: ShareLink): ShareLink
+            {abstract} + reissue_link_atomically(record_id: UUID, new_link: ShareLink, revoked_at: datetime): ShareLink | None
+            {abstract} + unbind_viewer_if_no_response(link_id: UUID, unbound_at: datetime): bool
+            {abstract} + bind_viewer_if_unbound(link_id: UUID, member_id: UUID, bound_at: datetime): bool
+            {abstract} + upsert_view(link_id: UUID, member_id: UUID, viewed_at: datetime): ViewSummary
+            {abstract} + append_access_step(line: AccessStepLine): None
+            {abstract} + find_idempotent_result(scope: IdempotencyScope): dict | None
+            {abstract} + append_delivery(line: DeliveryLine, scope: IdempotencyScope, result: dict): DeliveryLine
+            {abstract} + append_response(line: ResponseLine, scope: IdempotencyScope, result: dict): ResponseLine
+            {abstract} + has_responses(record_id: UUID): bool
+            {abstract} + find_deliveries(record_id: UUID): list[DeliveryLine]
+            {abstract} + find_view_summary(record_id: UUID): ViewSummary | None
+            {abstract} + find_responses(record_id: UUID, member_id: UUID | None): list[ResponseLine]
+            {abstract} + find_other_account_attempts(record_id: UUID): list[datetime]
+        }
+
+        interface PhotoStoragePort <<Protocol>> {
+            {abstract} + save_objection_photo(link_id: UUID, content: bytes, content_type: str): str
+            {abstract} + issue_read_url(key: str, ttl_seconds: int): PhotoReadUrl
+        }
+
+        interface ClockPort <<Protocol>> {
+            {abstract} + now(): datetime
+        }
+
+        interface AccessTokenVerifierPort <<Protocol>> {
+            {abstract} + verify(token: str): UUID
+        }
+
+        interface LoginUrlPort <<Protocol>> {
+            {abstract} + build_authorize_url(state: str): str
+        }
+    }
+
+    package "services" {
+        class MemberAuthService {
+            - token_verifier: AccessTokenVerifierPort
+            + <<create>> MemberAuthService(token_verifier: AccessTokenVerifierPort)
+            + authenticate(token: str | None): UUID
+        }
+
+        class LinkService {
+            - record_reader: RecordReaderPort
+            - repository: DeliveryRepositoryPort
+            - clock: ClockPort
+            - policy: ServicePolicy
+            + <<create>> LinkService(record_reader: RecordReaderPort, repository: DeliveryRepositoryPort, clock: ClockPort, policy: ServicePolicy)
+            + get_or_create_share_link(member_id: UUID, record_id: UUID, request: ShareLinkRequest): ShareLinkResponse
+            + record_delivery(member_id: UUID, record_id: UUID, request: DeliveryRequest, idempotency_key: UUID): tuple[DeliveryResponse, bool]
+            + reissue_share_link(member_id: UUID, record_id: UUID): ShareLinkResponse
+            + unbind_link_viewer(member_id: UUID, record_id: UUID): UnbindResponse
+            - _require_owner(member_id: UUID, record_id: UUID): RecordOwnerSnapshot
+            - _build_draft(snapshot: ConfirmedRecordSnapshot, kind: DraftKind): MessageDraft
+        }
+
+        class ViewerService {
+            - record_reader: RecordReaderPort
+            - repository: DeliveryRepositoryPort
+            - photo_storage: PhotoStoragePort
+            - login_url: LoginUrlPort
+            - clock: ClockPort
+            - policy: ServicePolicy
+            + <<create>> ViewerService(record_reader: RecordReaderPort, repository: DeliveryRepositoryPort, photo_storage: PhotoStoragePort, login_url: LoginUrlPort, clock: ClockPort, policy: ServicePolicy)
+            + open_share_link(link_token: str, user_agent: str | None): LinkLandingResponse
+            + start_landlord_login(link_token: str): LoginStartResult
+            + record_login_event(link_token: str, request: LoginEventRequest): None
+            + view_shared_record(member_id: UUID, link_token: str): LandlordRecordView
+            + get_owner_preview(member_id: UUID, record_id: UUID): LandlordRecordView
+            - _require_active_link(link_token: str): ShareLink
+            - _to_record_view(snapshot: ConfirmedRecordSnapshot, mode: str, responses: list[ResponseLine]): LandlordRecordView
+        }
+
+        class StatusService {
+            - record_reader: RecordReaderPort
+            - repository: DeliveryRepositoryPort
+            - photo_storage: PhotoStoragePort
+            - clock: ClockPort
+            - policy: ServicePolicy
+            + <<create>> StatusService(record_reader: RecordReaderPort, repository: DeliveryRepositoryPort, photo_storage: PhotoStoragePort, clock: ClockPort, policy: ServicePolicy)
+            + get_landlord_status(member_id: UUID, record_id: UUID): LandlordStatusResponse
+        }
+
+        class ResponseService {
+            - record_reader: RecordReaderPort
+            - repository: DeliveryRepositoryPort
+            - photo_storage: PhotoStoragePort
+            - clock: ClockPort
+            + <<create>> ResponseService(record_reader: RecordReaderPort, repository: DeliveryRepositoryPort, photo_storage: PhotoStoragePort, clock: ClockPort)
+            + upload_objection_photo(member_id: UUID, link_token: str, content: bytes, content_type: str): ObjectionPhotoUploadResponse
+            + submit_landlord_response(member_id: UUID, link_token: str, request: LandlordResponseRequest, idempotency_key: UUID): tuple[LandlordResponseLine, bool]
+            - _require_bound_account(member_id: UUID, link: ShareLink): None
+        }
+
+        class DeliveryServices <<dataclass>> {
+            + auth: MemberAuthService
+            + link: LinkService
+            + viewer: ViewerService
+            + status: StatusService
+            + response: ResponseService
+        }
+    }
+}
+
+' =====================================================================
+package "delivery-service.app.infrastructure" {
+    class Settings <<dataclass>> {
+        + db_dsn: str
+        + photo_bucket: str
+        + token_signing_key: str
+        + kakao_client_id: str
+        + kakao_web_redirect_uri: str
+        + read_url_ttl_seconds: int
+        + link_base_url: str
+        + idempotency_retention_hours: int
+        + fixed_now: datetime | None
+    }
+
+    class settings_loader <<module>> {
+        + load_settings(): Settings
+    }
+
+    class InProcessRecordReader {
+        - read_confirmed_call: Callable[[str, str], dict | None]
+        - read_owner_call: Callable[[str], dict | None]
+        + <<create>> InProcessRecordReader(read_confirmed_call: Callable, read_owner_call: Callable)
+        + read_confirmed(record_id: UUID, scope: ReadScope): ConfirmedRecordSnapshot | None
+        + read_owner(record_id: UUID): RecordOwnerSnapshot | None
+    }
+
+    class SqlDeliveryRepository {
+        - connection_factory: Callable
+        + <<create>> SqlDeliveryRepository(connection_factory: Callable)
+        + find_active_link_by_record(record_id: UUID): ShareLink | None
+        + find_link_by_token(token: str): ShareLink | None
+        + save_link_if_absent(link: ShareLink): ShareLink
+        + reissue_link_atomically(record_id: UUID, new_link: ShareLink, revoked_at: datetime): ShareLink | None
+        + unbind_viewer_if_no_response(link_id: UUID, unbound_at: datetime): bool
+        + bind_viewer_if_unbound(link_id: UUID, member_id: UUID, bound_at: datetime): bool
+        + upsert_view(link_id: UUID, member_id: UUID, viewed_at: datetime): ViewSummary
+        + append_access_step(line: AccessStepLine): None
+        + find_idempotent_result(scope: IdempotencyScope): dict | None
+        + append_delivery(line: DeliveryLine, scope: IdempotencyScope, result: dict): DeliveryLine
+        + append_response(line: ResponseLine, scope: IdempotencyScope, result: dict): ResponseLine
+        + has_responses(record_id: UUID): bool
+        + find_deliveries(record_id: UUID): list[DeliveryLine]
+        + find_view_summary(record_id: UUID): ViewSummary | None
+        + find_responses(record_id: UUID, member_id: UUID | None): list[ResponseLine]
+        + find_other_account_attempts(record_id: UUID): list[datetime]
+    }
+
+    class ObjectPhotoStorage {
+        - bucket: str
+        - client_factory: Callable
+        + <<create>> ObjectPhotoStorage(bucket: str, client_factory: Callable)
+        + save_objection_photo(link_id: UUID, content: bytes, content_type: str): str
+        + issue_read_url(key: str, ttl_seconds: int): PhotoReadUrl
+    }
+
+    class KstClock {
+        + <<create>> KstClock()
+        + now(): datetime
+    }
+
+    class FixedClock {
+        - fixed_now: datetime
+        + <<create>> FixedClock(fixed_now: datetime)
+        + now(): datetime
+    }
+
+    class JwtAccessTokenVerifier {
+        - signing_key: str
+        - clock: ClockPort
+        + <<create>> JwtAccessTokenVerifier(signing_key: str, clock: ClockPort)
+        + verify(token: str): UUID
+    }
+
+    class KakaoLoginUrlBuilder {
+        - client_id: str
+        - redirect_uri: str
+        + <<create>> KakaoLoginUrlBuilder(client_id: str, redirect_uri: str)
+        + build_authorize_url(state: str): str
+    }
+}
+
+' =====================================================================
+package "delivery-service.app.presentation" {
+    class api <<module>> {
+        + create_router(services: DeliveryServices | None): APIRouter
+        + register_error_handlers(app: FastAPI): None
+        + create_app(services: DeliveryServices | None): FastAPI
+        - handle_delivery_error(request: Request, error: DeliveryError): JSONResponse
+        - handle_validation_error(request: Request, error: RequestValidationError): JSONResponse
+    }
+
+    class request_guard <<module>> {
+        + current_member_id(authorization: str | None, bj_session: str | None): UUID
+        + require_idempotency_key(idempotency_key: str | None): UUID
+        + require_image(content_type: str): None
+    }
+
+    class ShareLinkRouter <<module>> {
+        + get_or_create_share_link(record_id: UUID, request: ShareLinkRequest): ShareLinkResponse
+        + record_delivery(record_id: UUID, request: DeliveryRequest, idempotency_key: str): DeliveryResponse
+        + reissue_share_link(record_id: UUID): ShareLinkResponse
+        + unbind_link_viewer(record_id: UUID): UnbindResponse
+    }
+
+    class LandlordStatusRouter <<module>> {
+        + get_landlord_status(record_id: UUID): LandlordStatusResponse
+        + get_owner_preview(record_id: UUID): LandlordRecordView
+    }
+
+    class LandlordAccessRouter <<module>> {
+        + open_share_link(link_token: str, user_agent: str | None): LinkLandingResponse
+        + start_landlord_login(link_token: str): LoginStartResponse
+        + record_login_event(link_token: str, request: LoginEventRequest): None
+        + view_shared_record(link_token: str): LandlordRecordView
+    }
+
+    class LandlordResponseRouter <<module>> {
+        + upload_objection_photo(link_token: str, file: UploadFile): ObjectionPhotoUploadResponse
+        + submit_landlord_response(link_token: str, request: LandlordResponseRequest, idempotency_key: str): LandlordResponseLine
+    }
+}
+
+package "delivery-service.app" {
+    class bootstrap <<module>> {
+        + create_services(settings: Settings | None, read_confirmed_call: Callable | None, read_owner_call: Callable | None): DeliveryServices
+        - create_clock(settings: Settings): ClockPort
+    }
+}
+
+' =====================================================================
+' 포트 계약 (python-comment-guide.md §6)
+note right of RecordReaderPort
+  기록 서비스의 확정 기록을 읽기만 하는 계약(Anti-Corruption Layer). 쓰는 쪽(전달확인)이 소유
+  read_confirmed
+  - 인자: scope SUMMARY는 메시지 초안·첫 화면용(사진 키 없음), FULL은 열람·미리 보기용(사진 키 포함)
+  - 반환값: 확정 기록 Snapshot. 기록 없음·확정 전이면 None
+  read_owner
+  - 반환값: 주인 계정 번호 + 입주 확정 여부. 기록 없음이면 None
+  공통
+  - "늦게 올라감" 표시·휴대폰 촬영 시각·지문값·초안은 받지 않음
+  - 부수효과: 없음(읽기 전용). 쓰기 메서드를 두지 않음(받기만 규칙)
+end note
+
+note right of DeliveryRepositoryPort
+  링크·보냄·열람·단계·응답 줄을 다루는 계약(전달확인 데이터 주인, 쌓기만)
+  - save_link_if_absent: 기록당 사용 중 링크 1개. 동시에 만들면 먼저 저장된 링크를 돌려줌
+  - reissue_link_atomically: 이전 링크 폐기 + 새 링크 저장을 한 트랜잭션으로.
+    응답 줄이 있으면 아무것도 바꾸지 않고 None(→ 409 LANDLORD_ALREADY_RESPONDED)
+  - unbind_viewer_if_no_response: 묶인 계정만 비움. 응답 줄이 있으면 False. 열람·시도 줄은 지우지 않음
+  - bind_viewer_if_unbound: 묶인 계정이 비어 있을 때만 묶음(조건부 갱신). 졌으면 False
+  - append_delivery / append_response: 줄 저장과 같은 요청 키 결과를 한 트랜잭션으로 저장.
+    수정·삭제 메서드 없음(덧붙이기만, NFR-12)
+  - find_*: 없으면 None 또는 빈 목록, 부수효과 없음
+end note
+
+note right of PhotoStoragePort
+  이의 사진 저장 계약(기록 사진과 같은 저장소·같은 방식)
+  - save_objection_photo: 새 키에 저장, 덮어쓰지 않음. 실패 → DeliveryError(PHOTO_STORE_FAILED, 503)
+  - issue_read_url: 짧은 기한 읽기 주소(600초 [가정]) 발급. 저장소 변경 없음
+end note
+
+note right of AccessTokenVerifierPort
+  기록 서비스가 발급한 로그인 정보를 확인만 하는 계약(발급은 하지 않음)
+  - 반환값: 회원 번호. 모양은 common-base AccessTokenClaims
+  - 예외: 없음·만료·위조 → DeliveryError(UNAUTHENTICATED, 401)
+end note
+
+note right of LoginUrlPort
+  카카오 웹 로그인 이동 주소를 만드는 계약(바깥 주소 모양을 안쪽에서 숨김)
+  - 인자: state = "{링크 값}.{1회용 값}"(link_rules.build_login_state)
+  - 반환값: 돌아오는 곳이 기록 서비스 /auth/kakao/web-callback(고정)인 이동 주소
+  - 부수효과: 없음(주소 문자열만 만듦)
+end note
+
+note right of ClockPort
+  서비스 시계(한국 시간) 계약(NFR-13). 시험 때 FixedClock으로 바꿔 끼움
+end note
+
+note bottom of LinkService
+  검사 순서(common-base 공통 순서: 401 → 400 → 404 → 403 → 409 → 422)
+  get_or_create_share_link
+  1 read_owner: 기록 없음 또는 주인 아님 → 403 FORBIDDEN_NOT_OWNER
+    (yaml에 404가 없는 창구라 기록 유무를 알리지 않고 403으로 통일)
+  2 move_in_confirmed가 false → 409 RECORD_NOT_CONFIRMED
+  3 read_confirmed(SUMMARY) → 링크 조회·없으면 만들기 → 메시지 초안
+  주인이 아니면서 확정 전이면 403이 먼저임(주인 아닌 사람에게 확정 여부를 알리지 않음)
+  read_confirmed는 확정 전이면 None이라 주인을 알 수 없으므로 read_owner를 먼저 부름
+  (inner/delivery-공유링크만들기보다 읽기 호출 1회가 늘어난 세부화, 결정 변경 아님)
+end note
+
+note bottom of ViewerService
+  view_shared_record 판정(view_rules.decide_view)
+  - 링크 폐기·없음, 기록 없음 → 404 LINK_UNAVAILABLE
+  - 요청 계정 = 기록 주인 → OWNER_PREVIEW(열람 0건, 묶지 않음, respond_enabled=false)
+  - 묶인 계정 없음 → bind_viewer_if_unbound. False면 다른 계정 경로
+  - 다른 계정 → OTHER_ACCOUNT_ATTEMPT 줄만 쌓고 403 LINK_BOUND_TO_OTHER_ACCOUNT
+  get_owner_preview: read_owner → 403 → 409 → read_confirmed(FULL) 순(LinkService와 같은 순서)
+  open_share_link: 로그인 전. 미리보기 접속이면 LINK_OPENED 줄을 쌓지 않음
+end note
+
+note bottom of ResponseService
+  submit_landlord_response 순서
+  1 링크 폐기·없음 → 404 LINK_UNAVAILABLE
+  2 같은 요청 키 결과 있음 → 첫 결과(replayed=true) / 같은 키 다른 본문 → 422
+  3 묶인 계정 아님 → read_owner로 주인이면 403 OWNER_PREVIEW_ONLY, 아니면 403 NOT_BOUND_ACCOUNT
+  4 response_rules.validate_response → append_response
+  거절 경로에서만 read_owner를 부름(inner/delivery-응답남기기 대비 세부화)
+  기록 서비스 쪽으로 쓰는 길 없음
+end note
+
+' =====================================================================
+' domain 내부
+LoginEventKind ..> AccessStep : 같은 이름의 단계로 저장
+DeliveryLine --> DeliveryChannel
+DeliveryLine --> DraftKind
+AccessStepLine --> AccessStep
+ResponseLine *-- ResponseTargetValue
+ResponseLine --> ResponseKind
+StageResult --> LandlordStage
+DefectFact --> SpaceCode
+message_rules ..> DefectFact
+message_rules ..> MessageDraftText
+view_rules ..> ShareLink
+view_rules ..> ViewDecision
+stage_rules ..> StageResult
+stage_rules ..> DeliveryLine
+stage_rules ..> ViewSummary
+stage_rules ..> ResponseLine
+response_rules ..> ResponseTargetValue
+
+' application 내부
+DeliveryError o-- FieldError
+DeliveryError --> ErrorCode
+ErrorResponse --> ErrorCode
+ErrorResponse o-- FieldError
+ConfirmedSpaceSnapshot o-- ConfirmedPhotoSnapshot
+ConfirmedAdditionSnapshot o-- ConfirmedSpaceSnapshot
+ConfirmedRecordSnapshot o-- ConfirmedSpaceSnapshot
+ConfirmedRecordSnapshot o-- ConfirmedAdditionSnapshot
+ShareLinkResponse *-- MessageDraft
+LandlordResponseLine *-- ResponseTarget
+LandlordResponseLine o-- PhotoReadUrl
+LandlordStatusResponse o-- LandlordResponseLine
+LoginStartResult *-- LoginStartResponse
+LandlordPhotoView *-- PhotoReadUrl
+LandlordSpaceView o-- LandlordPhotoView
+LandlordAdditionView o-- LandlordSpaceView
+LandlordRecordView o-- LandlordSpaceView
+LandlordRecordView o-- LandlordAdditionView
+LandlordRecordView o-- LandlordResponseLine
+LandlordResponseRequest *-- ResponseTarget
+DeliveryServices *-- MemberAuthService
+DeliveryServices *-- LinkService
+DeliveryServices *-- ViewerService
+DeliveryServices *-- StatusService
+DeliveryServices *-- ResponseService
+
+' application → domain
+LinkService ..> link_rules
+LinkService ..> message_rules
+LinkService ..> ShareLink
+ViewerService ..> landing_rules
+ViewerService ..> view_rules
+ViewerService ..> link_rules
+StatusService ..> stage_rules
+ResponseService ..> response_rules
+ResponseService ..> ResponseLine
+
+' application 서비스 → 포트
+MemberAuthService --> AccessTokenVerifierPort
+LinkService --> RecordReaderPort
+LinkService --> DeliveryRepositoryPort
+LinkService --> ClockPort
+ViewerService --> RecordReaderPort
+ViewerService --> DeliveryRepositoryPort
+ViewerService --> PhotoStoragePort
+ViewerService --> LoginUrlPort
+ViewerService --> ClockPort
+StatusService --> RecordReaderPort
+StatusService --> DeliveryRepositoryPort
+StatusService --> PhotoStoragePort
+StatusService --> ClockPort
+ResponseService --> RecordReaderPort
+ResponseService --> DeliveryRepositoryPort
+ResponseService --> PhotoStoragePort
+ResponseService --> ClockPort
+LinkService ..> ServicePolicy
+ViewerService ..> ServicePolicy
+StatusService ..> ServicePolicy
+
+' 포트 → 모델
+RecordReaderPort ..> ConfirmedRecordSnapshot
+RecordReaderPort ..> RecordOwnerSnapshot
+RecordReaderPort ..> ReadScope
+DeliveryRepositoryPort ..> ShareLink
+DeliveryRepositoryPort ..> ResponseLine
+DeliveryRepositoryPort ..> IdempotencyScope
+PhotoStoragePort ..> PhotoReadUrl
+
+' infrastructure → application (포트 실현)
+InProcessRecordReader ..|> RecordReaderPort
+SqlDeliveryRepository ..|> DeliveryRepositoryPort
+ObjectPhotoStorage ..|> PhotoStoragePort
+KstClock ..|> ClockPort
+FixedClock ..|> ClockPort
+JwtAccessTokenVerifier ..|> AccessTokenVerifierPort
+KakaoLoginUrlBuilder ..|> LoginUrlPort
+settings_loader ..> Settings
+
+' presentation → application
+api ..> DeliveryServices
+api ..> ErrorResponse
+request_guard --> MemberAuthService
+ShareLinkRouter --> LinkService
+LandlordStatusRouter --> StatusService
+LandlordStatusRouter --> ViewerService
+LandlordAccessRouter --> ViewerService
+LandlordResponseRouter --> ResponseService
+ShareLinkRouter ..> request_guard
+LandlordStatusRouter ..> request_guard
+LandlordAccessRouter ..> request_guard
+LandlordResponseRouter ..> request_guard
+
+' 조립 지점: 구현체 생성·주입은 bootstrap에서만 수행
+bootstrap ..> settings_loader : 설정 로딩
+bootstrap ..> InProcessRecordReader : 생성(루트 조립 지점이 넘긴 호출 함수 주입)
+bootstrap ..> SqlDeliveryRepository : 생성
+bootstrap ..> ObjectPhotoStorage : 생성
+bootstrap ..> KstClock : 생성(기본)
+bootstrap ..> FixedClock : 생성(fixed_now 설정 때)
+bootstrap ..> JwtAccessTokenVerifier : 생성
+bootstrap ..> KakaoLoginUrlBuilder : 생성
+bootstrap ..> DeliveryServices : 포트 주입·생성
+api ..> bootstrap : services 미주입 시에만 조립 요청
+
+note bottom of InProcessRecordReader
+  MVP: 루트 조립 지점(server/compose.py)이 기록 서비스 RecordReadPortAdapter의
+  read_confirmed_record / read_record_owner를 호출 함수로 넘겨 줌(같은 프로세스 안 호출).
+  받은 dict(camelCase, by_alias JSON 모양)를 Snapshot DTO로 번역함(alias로 읽음).
+  기록 서비스 코드는 import하지 않음
+  Phase 2(배포 2개): 같은 포트를 HTTP 호출 어댑터로 바꾸고 bootstrap만 고침
+end note
+
+@enduml

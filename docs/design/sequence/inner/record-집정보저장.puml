@@ -1,0 +1,89 @@
+@startuml record-집정보저장
+' 유저스토리: UFR-REC-030(입주 정보 입력), UFR-REC-040(로그인 뒤 기록 시작), UFR-REC-170(퇴거 예정일 바꾸기, S),
+'            UFR-REC-190(퇴거 알림 예약), NFR-REC-090
+' 외부 시퀀스: outer/02-입주정보입력과퇴거알림.puml
+' 퇴거 알림 예약 자체는 앱 안 처리. 서버는 알림 날짜만 계산·저장함
+' 구조: Python Layered(DIP). Service는 포트만 호출함. 포트·구현체 이름은 가칭이며 클래스 설계·물리 설계에서 확정
+' 공통 검사 계층(Gatekeeper): presentation은 DIP상 저장소를 직접 부를 수 없어 로그인 검사만 하고,
+'   기록 주인·잠금·링크 묶인 계정 검사는 Service가 포트로 조회해 요청마다 다시 수행함
+!theme mono
+
+title record - 집 정보 저장과 퇴거 예정일 바꾸기
+
+participant "HomeRouter\n(presentation)" as router
+participant "공통 검사 계층\n(Gatekeeper, presentation)" as guard
+participant "HomeService\n(application)" as svc
+participant "도메인 규칙\n(domain)" as domain
+participant "RecordRepositoryPort\n(SqlRecordRepository)" as repo
+participant "ClockPort\n(KstClock)" as clock
+database "기록 데이터(E)" as db
+
+== 집 정보 저장 ==
+-> router : 집 정보 저장 요청(주소, 입주일, 퇴거 예정일)
+activate router
+router -> guard : 로그인 검사
+activate guard
+guard --> router : 회원 번호(로그인 정보에서 꺼냄)
+deactivate guard
+router -> svc : 집 정보 저장(회원 번호, 입력값)
+activate svc
+svc -> clock : 지금 시각(한국 시간)
+activate clock
+clock --> svc : 서비스 시각
+deactivate clock
+svc -> domain : 입력값 검사(입주일이 오늘보다 뒤면 오류),\n퇴거 알림 날짜 계산(한 달 전·2주 전·당일)
+activate domain
+domain --> svc : 검사 결과, 알림 날짜
+deactivate domain
+alt 입력 오류
+  svc --> router : 입력 오류(고칠 칸)
+  [<-- router : 오류 응답
+else 정상
+  svc -> repo : 집 정보·확정 전 입주 기록(초안)·알림 날짜 저장
+  activate repo
+  repo -> db : 집 한 건, 기록 초안 한 건 저장
+  db --> repo : 기록 번호
+  repo --> svc : 기록 번호
+  deactivate repo
+  svc --> router : 저장 결과(기록 번호, 알림 날짜)
+  [<-- router : 성공 응답
+end
+deactivate svc
+deactivate router
+
+== 퇴거 예정일 바꾸기(UFR-REC-170) ==
+-> router : 퇴거 예정일 변경 요청(기록 번호, 새 날짜)
+activate router
+router -> guard : 로그인 검사
+activate guard
+guard --> router : 회원 번호
+deactivate guard
+router -> svc : 퇴거 예정일 변경(회원 번호, 기록 번호, 새 날짜)
+activate svc
+svc -> repo : 기록 주인 조회
+activate repo
+repo -> db : 기록 한 건 조회
+db --> repo : 기록
+repo --> svc : 기록(주인 번호)
+deactivate repo
+alt 기록 주인 아님
+  svc --> router : 거절
+  [<-- router : 거절 응답
+else 기록 주인
+  svc -> domain : 퇴거 알림 날짜 다시 계산
+  activate domain
+  domain --> svc : 새 알림 날짜
+  deactivate domain
+  svc -> repo : 퇴거 예정일·알림 날짜만 갱신(입주일·사진은 잠금 대상이라 건드리지 않음)
+  activate repo
+  repo -> db : 집 정보 갱신
+  db --> repo : 갱신 결과
+  repo --> svc : 갱신 결과
+  deactivate repo
+  svc --> router : 변경 결과(새 알림 날짜)
+  [<-- router : 성공 응답(앱이 알림 다시 예약)
+end
+deactivate svc
+deactivate router
+
+@enduml

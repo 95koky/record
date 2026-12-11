@@ -1,0 +1,116 @@
+@startuml record-사진받기
+' 유저스토리: UFR-REC-070(사진 촬영·올리기), UFR-REC-080(받은 시각·지문값 확인), UFR-REC-120(초안 계정 보관),
+'            UFR-REC-150(추가 사진), UFR-REC-200(퇴거 촬영), NFR-REC-030(사진 받기 보안)
+' 외부 시퀀스: outer/03-입주촬영.puml, outer/08-추가기록과2번째전달.puml, outer/09-기록모아보기와퇴거비교.puml
+' 기록 시점(입주·추가·퇴거)을 값으로 받는 공통 사진 받기 처리
+' 구조: Python Layered(DIP). Service는 포트만 호출함. 포트·구현체 이름은 가칭이며 클래스 설계·물리 설계에서 확정
+' 공통 검사 계층(Gatekeeper): presentation은 DIP상 저장소를 직접 부를 수 없어 로그인 검사만 하고,
+'   기록 주인·잠금·링크 묶인 계정 검사는 Service가 포트로 조회해 요청마다 다시 수행함
+!theme mono
+
+title record - 사진 받기(서버 경유 올리기·지문값 대조)
+
+participant "PhotoRouter\n(presentation)" as router
+participant "공통 검사 계층\n(Gatekeeper, presentation)" as guard
+participant "PhotoService\n(application)" as svc
+participant "도메인 규칙\n(domain)" as domain
+participant "RecordRepositoryPort\n(SqlRecordRepository)" as repo
+participant "PhotoStoragePort\n(ObjectPhotoStorage)" as storage
+participant "ClockPort\n(KstClock)" as clock
+participant "AlertPort\n(MessengerAlertGateway)" as alert
+database "기록 데이터(E)" as db
+database "사진 저장소(E)" as s3
+participant "팀 메신저(E)" as msg
+
+-> router : 사진 올리기 요청(사진 파일, 기록 번호, 공간, 상태, 사진 종류,\n기록 시점, 촬영 시각, 앱 지문값, 사진 번호)
+activate router
+router -> guard : 로그인 검사, 파일 종류 검사(사진 아닌 파일 거절)
+activate guard
+guard --> router : 회원 번호
+deactivate guard
+router -> svc : 사진 받기(회원 번호, 요청 값, 파일)
+activate svc
+
+svc -> repo : 기록 조회(주인, 잠금 상태, 입주일), 사진 번호로 기존 사진 조회,\n이 공간의 사진 수 조회
+activate repo
+repo -> db : 기록·사진 정보 조회
+db --> repo : 조회 결과
+repo --> svc : 기록, 기존 사진, 공간 사진 수
+deactivate repo
+
+alt 기록 주인 아님 또는 해당 시점이 이미 잠김
+  svc --> router : 거절(권한 없음 / 잠김)
+  [<-- router : 거절 응답
+else 같은 사진 번호가 이미 있고 이전 대조가 "일치"(중복 올리기)
+  svc --> router : 기존 결과(받은 시각, 대조 결과) 그대로
+  [<-- router : 성공 응답(1장으로 셈)
+else 한 공간 5장 초과(같은 사진 번호의 불일치 재시도는 장수에 넣지 않음)
+  svc --> router : 거절(5장 상한)
+  [<-- router : 거절 응답
+else 정상(새 사진, 또는 이전 대조가 "불일치"인 같은 사진 번호의 다시 올리기)
+  note right of svc
+    불일치 뒤 다시 올리기는 새 파일로 다시 대조하고 새 저장 키에 둠.
+    이전 시도 정보는 지우지 않고 남기며, 사진 번호당 1장으로 셈
+  end note
+  svc -> clock : 지금 시각(서버 받은 시각)
+  activate clock
+  clock --> svc : 받은 시각
+  deactivate clock
+
+  svc -> domain : 위치값(EXIF GPS 태그) 검사, 받은 파일로 서버 지문값 계산, 앱 지문값과 대조
+  activate domain
+  domain --> svc : 위치값 있음 여부, 서버 지문값, 대조 결과(일치 / 불일치)
+  deactivate domain
+
+  alt 위치값이 든 파일(NFR-18, 앱을 거치지 않은 직접 요청 포함)
+    svc --> router : 거절(PHOTO_HAS_LOCATION, 저장하지 않음)
+    [<-- router : 거절 응답(422)
+  else 위치값 없음
+
+  svc -> storage : 보존 원본 저장, 화면용 작은 사본 따로 저장
+  activate storage
+  note right of storage
+    원본은 덮어쓰지 않음(저장소 이전 판 보관).
+    서비스와 DB 사이에는 저장 키만 오감
+  end note
+  storage -> s3 : 원본·작은 사본 파일 저장
+  s3 --> storage : 저장 결과
+
+  alt 저장 실패
+    storage --> svc : 저장 오류
+    deactivate storage
+    svc -> alert : 사진 올리기 실패 알림 요청
+    activate alert
+    alert -->> msg : 실패 알림(비동기)
+    deactivate alert
+    svc --> router : 저장 실패
+    [<-- router : 실패 응답(앱이 다시 올림)
+  else 저장 성공
+    activate storage
+    storage --> svc : 원본 키, 작은 사본 키
+    deactivate storage
+    svc -> repo : 사진 정보 저장(키, 받은 시각, 촬영 시각, 서버 지문값,\n대조 결과, 공간, 상태, 종류, 기록 시점, 사진 번호)
+    activate repo
+    repo -> db : 한 트랜잭션: 기록 행 잠금(SELECT ... FOR UPDATE) →\n잠금 상태·5장 상한·같은 사진 번호 다시 확인 → 사진 정보 한 건 저장
+    note right of db
+      확정(record-기록확정)도 같은 기록 행을 먼저 FOR UPDATE로 잠그므로
+      같은 기록의 동시 올리기·확정은 차례로 처리됨.
+      앞의 조회는 빠른 거절용이고, 최종 판정은 이 잠금 안에서 함.
+      잠금 안 다시 확인에서 거절되면 이미 저장한 파일은 쓰이지 않는 키로 남음(정리는 Phase 2)
+    end note
+    db --> repo : 저장 결과(저장됨 / 잠김 / 5장 초과)
+    repo --> svc : 저장 결과
+    deactivate repo
+    note right of svc
+      늦게 올라감 여부는 저장하지 않음.
+      보여 줄 때 두 시각 차이와 설정값(기준 분)으로 계산함
+    end note
+    svc --> router : 받은 시각, 대조 결과
+    [<-- router : 성공 응답(불일치면 앱이 1회 다시 올림)
+  end
+  end
+end
+deactivate svc
+deactivate router
+
+@enduml

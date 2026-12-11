@@ -1,0 +1,68 @@
+@startuml record-추가기록등록
+' 유저스토리: UFR-REC-150(입주 7일 안 추가 기록)
+' 외부 시퀀스: outer/08-추가기록과2번째전달.puml
+' 추가 사진 받기는 record-사진받기.puml(기록 시점=추가)을 씀. 이 파일은 등록·잠금만 다룸
+' 구조: Python Layered(DIP). Service는 포트만 호출함. 포트·구현체 이름은 가칭이며 클래스 설계·물리 설계에서 확정
+' 공통 검사 계층(Gatekeeper): presentation은 DIP상 저장소를 직접 부를 수 없어 로그인 검사만 하고,
+'   기록 주인·잠금·링크 묶인 계정 검사는 Service가 포트로 조회해 요청마다 다시 수행함
+!theme mono
+
+title record - 입주 7일 안 추가 기록 등록
+
+participant "RecordRouter\n(presentation)" as router
+participant "공통 검사 계층\n(Gatekeeper, presentation)" as guard
+participant "AddendumService\n(application)" as svc
+participant "도메인 규칙\n(domain)" as domain
+participant "RecordRepositoryPort\n(SqlRecordRepository)" as repo
+participant "ClockPort\n(KstClock)" as clock
+database "기록 데이터(E)" as db
+
+-> router : 추가 기록 등록(기록 번호, 사진 번호들, 이름표·줄글, 늦게 남긴 사유, 같은 요청 키)
+activate router
+router -> guard : 로그인 검사
+activate guard
+guard --> router : 회원 번호
+deactivate guard
+router -> svc : 추가 기록 등록(회원 번호, 요청 값)
+activate svc
+
+svc -> repo : 확정 입주 기록(주인, 입주일), 추가 사진 정보, 같은 요청 키 결과 조회
+activate repo
+repo -> db : 기록·사진·요청 키 조회
+db --> repo : 조회 결과
+repo --> svc : 기록, 사진, 기존 결과
+deactivate repo
+
+svc -> clock : 지금 시각(한국 시간)
+activate clock
+clock --> svc : 서비스 시각
+deactivate clock
+
+svc -> domain : 검사: 기록 주인, 입주 기록 확정됨, 마감 전(입주 당일 1일째, 8일째 0시 전),\n사진 지문값 일치, 줄글 100자 이내 / "입주 n일째" 계산
+activate domain
+domain --> svc : 검사 결과, n
+deactivate domain
+
+alt 같은 요청 키 결과 있음
+  svc --> router : 첫 결과 그대로
+  [<-- router : 성공 응답
+else 마감 지남
+  svc --> router : 거절("추가 기록 기간이 끝났어요")
+  [<-- router : 거절 응답(수리 요청 안내)
+else 기록 주인 아님 또는 다른 검사 실패
+  svc --> router : 거절(이유)
+  [<-- router : 거절 응답
+else 통과
+  svc -> repo : 추가 기록 저장과 잠금 한 번에 처리(덧붙이기만,\n처음 확정 기록은 그대로, 핵심 지표 다시 세지 않음)
+  activate repo
+  repo -> db : 추가 기록 한 건·잠금 상태·요청 키 저장(하나의 트랜잭션,\n같은 사진 번호가 아직 등록 안 된 경우에만 저장. 동시 요청은 1건만 성공)
+  db --> repo : 저장 결과
+  repo --> svc : 저장 결과
+  deactivate repo
+  svc --> router : 등록 결과("입주 n일째 추가", 추가한 날짜)
+  [<-- router : 성공 응답
+end
+deactivate svc
+deactivate router
+
+@enduml

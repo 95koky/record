@@ -1,0 +1,83 @@
+@startuml 09-기록모아보기와퇴거비교
+' 유저스토리: UFR-REC-160(기록 모아 보기), UFR-REC-200(퇴거 촬영), UFR-REC-210(퇴거 기록 확정),
+'            UFR-REC-220(입주·퇴거 나란히 비교), NFR-REC-070(쓰기 쉬운 화면, S)
+' 논리 아키텍처 플로우: F10
+' 작성: 아키 / 2026-12-11 / API 경로는 API 설계 단계에서 확정
+' C 등급 UFR-REC-230(통상 손모 안내)·240(PDF 내보내기)은 이번 시퀀스에서 뺌
+' 비교는 나란히 놓기만 함. 달라진 곳 자동 표시·판정 없음(FR-36 W, MVP AI 0개)
+!theme mono
+
+title 기록 모아 보기와 퇴거 촬영·확정·나란히 비교 - 외부 시퀀스
+
+actor "임차인" as user
+participant "임차인 앱" as app
+participant "https 앞단" as gw
+participant "기록 서비스\n(Record Service)" as rec
+database "기록 데이터" as recdb
+database "사진 저장소\n(비공개)" as store
+
+== 기록 모아 보기 ==
+user -> app : 앱 열어 로그인(01 플로우), 기록 모아 보기
+app -> gw : [HTTPS] 내 기록 모아 보기 요청\n(계정 번호는 싣지 않음)
+gw -> rec : 요청 전달(공통 검사: 로그인, 계정 번호는 로그인 정보에서 꺼냄)
+rec -> recdb : 이 계정의 기록·공간별 사진 정보 조회\n(기록 시점: 입주·추가·퇴거 구분)
+recdb --> rec : 기록 정보
+rec -> rec : 덧붙이기 잠김 여부 계산(서비스 시계)
+rec --> gw : 공간별 목록 + 작은 사본 짧은 기한 읽기 주소(Valet Key)
+gw --> app : 모아 보기 응답
+app -->> store : 작은 사본 직접 읽기
+store -->> app : 작은 사본
+app --> user : 공간별 모아 보기(작은 사본 먼저)
+opt 사진 누름
+  app -> gw : [HTTPS] 원본 읽기 주소 요청
+  gw -> rec : 요청 전달(공통 검사: 로그인·기록 주인)
+  rec --> gw : 원본 짧은 기한 읽기 주소
+  gw --> app : 읽기 주소
+  app -->> store : 원본 직접 읽기
+  store -->> app : 원본
+end
+
+== 퇴거 촬영 ==
+user -> app : 퇴거 촬영 시작(입주 사진 겹쳐 보며 촬영)
+app -> gw : [HTTPS] 퇴거 사진 올리기(기록 시점=퇴거, 사진 번호, 지문값)
+gw -> rec : 요청 전달(공통 검사: 로그인·기록 주인·퇴거 잠금 전)
+rec -> store : 보존 원본·작은 사본 저장(입주 사진은 그대로)
+store --> rec : 저장 키
+rec -> recdb : 퇴거 사진 정보 저장(받은 시각, 지문값 대조 결과)
+rec --> gw : 저장 완료(대조 결과)
+gw --> app : 저장 완료 응답
+app --> user : 퇴거 체크리스트 진행 상태(채운·남은 공간)
+note right of gw
+  사진 받기 규칙(5장 상한, 지문값 대조, 같은 사진 번호 1장)은 03 플로우와 같음
+end note
+
+== 퇴거 기록 확정 ==
+user -> app : 퇴거 기록 확정
+app -> gw : [HTTPS] 퇴거 기록 확정(기록 번호, 같은 요청 키)
+gw -> rec : 확정 전달(공통 검사: 로그인·기록 주인·잠금 상태)
+rec -> recdb : 공통 확정 처리(기록 시점=퇴거): 사진 저장 확인,\n확정 시각(서비스 시계), 퇴거 사진 잠금 한 번에 처리
+note right of rec
+  입주 확정과 같은 처리(04 플로우). 핵심 지표는 세지 않음
+end note
+recdb --> rec : 저장 결과
+rec --> gw : 확정 결과
+gw --> app : 확정 결과 응답
+
+== 입주·퇴거 나란히 비교 ==
+user -> app : 비교 화면 열기
+app -> gw : [HTTPS] 비교 조회(기록 번호)
+gw -> rec : 요청 전달(공통 검사: 로그인·기록 주인)
+alt 퇴거 기록 확정 전
+  rec --> gw : 비교 불가(퇴거 확정 먼저)
+else 퇴거 기록 확정됨
+  rec -> recdb : 입주·추가·퇴거 사진 정보 조회
+  recdb --> rec : 사진 정보
+  rec -> rec : 같은 공간 + 같은 사진 종류끼리 짝짓기\n(짝 없는 공간은 "입주 기록 없음")
+  rec --> gw : 짝 목록 + 짧은 기한 읽기 주소
+end
+gw --> app : 비교 응답
+app -->> store : 사진 직접 읽기
+store -->> app : 사진
+app --> user : 나란히 비교("살면서 생긴 흠은 따로 기록하지 않아요",\n책임·공제 판정 문구 없음)
+
+@enduml

@@ -1,0 +1,1147 @@
+@startuml record-service
+!theme mono
+
+title 기록 서비스(record-service, REC) - 클래스 다이어그램 (Python Layered Architecture + DIP)
+
+' 작성: 아키(소프트웨어 아키텍트) / 2026-12-11 / 설계 Phase 2 Step 3-3 클래스 설계 2단계
+' 유저스토리: UFR-REC-010, 020, 030, 040, 060, 070, 080, 090, 100, 110, 120, 130, 140, 150, 160, 170, 190, 200, 210, 220,
+'            NFR-REC-010, 020, 030, 040, 050, 070, 080, 090
+'            내부 계약 소비: UFR-DLV-010, 020, 030, 040, 050, 080, 090, 100, 110
+' 범위 밖: UFR-REC-050(먼저 볼 곳 안내, 앱 화면 안 처리), UFR-REC-180(탈퇴)·230·240(C)·NFR-REC-060(W)은
+'         API 설계에 창구가 없어 클래스도 만들지 않음(불필요한 추가 설계 금지)
+' 입력: docs/design/api/record-service-api.yaml(경로 18개: 공개 16 + 내부 계약 2),
+'      docs/design/sequence/inner/record-*.puml(11개), docs/design/logical-architecture.md,
+'      docs/design/class/common-base.puml(규약은 파일에 직접 복제함)
+' 설계 아키텍처 패턴: Layered Architecture (DIP) 고정(python-layered-architecture-guide.md)
+' MVP AI 없음(0개). AI Pipeline 클래스는 만들지 않음(Phase 3 확장 자리)
+'
+' 표기 규칙
+' - 생성자: <<create>> {클래스명}(인자), 서비스 생성자 인자는 포트 타입(+ 정책 값 묶음)만 사용
+' - 포트: interface {역할}Port <<Protocol>>, 메서드는 {abstract}
+' - 어댑터: 포트 실현 관계(..|>), DTO: <<pydantic>>, 값 객체·엔티티: <<dataclass>>, 함수 모음: <<module>>
+' - 의존 방향: presentation·infrastructure → application → domain
+' - DB 제품은 정하지 않음(물리 설계 몫). 어댑터 이름의 Sql·Object는 "관계형 저장"·"객체 저장" 종류만 뜻함
+
+' =====================================================================
+package "record-service.app.domain" {
+
+    enum SpaceCode {
+        ENTRANCE
+        ROOM
+        KITCHEN
+        BATHROOM
+        WINDOW
+        OTHER_ROOM
+        BALCONY
+        CLOSET
+        APPLIANCE
+    }
+
+    enum SpaceStatus {
+        DEFECT
+        NO_DEFECT
+        NOT_APPLICABLE
+    }
+
+    enum ShotType {
+        WIDE
+        CLOSE
+    }
+
+    enum RecordPhase {
+        MOVE_IN
+        ADDITION
+        MOVE_OUT
+    }
+
+    enum HashMatch {
+        MATCH
+        MISMATCH
+    }
+
+    enum DefectLabel {
+        STAIN
+        SCRATCH
+        MOLD
+        NOT_WORKING
+        SMELL
+        OTHER
+    }
+
+    enum NextScreen {
+        HOUSE_INFO
+        PROGRESS_BOARD
+        RECORD_LIST
+    }
+
+    class Member <<dataclass>> {
+        + member_id: UUID
+        + kakao_account_no: str
+        + privacy_agreed_at: datetime
+        + policy_version: str
+        + created_at: datetime
+    }
+
+    class House <<dataclass>> {
+        + address: str
+        + address_detail: str
+        + move_in_date: date
+        + move_out_date: date | None
+        + move_out_alert_dates: list[date]
+    }
+
+    class Record <<dataclass>> {
+        + record_id: UUID
+        + owner_member_id: UUID
+        + house: House
+        + created_at: datetime
+        + move_in_confirmed_at: datetime | None
+        + move_out_confirmed_at: datetime | None
+        + is_locked(phase: RecordPhase): bool
+    }
+
+    class SpaceEntry <<dataclass>> {
+        + record_id: UUID
+        + phase: RecordPhase
+        + space_code: SpaceCode
+        + status: SpaceStatus
+    }
+
+    class Photo <<dataclass>> {
+        + photo_no: UUID
+        + record_id: UUID
+        + phase: RecordPhase
+        + space_code: SpaceCode
+        + space_status: SpaceStatus
+        + shot_type: ShotType
+        + original_key: str
+        + thumbnail_key: str
+        + received_at: datetime
+        + captured_at: datetime | None
+        + client_hash: str
+        + server_hash: str
+        + hash_match: HashMatch
+        + label: DefectLabel | None
+        + text: str | None
+        + addition_id: UUID | None
+        + deleted: bool
+        + locked: bool
+    }
+
+    class Addition <<dataclass>> {
+        + addition_id: UUID
+        + record_id: UUID
+        + day_n: int
+        + registered_at: datetime
+        + photo_nos: list[UUID]
+        + label: DefectLabel | None
+        + text: str | None
+        + late_reason: str | None
+    }
+
+    class Confirmation <<dataclass>> {
+        + record_id: UUID
+        + phase: RecordPhase
+        + confirmed_at: datetime
+        + first_confirmation: bool
+        + locked_photo_count: int
+    }
+
+    class ProgressSummary <<dataclass>> {
+        + required_filled_count: int
+        + required_total: int
+        + missing_required: list[SpaceCode]
+        + photo_count: int
+        + defect_count: int
+        + not_applicable_spaces: list[SpaceCode]
+        + can_confirm: bool
+    }
+
+    class ConfirmCheck <<dataclass>> {
+        + passed: bool
+        + spaces_to_reupload: list[SpaceCode]
+        + reasons: list[str]
+    }
+
+    class PhotoPair <<dataclass>> {
+        + space_code: SpaceCode
+        + shot_type: ShotType
+        + move_in: Photo | None
+        + move_out: Photo | None
+        + no_move_in_record: bool
+    }
+
+    class LoginState <<dataclass>> {
+        + link_token: str
+        + nonce: str
+    }
+
+    class auth_rules <<module>> {
+        + check_consent(privacy_agreed: bool, over14_confirmed: bool): None
+        + decide_next_screen(records: list[Record]): NextScreen
+        + parse_login_state(state: str): LoginState
+        + build_return_path(link_token: str, ok: bool): str
+    }
+
+    class house_rules <<module>> {
+        + validate_move_in_date(move_in_date: date, today: date): None
+        + move_out_alert_dates(move_out_date: date | None): list[date]
+    }
+
+    class capture_rules <<module>> {
+        + REQUIRED_SPACES: frozenset[SpaceCode]
+        + PHOTO_LIMIT_PER_SPACE: int
+        + DETAIL_TEXT_MAX: int
+        + check_space_status_allowed(space_code: SpaceCode, status: SpaceStatus): None
+        + compute_sha256(content: bytes): str
+        + compare_hash(client_hash: str, server_hash: str): HashMatch
+        + check_photo_limit(counted_photos: int): None
+        + validate_detail_text(text: str | None): None
+    }
+
+    class progress_rules <<module>> {
+        + summarize(spaces: list[SpaceEntry], photos: list[Photo], phase: RecordPhase): ProgressSummary
+        + addition_deadline(move_in_date: date): datetime
+        + addition_open(move_in_date: date, now: datetime): bool
+        + move_in_day_n(move_in_date: date, now: datetime): int
+        + is_late_upload(received_at: datetime, captured_at: datetime | None, threshold_minutes: int): bool
+    }
+
+    class confirm_rules <<module>> {
+        + check_confirmable(record: Record, phase: RecordPhase, spaces: list[SpaceEntry], photos: list[Photo], missing_keys: list[str], now: datetime): ConfirmCheck
+        + check_addition(record: Record, photos: list[Photo], text: str | None, now: datetime): int
+    }
+
+    class compare_rules <<module>> {
+        + pair_photos(move_in: list[Photo], move_out: list[Photo]): list[PhotoPair]
+    }
+}
+
+' =====================================================================
+package "record-service.app.application" {
+
+    package "models" {
+        enum ErrorCode {
+            UNAUTHENTICATED
+            FORBIDDEN_NOT_OWNER
+            VALIDATION_FAILED
+            IDEMPOTENCY_KEY_REQUIRED
+            IDEMPOTENCY_KEY_REUSED
+            RESOURCE_NOT_FOUND
+            INTERNAL_ERROR
+            CONSENT_REQUIRED
+            UNDER_AGE_14
+            KAKAO_AUTH_FAILED
+            IDP_UNAVAILABLE
+            RECORD_LOCKED
+            SPACE_PHOTO_LIMIT_EXCEEDED
+            UNSUPPORTED_FILE_TYPE
+            PHOTO_HAS_LOCATION
+            PHOTO_STORE_FAILED
+            SPACE_STATUS_NOT_ALLOWED
+            CONFIRM_REQUIREMENTS_UNMET
+            ADDITION_PERIOD_ENDED
+            RECORD_NOT_CONFIRMED
+            MOVE_OUT_NOT_CONFIRMED
+            LINK_UNAVAILABLE
+            LINK_BOUND_TO_OTHER_ACCOUNT
+            NOT_BOUND_ACCOUNT
+            OWNER_PREVIEW_ONLY
+            LANDLORD_ALREADY_RESPONDED
+            DEPENDENCY_UNAVAILABLE
+        }
+
+        class RecordError {
+            + code: ErrorCode
+            + message: str
+            + status_code: int
+            + details: dict | None
+            + field_errors: list[FieldError]
+            + <<create>> RecordError(code: ErrorCode, message: str, status_code: int, details: dict | None, field_errors: list[FieldError])
+        }
+
+        class FieldError <<pydantic>> {
+            + field: str
+            + reason: str
+        }
+
+        class ErrorResponse <<pydantic>> {
+            + code: ErrorCode
+            + message: str
+            + field_errors: list[FieldError] | None
+            + details: dict | None
+            + trace_id: str
+        }
+
+        class PhotoReadUrl <<pydantic>> {
+            + photo_no: UUID | None
+            + url: str
+            + expires_at: datetime
+        }
+
+        class ServicePolicy <<dataclass>> {
+            + read_url_ttl_seconds: int
+            + late_upload_threshold_minutes: int
+            + idempotency_retention_hours: int
+        }
+
+        class AccessTokenClaims <<dataclass>> {
+            + member_id: UUID
+            + issued_at: datetime
+            + expires_at: datetime
+        }
+
+        class IssuedToken <<dataclass>> {
+            + access_token: str
+            + expires_in: int
+        }
+
+        class StoredPhotoKeys <<dataclass>> {
+            + original_key: str
+            + thumbnail_key: str
+        }
+
+        class IdempotencyScope <<dataclass>> {
+            + member_id: UUID
+            + operation_id: str
+            + key: UUID
+            + request_digest: str
+        }
+
+        class ConsentInfo <<pydantic>> {
+            + privacy_agreed: bool
+            + over14_confirmed: bool
+            + policy_version: str
+        }
+
+        class TenantLoginRequest <<pydantic>> {
+            + authorization_code: str
+            + redirect_uri: str
+            + consent: ConsentInfo
+        }
+
+        class TenantLoginResponse <<pydantic>> {
+            + access_token: str
+            + token_type: str
+            + expires_in: int
+            + member_id: UUID
+            + next_screen: NextScreen
+            + draft_record_id: UUID | None
+        }
+
+        class LandlordCallbackResult <<dataclass>> {
+            + redirect_path: str
+            + access_token: str | None
+            + session_max_age: int | None
+        }
+
+        class HouseInfoRequest <<pydantic>> {
+            + address: str
+            + address_detail: str
+            + move_in_date: date
+            + move_out_date: date | None
+        }
+
+        class HouseInfoResponse <<pydantic>> {
+            + record_id: UUID
+            + move_out_alert_dates: list[date]
+        }
+
+        class MoveOutDateRequest <<pydantic>> {
+            + move_out_date: date
+        }
+
+        class MoveOutDateResponse <<pydantic>> {
+            + record_id: UUID
+            + move_out_date: date
+            + move_out_alert_dates: list[date]
+        }
+
+        class SpaceStatusRequest <<pydantic>> {
+            + phase: RecordPhase
+            + status: SpaceStatus
+        }
+
+        class SpaceStatusResponse <<pydantic>> {
+            + record_id: UUID
+            + space_code: SpaceCode
+            + phase: RecordPhase
+            + status: SpaceStatus
+            + filled: bool
+        }
+
+        class PhotoUploadRequest <<pydantic>> {
+            + photo_no: UUID
+            + space_code: SpaceCode
+            + space_status: SpaceStatus
+            + shot_type: ShotType
+            + phase: RecordPhase
+            + captured_at: datetime | None
+            + client_hash: str
+            + content: bytes
+            + content_type: str
+        }
+
+        class PhotoUploadResponse <<pydantic>> {
+            + photo_no: UUID
+            + received_at: datetime
+            + hash_match: HashMatch
+            + counted_as_filled: bool
+            + duplicate: bool
+        }
+
+        class DefectDetailRequest <<pydantic>> {
+            + label: DefectLabel | None
+            + text: str | None
+        }
+
+        class DefectDetailResponse <<pydantic>> {
+            + photo_no: UUID
+            + label: DefectLabel | None
+            + text: str | None
+            + saved_at: datetime
+        }
+
+        class TenantPhotoView <<pydantic>> {
+            + photo_no: UUID
+            + phase: RecordPhase
+            + shot_type: ShotType
+            + received_at: datetime
+            + captured_at: datetime | None
+            + hash_match: HashMatch
+            + late_upload: bool
+            + label: DefectLabel | None
+            + text: str | None
+            + thumbnail: PhotoReadUrl
+        }
+
+        class SpaceProgress <<pydantic>> {
+            + space_code: SpaceCode
+            + required: bool
+            + status: SpaceStatus | None
+            + filled: bool
+            + photo_count: int
+            + photos: list[TenantPhotoView]
+        }
+
+        class ProgressBoardResponse <<pydantic>> {
+            + record_id: UUID
+            + phase: RecordPhase
+            + required_filled_count: int
+            + required_total: int
+            + missing_required: list[SpaceCode]
+            + can_confirm: bool
+            + move_in_day_n: int | None
+            + spaces: list[SpaceProgress]
+        }
+
+        class FinalCheckResponse <<pydantic>> {
+            + record_id: UUID
+            + required_filled_count: int
+            + missing_required: list[SpaceCode]
+            + photo_count: int
+            + defect_count: int
+            + not_applicable_spaces: list[SpaceCode]
+            + addition_deadline: datetime
+            + addition_available_after_confirm: bool
+            + can_confirm: bool
+        }
+
+        class ConfirmRecordRequest <<pydantic>> {
+            + phase: RecordPhase
+        }
+
+        class ConfirmRecordResponse <<pydantic>> {
+            + record_id: UUID
+            + phase: RecordPhase
+            + confirmed_at: datetime
+            + first_confirmation: bool
+            + locked_photo_count: int
+            + replayed: bool
+        }
+
+        class AdditionRequest <<pydantic>> {
+            + photo_nos: list[UUID]
+            + label: DefectLabel | None
+            + text: str | None
+            + late_reason: str | None
+        }
+
+        class AdditionResponse <<pydantic>> {
+            + addition_id: UUID
+            + record_id: UUID
+            + day_n: int
+            + registered_at: datetime
+            + locked_photo_nos: list[UUID]
+            + replayed: bool
+        }
+
+        class RecordSummary <<pydantic>> {
+            + record_id: UUID
+            + address: str
+            + address_detail: str
+            + move_in_date: date
+            + move_out_date: date | None
+            + move_in_confirmed_at: datetime | None
+            + move_out_confirmed_at: datetime | None
+            + addition_open: bool
+            + addition_deadline: datetime
+            + spaces: list[SpaceProgress]
+        }
+
+        class MyRecordsResponse <<pydantic>> {
+            + records: list[RecordSummary]
+        }
+
+        class ComparisonPair <<pydantic>> {
+            + space_code: SpaceCode
+            + shot_type: ShotType
+            + move_in: TenantPhotoView | None
+            + move_out: TenantPhotoView | None
+            + no_move_in_record: bool
+        }
+
+        class ComparisonResponse <<pydantic>> {
+            + record_id: UUID
+            + pairs: list[ComparisonPair]
+            + additions: list[TenantPhotoView]
+        }
+
+        class HealthChecks <<pydantic>> {
+            + database: str
+            + photo_store: str
+        }
+
+        class HealthResponse <<pydantic>> {
+            + status: str
+            + checks: HealthChecks
+            + checked_at: datetime
+        }
+
+        enum ReadScope {
+            SUMMARY
+            FULL
+        }
+
+        class ConfirmedPhotoView <<pydantic>> {
+            + photo_no: UUID
+            + shot_type: ShotType
+            + received_at: datetime
+            + label: DefectLabel | None
+            + text: str | None
+            + thumbnail_key: str | None
+            + original_key: str | None
+        }
+
+        class ConfirmedSpaceView <<pydantic>> {
+            + space_code: SpaceCode
+            + status: SpaceStatus
+            + photos: list[ConfirmedPhotoView]
+        }
+
+        class ConfirmedAdditionView <<pydantic>> {
+            + addition_id: UUID
+            + day_n: int
+            + registered_at: datetime
+            + spaces: list[ConfirmedSpaceView]
+        }
+
+        class ConfirmedRecordView <<pydantic>> {
+            + record_id: UUID
+            + owner_member_id: UUID
+            + address: str
+            + address_detail: str
+            + move_in_date: date
+            + move_in_confirmed_at: datetime
+            + spaces: list[ConfirmedSpaceView]
+            + additions: list[ConfirmedAdditionView]
+        }
+
+        class RecordOwnerView <<pydantic>> {
+            + record_id: UUID
+            + owner_member_id: UUID
+            + move_in_confirmed: bool
+        }
+    }
+
+    package "ports" {
+        interface IdentityProviderPort <<Protocol>> {
+            {abstract} + exchange_app_code(authorization_code: str, redirect_uri: str): str
+            {abstract} + exchange_web_code(code: str): str
+        }
+
+        interface MemberRepositoryPort <<Protocol>> {
+            {abstract} + find_by_kakao_account(kakao_account_no: str): Member | None
+            {abstract} + create(member: Member): Member
+        }
+
+        interface RecordRepositoryPort <<Protocol>> {
+            {abstract} + create_record(record: Record): Record
+            {abstract} + find_record(record_id: UUID): Record | None
+            {abstract} + find_records_by_owner(member_id: UUID): list[Record]
+            {abstract} + update_move_out(record_id: UUID, move_out_date: date, alert_dates: list[date]): Record
+            {abstract} + find_space_entries(record_id: UUID, phase: RecordPhase): list[SpaceEntry]
+            {abstract} + save_space_status(entry: SpaceEntry): SpaceEntry
+            {abstract} + find_photo(photo_no: UUID): Photo | None
+            {abstract} + find_photos(record_id: UUID, phases: list[RecordPhase]): list[Photo]
+            {abstract} + count_counted_photos(record_id: UUID, phase: RecordPhase, space_code: SpaceCode): int
+            {abstract} + save_photo(photo: Photo): Photo
+            {abstract} + save_photo_detail(photo_no: UUID, label: DefectLabel | None, text: str | None, saved_at: datetime): Photo
+            {abstract} + mark_photo_deleted(photo_no: UUID, deleted_at: datetime): None
+            {abstract} + find_idempotent_result(scope: IdempotencyScope): dict | None
+            {abstract} + find_confirmation(record_id: UUID, phase: RecordPhase): Confirmation | None
+            {abstract} + confirm_atomically(confirmation: Confirmation, photo_hashes: dict[UUID, str], scope: IdempotencyScope, result: dict): bool
+            {abstract} + register_addition_atomically(addition: Addition, scope: IdempotencyScope, result: dict): bool
+            {abstract} + ping(): bool
+        }
+
+        interface PhotoStoragePort <<Protocol>> {
+            {abstract} + save_photo(record_id: UUID, photo_no: UUID, content: bytes, content_type: str): StoredPhotoKeys
+            {abstract} + find_missing(keys: list[str]): list[str]
+            {abstract} + issue_read_url(key: str, ttl_seconds: int): PhotoReadUrl
+            {abstract} + ping(): bool
+        }
+
+        interface ClockPort <<Protocol>> {
+            {abstract} + now(): datetime
+        }
+
+        interface AuthTokenPort <<Protocol>> {
+            {abstract} + issue(member_id: UUID): IssuedToken
+            {abstract} + verify(token: str): AccessTokenClaims
+        }
+
+        interface AlertPort <<Protocol>> {
+            {abstract} + notify_failure(kind: str, trace_id: str, summary: str): None
+        }
+    }
+
+    package "services" {
+        class AuthService {
+            - member_repository: MemberRepositoryPort
+            - record_repository: RecordRepositoryPort
+            - identity_provider: IdentityProviderPort
+            - auth_token: AuthTokenPort
+            - clock: ClockPort
+            - alert: AlertPort
+            + <<create>> AuthService(member_repository: MemberRepositoryPort, record_repository: RecordRepositoryPort, identity_provider: IdentityProviderPort, auth_token: AuthTokenPort, clock: ClockPort, alert: AlertPort)
+            + login_tenant(request: TenantLoginRequest): TenantLoginResponse
+            + handle_landlord_callback(code: str | None, state: str, nonce_cookie: str | None, error: str | None): LandlordCallbackResult
+            + authenticate(token: str | None): UUID
+            - _find_or_create_member(kakao_account_no: str, consent: ConsentInfo | None): Member
+        }
+
+        class HouseService {
+            - record_repository: RecordRepositoryPort
+            - clock: ClockPort
+            + <<create>> HouseService(record_repository: RecordRepositoryPort, clock: ClockPort)
+            + create_record(member_id: UUID, request: HouseInfoRequest): HouseInfoResponse
+            + change_move_out_date(member_id: UUID, record_id: UUID, request: MoveOutDateRequest): MoveOutDateResponse
+        }
+
+        class CaptureService {
+            - record_repository: RecordRepositoryPort
+            - photo_storage: PhotoStoragePort
+            - clock: ClockPort
+            - alert: AlertPort
+            + <<create>> CaptureService(record_repository: RecordRepositoryPort, photo_storage: PhotoStoragePort, clock: ClockPort, alert: AlertPort)
+            + set_space_status(member_id: UUID, record_id: UUID, space_code: SpaceCode, request: SpaceStatusRequest): SpaceStatusResponse
+            + upload_photo(member_id: UUID, record_id: UUID, request: PhotoUploadRequest): tuple[PhotoUploadResponse, bool]
+            + save_defect_detail(member_id: UUID, photo_no: UUID, request: DefectDetailRequest): DefectDetailResponse
+            + delete_draft_photo(member_id: UUID, photo_no: UUID): None
+            - _load_owned_record(member_id: UUID, record_id: UUID): Record
+            - _load_owned_draft_photo(member_id: UUID, photo_no: UUID): Photo
+        }
+
+        class ProgressService {
+            - record_repository: RecordRepositoryPort
+            - photo_storage: PhotoStoragePort
+            - clock: ClockPort
+            - policy: ServicePolicy
+            + <<create>> ProgressService(record_repository: RecordRepositoryPort, photo_storage: PhotoStoragePort, clock: ClockPort, policy: ServicePolicy)
+            + get_progress_board(member_id: UUID, record_id: UUID, phase: RecordPhase): ProgressBoardResponse
+            + get_final_check(member_id: UUID, record_id: UUID): FinalCheckResponse
+            - _to_photo_view(photo: Photo): TenantPhotoView
+        }
+
+        class ConfirmService {
+            - record_repository: RecordRepositoryPort
+            - photo_storage: PhotoStoragePort
+            - clock: ClockPort
+            - alert: AlertPort
+            + <<create>> ConfirmService(record_repository: RecordRepositoryPort, photo_storage: PhotoStoragePort, clock: ClockPort, alert: AlertPort)
+            + confirm_record(member_id: UUID, record_id: UUID, request: ConfirmRecordRequest, idempotency_key: UUID): ConfirmRecordResponse
+            - _replay(confirmation: Confirmation): ConfirmRecordResponse
+        }
+
+        class AdditionService {
+            - record_repository: RecordRepositoryPort
+            - clock: ClockPort
+            + <<create>> AdditionService(record_repository: RecordRepositoryPort, clock: ClockPort)
+            + register_addition(member_id: UUID, record_id: UUID, request: AdditionRequest, idempotency_key: UUID): tuple[AdditionResponse, bool]
+        }
+
+        class ArchiveService {
+            - record_repository: RecordRepositoryPort
+            - photo_storage: PhotoStoragePort
+            - clock: ClockPort
+            - policy: ServicePolicy
+            + <<create>> ArchiveService(record_repository: RecordRepositoryPort, photo_storage: PhotoStoragePort, clock: ClockPort, policy: ServicePolicy)
+            + get_my_records(member_id: UUID): MyRecordsResponse
+            + issue_original_read_url(member_id: UUID, photo_no: UUID): PhotoReadUrl
+        }
+
+        class CompareService {
+            - record_repository: RecordRepositoryPort
+            - photo_storage: PhotoStoragePort
+            - clock: ClockPort
+            - policy: ServicePolicy
+            + <<create>> CompareService(record_repository: RecordRepositoryPort, photo_storage: PhotoStoragePort, clock: ClockPort, policy: ServicePolicy)
+            + get_comparison(member_id: UUID, record_id: UUID): ComparisonResponse
+        }
+
+        class RecordQueryService {
+            - record_repository: RecordRepositoryPort
+            + <<create>> RecordQueryService(record_repository: RecordRepositoryPort)
+            + read_confirmed_record(record_id: UUID, scope: ReadScope): ConfirmedRecordView | None
+            + read_record_owner(record_id: UUID): RecordOwnerView | None
+        }
+
+        class HealthService {
+            - record_repository: RecordRepositoryPort
+            - photo_storage: PhotoStoragePort
+            - clock: ClockPort
+            + <<create>> HealthService(record_repository: RecordRepositoryPort, photo_storage: PhotoStoragePort, clock: ClockPort)
+            + check(): HealthResponse
+        }
+
+        class RecordServices <<dataclass>> {
+            + auth: AuthService
+            + house: HouseService
+            + capture: CaptureService
+            + progress: ProgressService
+            + confirm: ConfirmService
+            + addition: AdditionService
+            + archive: ArchiveService
+            + compare: CompareService
+            + query: RecordQueryService
+            + health: HealthService
+        }
+    }
+}
+
+' =====================================================================
+package "record-service.app.infrastructure" {
+    class Settings <<dataclass>> {
+        + db_dsn: str
+        + photo_bucket: str
+        + kakao_client_id: str
+        + kakao_client_secret: str
+        + kakao_web_redirect_uri: str
+        + kakao_app_redirect_uri: str
+        + kakao_timeout_seconds: float
+        + token_signing_key: str
+        + token_ttl_seconds: int
+        + read_url_ttl_seconds: int
+        + late_upload_threshold_minutes: int
+        + idempotency_retention_hours: int
+        + messenger_webhook_url: str
+        + fixed_now: datetime | None
+    }
+
+    class settings_loader <<module>> {
+        + load_settings(): Settings
+    }
+
+    class KakaoIdentityGateway {
+        - settings: Settings
+        - http_client_factory: Callable
+        + <<create>> KakaoIdentityGateway(settings: Settings, http_client_factory: Callable)
+        + exchange_app_code(authorization_code: str, redirect_uri: str): str
+        + exchange_web_code(code: str): str
+    }
+
+    class SqlMemberRepository {
+        - connection_factory: Callable
+        + <<create>> SqlMemberRepository(connection_factory: Callable)
+        + find_by_kakao_account(kakao_account_no: str): Member | None
+        + create(member: Member): Member
+    }
+
+    class SqlRecordRepository {
+        - connection_factory: Callable
+        + <<create>> SqlRecordRepository(connection_factory: Callable)
+        + create_record(record: Record): Record
+        + find_record(record_id: UUID): Record | None
+        + find_records_by_owner(member_id: UUID): list[Record]
+        + update_move_out(record_id: UUID, move_out_date: date, alert_dates: list[date]): Record
+        + find_space_entries(record_id: UUID, phase: RecordPhase): list[SpaceEntry]
+        + save_space_status(entry: SpaceEntry): SpaceEntry
+        + find_photo(photo_no: UUID): Photo | None
+        + find_photos(record_id: UUID, phases: list[RecordPhase]): list[Photo]
+        + count_counted_photos(record_id: UUID, phase: RecordPhase, space_code: SpaceCode): int
+        + save_photo(photo: Photo): Photo
+        + save_photo_detail(photo_no: UUID, label: DefectLabel | None, text: str | None, saved_at: datetime): Photo
+        + mark_photo_deleted(photo_no: UUID, deleted_at: datetime): None
+        + find_idempotent_result(scope: IdempotencyScope): dict | None
+        + find_confirmation(record_id: UUID, phase: RecordPhase): Confirmation | None
+        + confirm_atomically(confirmation: Confirmation, photo_hashes: dict[UUID, str], scope: IdempotencyScope, result: dict): bool
+        + register_addition_atomically(addition: Addition, scope: IdempotencyScope, result: dict): bool
+        + ping(): bool
+    }
+
+    class ObjectPhotoStorage {
+        - bucket: str
+        - client_factory: Callable
+        - thumbnail_maker: Callable
+        + <<create>> ObjectPhotoStorage(bucket: str, client_factory: Callable, thumbnail_maker: Callable)
+        + save_photo(record_id: UUID, photo_no: UUID, content: bytes, content_type: str): StoredPhotoKeys
+        + find_missing(keys: list[str]): list[str]
+        + issue_read_url(key: str, ttl_seconds: int): PhotoReadUrl
+        + ping(): bool
+    }
+
+    class KstClock {
+        + <<create>> KstClock()
+        + now(): datetime
+    }
+
+    class FixedClock {
+        - fixed_now: datetime
+        + <<create>> FixedClock(fixed_now: datetime)
+        + now(): datetime
+    }
+
+    class JwtAuthToken {
+        - signing_key: str
+        - ttl_seconds: int
+        - clock: ClockPort
+        + <<create>> JwtAuthToken(signing_key: str, ttl_seconds: int, clock: ClockPort)
+        + issue(member_id: UUID): IssuedToken
+        + verify(token: str): AccessTokenClaims
+    }
+
+    class MessengerAlertGateway {
+        - webhook_url: str
+        - http_client_factory: Callable
+        + <<create>> MessengerAlertGateway(webhook_url: str, http_client_factory: Callable)
+        + notify_failure(kind: str, trace_id: str, summary: str): None
+    }
+}
+
+' =====================================================================
+package "record-service.app.presentation" {
+    class api <<module>> {
+        + create_router(services: RecordServices | None): APIRouter
+        + register_error_handlers(app: FastAPI): None
+        + create_app(services: RecordServices | None): FastAPI
+        - handle_record_error(request: Request, error: RecordError): JSONResponse
+        - handle_validation_error(request: Request, error: RequestValidationError): JSONResponse
+    }
+
+    class request_guard <<module>> {
+        + current_member_id(authorization: str | None, bj_session: str | None): UUID
+        + require_idempotency_key(idempotency_key: str | None): UUID
+        + require_image(content_type: str): None
+    }
+
+    class AuthRouter <<module>> {
+        + login_tenant_with_kakao(request: TenantLoginRequest): TenantLoginResponse
+        + handle_landlord_kakao_callback(code: str | None, state: str, error: str | None, bj_oauth_nonce: str | None): RedirectResponse
+    }
+
+    class HouseRouter <<module>> {
+        + create_record_with_house_info(request: HouseInfoRequest): HouseInfoResponse
+        + change_move_out_date(record_id: UUID, request: MoveOutDateRequest): MoveOutDateResponse
+    }
+
+    class CaptureRouter <<module>> {
+        + set_space_status(record_id: UUID, space_code: SpaceCode, request: SpaceStatusRequest): SpaceStatusResponse
+        + upload_photo(record_id: UUID, file: UploadFile, photo_no: UUID, space_code: SpaceCode, space_status: SpaceStatus, shot_type: ShotType, phase: RecordPhase, captured_at: datetime | None, client_hash: str): PhotoUploadResponse
+        + save_defect_detail(photo_no: UUID, request: DefectDetailRequest): DefectDetailResponse
+        + delete_draft_photo(photo_no: UUID): None
+    }
+
+    class ProgressRouter <<module>> {
+        + get_progress_board(record_id: UUID, phase: RecordPhase): ProgressBoardResponse
+        + get_final_check(record_id: UUID): FinalCheckResponse
+    }
+
+    class ConfirmRouter <<module>> {
+        + confirm_record(record_id: UUID, request: ConfirmRecordRequest, idempotency_key: str): ConfirmRecordResponse
+        + register_addition(record_id: UUID, request: AdditionRequest, idempotency_key: str): AdditionResponse
+    }
+
+    class ArchiveRouter <<module>> {
+        + get_my_records(): MyRecordsResponse
+        + issue_original_read_url(photo_no: UUID): PhotoReadUrl
+        + get_move_in_out_comparison(record_id: UUID): ComparisonResponse
+    }
+
+    class HealthRouter <<module>> {
+        + check_health(): HealthResponse
+    }
+
+    class RecordReadPortAdapter {
+        - query_service: RecordQueryService
+        + <<create>> RecordReadPortAdapter(query_service: RecordQueryService)
+        + read_confirmed_record(record_id: str, scope: str): dict | None
+        + read_record_owner(record_id: str): dict | None
+    }
+}
+
+package "record-service.app" {
+    class bootstrap <<module>> {
+        + create_services(settings: Settings | None): RecordServices
+        + create_record_read_adapter(services: RecordServices): RecordReadPortAdapter
+        - create_clock(settings: Settings): ClockPort
+    }
+}
+
+' =====================================================================
+' 포트 계약 (python-comment-guide.md §6)
+note right of IdentityProviderPort
+  카카오 응답을 우리 계정 구분 번호로 번역하는 계약(Anti-Corruption Layer)
+  exchange_app_code: 앱 연결 인가 코드 → 카카오 토큰 교환 → 계정 구분 번호
+  (redirect_uri가 설정 kakao_app_redirect_uri와 다르면 RecordError(VALIDATION_FAILED, 400))
+  exchange_web_code: 웹 연결 인가 코드 교환(돌아올 주소는 kakao_web_redirect_uri)
+  - 반환값: 카카오 계정 구분 번호(문자열)만. 이름·전화번호는 받지도 넘기지도 않음
+  - 예외: 확인 실패·취소 → RecordError(KAKAO_AUTH_FAILED, 401),
+    시간 초과·카카오 장애 → RecordError(IDP_UNAVAILABLE, 503)
+  - 부수효과: 바깥 호출 1회(시간 제한 있음). 저장 없음
+end note
+
+note right of MemberRepositoryPort
+  회원(계정 구분 번호·동의 시각)을 조회·저장하는 계약
+  - find_by_kakao_account: 없으면 None, 읽기 전용
+  - create: 같은 계정 구분 번호가 동시에 들어오면 먼저 저장된 회원을 돌려줌(중복 금지 규칙)
+  - 계정 종류(임대인·임차인)는 저장하지 않음. 주인 여부는 기록 기준으로 요청마다 판정
+end note
+
+note right of RecordRepositoryPort
+  기록·공간 상태·사진 정보·추가 기록·같은 요청 키 결과를 다루는 계약(기록 데이터 주인)
+  - find_*: 없으면 None 또는 빈 목록, 부수효과 없음
+  - count_counted_photos: 지문값 불일치·지운 사진을 빼고 셈(5장 상한 판정용)
+  - save_photo: 사진 번호 중복 금지. 이전 불일치 시도는 지우지 않고 새 줄로 남김
+  - save_photo_detail / mark_photo_deleted / save_space_status:
+    잠긴 시점이면 RecordError(RECORD_LOCKED, 409). 저장 규칙이 두 번째 겹(NFR-12)
+  - confirm_atomically: 확정 시각·잠금·입주일 잠금·지문값 목록·처음 확정 표시·요청 키 결과를
+    하나의 트랜잭션으로 저장. "아직 확정 안 됨"일 때만 갱신(조건부 갱신).
+    반환값 True=이번에 확정, False=이미 확정됨(진 요청). 실패하면 아무것도 바꾸지 않음
+  - register_addition_atomically: 추가 기록·추가 사진 잠금·요청 키 결과를 한 트랜잭션으로 저장.
+    같은 사진 번호가 이미 등록됐으면 False(동시 요청 1건만 성공)
+  - ping: 연결만 가볍게 확인, 실패면 False(예외 없음)
+end note
+
+note right of PhotoStoragePort
+  비공개 사진 저장소 계약. 서비스와 DB 사이에는 저장 키만 오감
+  - save_photo: 보존 원본과 화면용 작은 사본을 따로 저장하고 두 키를 돌려줌.
+    원본은 덮어쓰지 않음(새 키). 실패 → RecordError(PHOTO_STORE_FAILED, 503)
+  - find_missing: 저장 키 중 파일이 없는 키 목록. 파일을 다시 읽거나 지문값을 다시 계산하지 않음
+  - issue_read_url: 짧은 기한 읽기 주소(Valet Key) 발급. 저장소 변경 없음
+  - ping: 연결만 가볍게 확인, 실패면 False
+end note
+
+note right of ClockPort
+  서비스 시계(한국 시간) 계약(NFR-13)
+  - now: 시간대가 붙은 한국 시간. 시험 때 FixedClock으로 바꿔 끼움
+end note
+
+note right of AuthTokenPort
+  서비스 로그인 정보(서명된 토큰) 계약. 모양은 common-base AccessTokenClaims
+  - issue: 회원 번호로 발급, 만료 초 포함. 부수효과 없음
+  - verify: 서명·만료 확인 → 만료·위조·없음이면 RecordError(UNAUTHENTICATED, 401)
+end note
+
+note right of AlertPort
+  팀 메신저 실패 알림 계약(NFR-09)
+  - notify_failure: 올리기·확정·로그인 실패를 알림. 비동기로 보내며
+    알림 실패는 삼키고 예외를 올리지 않음(서비스 응답에 영향 없음)
+end note
+
+note bottom of RecordReadPortAdapter
+  기록 읽기 포트의 기록 쪽 창구(내부 계약, 읽기만. Anti-Corruption Layer)
+  - 전달확인 서비스가 직접 import하지 않음. 루트 조립 지점이 이 메서드를
+    호출 함수로 넘겨 줌(MVP는 같은 프로세스 안 호출)
+  - 반환값: yaml 내부 계약 모양의 dict(model_dump(mode="json", by_alias=True)). 확정 전·없음이면 None
+    (yaml의 404 RECORD_NOT_CONFIRMED / RESOURCE_NOT_FOUND에 해당)
+  - "늦게 올라감" 표시, 휴대폰 촬영 시각, 지문값, 초안 칸은 넘기지 않음
+  - 쓰기 메서드 없음(받기만 규칙). Phase 2 배포 분리 때 같은 계약의 HTTP 경로로 바꿈
+end note
+
+note bottom of request_guard
+  공통 검사 계층(Gatekeeper)의 표현 계층 몫
+  - 로그인 검사: Bearer 또는 bj_session 쿠키 → AuthService.authenticate
+  - 같은 요청 키 헤더 형식, 사진 파일 종류(415) 검사
+  - 기록 주인·잠금 검사는 서비스가 포트로 조회해 요청마다 다시 함(DIP상 저장소 직접 호출 금지)
+end note
+
+note right of ConfirmService
+  confirm_record 처리 순서(inner/record-기록확정)
+  1 같은 요청 키 결과·이미 확정 → 첫 결과(replayed=true)
+  2 서버 저장 초안 조회 → 주인 아님 403 → 잠금 검사
+  3 사진 파일 있음 확인(find_missing) → confirm_rules.check_confirmable
+  4 실패: AlertPort 알림 + 422 CONFIRM_REQUIREMENTS_UNMET(바뀐 것 없음)
+  5 통과: confirm_atomically. False면 find_confirmation으로 첫 결과 돌려줌
+  확정은 링크 만들기를 부르지 않음(기록 → 전달확인 호출 없음)
+end note
+
+' =====================================================================
+' domain 내부
+Record *-- House
+Record ..> RecordPhase
+SpaceEntry --> SpaceCode
+SpaceEntry --> SpaceStatus
+Photo --> RecordPhase
+Photo --> SpaceCode
+Photo --> ShotType
+Photo --> HashMatch
+Photo --> DefectLabel
+Addition --> DefectLabel
+Confirmation --> RecordPhase
+PhotoPair o-- Photo
+auth_rules ..> LoginState
+auth_rules ..> NextScreen
+progress_rules ..> ProgressSummary
+confirm_rules ..> ConfirmCheck
+compare_rules ..> PhotoPair
+
+' application 내부
+RecordError o-- FieldError
+RecordError --> ErrorCode
+ErrorResponse --> ErrorCode
+ErrorResponse o-- FieldError
+TenantLoginRequest *-- ConsentInfo
+TenantPhotoView *-- PhotoReadUrl
+SpaceProgress o-- TenantPhotoView
+ProgressBoardResponse o-- SpaceProgress
+RecordSummary o-- SpaceProgress
+MyRecordsResponse o-- RecordSummary
+ComparisonPair o-- TenantPhotoView
+ComparisonResponse o-- ComparisonPair
+HealthResponse *-- HealthChecks
+ConfirmedSpaceView o-- ConfirmedPhotoView
+ConfirmedAdditionView o-- ConfirmedSpaceView
+ConfirmedRecordView o-- ConfirmedSpaceView
+ConfirmedRecordView o-- ConfirmedAdditionView
+RecordServices *-- AuthService
+RecordServices *-- HouseService
+RecordServices *-- CaptureService
+RecordServices *-- ProgressService
+RecordServices *-- ConfirmService
+RecordServices *-- AdditionService
+RecordServices *-- ArchiveService
+RecordServices *-- CompareService
+RecordServices *-- RecordQueryService
+RecordServices *-- HealthService
+
+' application → domain (업무 규칙 사용)
+AuthService ..> auth_rules
+AuthService ..> Member
+HouseService ..> house_rules
+HouseService ..> Record
+CaptureService ..> capture_rules
+CaptureService ..> Photo
+ProgressService ..> progress_rules
+ConfirmService ..> confirm_rules
+ConfirmService ..> Confirmation
+AdditionService ..> confirm_rules
+AdditionService ..> Addition
+ArchiveService ..> progress_rules
+CompareService ..> compare_rules
+CompareService ..> progress_rules
+RecordQueryService ..> Record
+
+' application 서비스 → 포트
+AuthService --> MemberRepositoryPort
+AuthService --> RecordRepositoryPort
+AuthService --> IdentityProviderPort
+AuthService --> AuthTokenPort
+AuthService --> ClockPort
+AuthService --> AlertPort
+HouseService --> RecordRepositoryPort
+HouseService --> ClockPort
+CaptureService --> RecordRepositoryPort
+CaptureService --> PhotoStoragePort
+CaptureService --> ClockPort
+CaptureService --> AlertPort
+ProgressService --> RecordRepositoryPort
+ProgressService --> PhotoStoragePort
+ProgressService --> ClockPort
+ConfirmService --> RecordRepositoryPort
+ConfirmService --> PhotoStoragePort
+ConfirmService --> ClockPort
+ConfirmService --> AlertPort
+AdditionService --> RecordRepositoryPort
+AdditionService --> ClockPort
+ArchiveService --> RecordRepositoryPort
+ArchiveService --> PhotoStoragePort
+ArchiveService --> ClockPort
+CompareService --> RecordRepositoryPort
+CompareService --> PhotoStoragePort
+CompareService --> ClockPort
+RecordQueryService --> RecordRepositoryPort
+HealthService --> RecordRepositoryPort
+HealthService --> PhotoStoragePort
+HealthService --> ClockPort
+ProgressService ..> ServicePolicy
+ArchiveService ..> ServicePolicy
+CompareService ..> ServicePolicy
+
+' 포트 → 모델
+MemberRepositoryPort ..> Member
+RecordRepositoryPort ..> Record
+RecordRepositoryPort ..> Photo
+RecordRepositoryPort ..> IdempotencyScope
+PhotoStoragePort ..> StoredPhotoKeys
+PhotoStoragePort ..> PhotoReadUrl
+AuthTokenPort ..> IssuedToken
+AuthTokenPort ..> AccessTokenClaims
+
+' infrastructure → application (포트 실현)
+KakaoIdentityGateway ..|> IdentityProviderPort
+SqlMemberRepository ..|> MemberRepositoryPort
+SqlRecordRepository ..|> RecordRepositoryPort
+ObjectPhotoStorage ..|> PhotoStoragePort
+KstClock ..|> ClockPort
+FixedClock ..|> ClockPort
+JwtAuthToken ..|> AuthTokenPort
+MessengerAlertGateway ..|> AlertPort
+KakaoIdentityGateway ..> Settings
+settings_loader ..> Settings
+
+' presentation → application
+api ..> RecordServices
+api ..> ErrorResponse
+request_guard --> AuthService
+AuthRouter --> AuthService
+HouseRouter --> HouseService
+CaptureRouter --> CaptureService
+ProgressRouter --> ProgressService
+ConfirmRouter --> ConfirmService
+ConfirmRouter --> AdditionService
+ArchiveRouter --> ArchiveService
+ArchiveRouter --> CompareService
+HealthRouter --> HealthService
+RecordReadPortAdapter --> RecordQueryService
+HouseRouter ..> request_guard
+CaptureRouter ..> request_guard
+ProgressRouter ..> request_guard
+ConfirmRouter ..> request_guard
+ArchiveRouter ..> request_guard
+
+' 조립 지점: 구현체 생성·주입은 bootstrap에서만 수행
+bootstrap ..> settings_loader : 설정 로딩
+bootstrap ..> KakaoIdentityGateway : 생성
+bootstrap ..> SqlMemberRepository : 생성
+bootstrap ..> SqlRecordRepository : 생성
+bootstrap ..> ObjectPhotoStorage : 생성
+bootstrap ..> KstClock : 생성(기본)
+bootstrap ..> FixedClock : 생성(fixed_now 설정 때)
+bootstrap ..> JwtAuthToken : 생성
+bootstrap ..> MessengerAlertGateway : 생성
+bootstrap ..> RecordServices : 포트 주입·생성
+bootstrap ..> RecordReadPortAdapter : 생성
+api ..> bootstrap : services 미주입 시에만 조립 요청
+
+@enduml

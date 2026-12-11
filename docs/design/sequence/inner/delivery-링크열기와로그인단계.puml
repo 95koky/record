@@ -1,0 +1,105 @@
+@startuml delivery-링크열기와로그인단계
+' 유저스토리: UFR-DLV-040(임대인 링크 열기, 로그인 전), NFR-DLV-010, NFR-DLV-030(지표 정확성)
+' 외부 시퀀스: outer/06-임대인열람과응답.puml (링크 열기·로그인 시작·실패 횟수 구간)
+' 카카오 확인·계정 번호 저장은 record-임대인로그인연결.puml이 맡음
+' 구조: Python Layered(DIP). Service는 포트만 호출함. 포트·구현체 이름은 가칭이며 클래스 설계·물리 설계에서 확정
+' 공통 검사 계층(Gatekeeper): presentation은 DIP상 저장소를 직접 부를 수 없어 로그인 검사만 하고,
+'   기록 주인·잠금·링크 묶인 계정 검사는 Service가 포트로 조회해 요청마다 다시 수행함
+!theme mono
+
+title delivery - 링크 열기(로그인 전)와 로그인 단계 횟수
+
+participant "ViewerRouter\n(presentation)" as router
+participant "ViewerService\n(application)" as svc
+participant "도메인 규칙\n(domain)" as domain
+participant "RecordReaderPort\n(InProcessRecordReader)" as reader
+participant "DeliveryRepositoryPort\n(SqlDeliveryRepository)" as repo
+participant "ClockPort\n(KstClock)" as clock
+participant "기록 서비스(E)" as rec
+database "전달확인 데이터(E)" as db
+
+== 링크 열기(로그인 없이) ==
+-> router : 링크 확인(링크 값, 접속 이름표)
+activate router
+router -> svc : 첫 화면 내용 요청(링크 값, 접속 이름표)
+activate svc
+svc -> repo : 링크 상태 조회
+activate repo
+repo -> db : 링크 조회
+db --> repo : 링크(사용 중 / 폐기 / 없음)
+repo --> svc : 링크 상태
+deactivate repo
+alt 없음 또는 폐기
+  svc --> router : 열 수 없는 링크
+  [<-- router : "열 수 없는 링크예요"(기록 내용 없음)
+else 사용 중
+  svc -> reader : 첫 화면용 집 주소 조회(읽기만)
+  activate reader
+  reader -> rec : 확정 기록 집 주소 조회
+  rec --> reader : 집 주소
+  reader --> svc : 집 주소
+  deactivate reader
+  svc -> domain : 동·호수 가리기, 자동 미리보기 접속인지 판정(접속 이름표)
+  activate domain
+  domain --> svc : 가린 주소, 미리보기 여부
+  deactivate domain
+  opt 사람 접속(자동 미리보기 아님)
+    svc -> clock : 지금 시각
+    activate clock
+    clock --> svc : 연 시각
+    deactivate clock
+    svc -> repo : "링크 열림" 단계 줄 쌓기(연 시각)
+    activate repo
+    repo -> db : 단계 줄 저장
+    db --> repo : 저장 결과
+    repo --> svc : 저장 결과
+    deactivate repo
+  end
+  svc --> router : 첫 화면 6줄 내용(집 사진 없음, 임대인용 고지 문안)
+  [<-- router : 성공 응답
+end
+deactivate svc
+deactivate router
+
+== 로그인 버튼 누름 ==
+-> router : 로그인 시작(링크 값)
+activate router
+router -> svc : 로그인 단계 기록, 돌아올 주소 정하기
+activate svc
+svc -> repo : "로그인 버튼 누름" 단계 줄 쌓기
+activate repo
+repo -> db : 단계 줄 저장
+db --> repo : 저장 결과
+repo --> svc : 저장 결과
+deactivate repo
+svc -> domain : 돌아올 화면 값을 주소 안에 담기(쿠키에만 기대지 않음)
+activate domain
+domain --> svc : 카카오 이동 주소
+deactivate domain
+svc --> router : 카카오 이동 주소
+[<-- router : 같은 창 이동 안내
+deactivate svc
+deactivate router
+
+== 로그인 실패·취소 횟수 ==
+-> router : 실패·취소 남기기(링크 값, 종류)
+activate router
+router -> svc : 실패·취소 단계 기록
+activate svc
+svc -> repo : 실패·취소 줄 쌓기
+activate repo
+repo -> db : 단계 줄 저장
+db --> repo : 저장 결과
+repo --> svc : 저장 결과
+deactivate repo
+svc --> router : 기록 완료
+[<-- router : 성공 응답(다시 로그인 버튼 표시)
+deactivate svc
+deactivate router
+
+note over router, svc
+  "전화번호로 로그인" 버튼은 연결하지 않고 누른 횟수만 같은 방식으로 쌓음.
+  로그인 전 열림은 열람으로 세지 않음.
+end note
+
+@enduml

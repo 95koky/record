@@ -1,0 +1,56 @@
+@startuml record-나란히비교
+' 유저스토리: UFR-REC-220(입주·퇴거 나란히 비교)
+' 외부 시퀀스: outer/09-기록모아보기와퇴거비교.puml
+' 비교는 나란히 놓기만 함. 달라진 곳 자동 표시·책임 판정 없음
+' MVP AI 없음(0개). 달라진 곳 표시 보조는 Phase 3 확장 자리(기록 읽기 포트·짧은 기한 읽기 주소 재사용)
+' 구조: Python Layered(DIP). Service는 포트만 호출함. 포트·구현체 이름은 가칭이며 클래스 설계·물리 설계에서 확정
+' 공통 검사 계층(Gatekeeper): presentation은 DIP상 저장소를 직접 부를 수 없어 로그인 검사만 하고,
+'   기록 주인·잠금·링크 묶인 계정 검사는 Service가 포트로 조회해 요청마다 다시 수행함
+!theme mono
+
+title record - 입주·퇴거 나란히 비교
+
+participant "RecordRouter\n(presentation)" as router
+participant "공통 검사 계층\n(Gatekeeper, presentation)" as guard
+participant "CompareService\n(application)" as svc
+participant "도메인 규칙\n(domain)" as domain
+participant "RecordRepositoryPort\n(SqlRecordRepository)" as repo
+participant "PhotoStoragePort\n(ObjectPhotoStorage)" as storage
+database "기록 데이터(E)" as db
+
+-> router : 비교 조회(기록 번호)
+activate router
+router -> guard : 로그인 검사
+activate guard
+guard --> router : 회원 번호
+deactivate guard
+router -> svc : 나란히 비교(회원 번호, 기록 번호)
+activate svc
+svc -> repo : 기록(주인, 퇴거 확정 여부)과 입주·추가·퇴거 사진 정보 조회
+activate repo
+repo -> db : 기록·사진 조회(입주·추가·퇴거 모두 locked = TRUE만)
+db --> repo : 조회 결과
+repo --> svc : 기록, 사진 정보
+deactivate repo
+alt 기록 주인 아님
+  svc --> router : 거절
+  [<-- router : 거절 응답
+else 퇴거 기록 확정 전
+  svc --> router : 비교 불가(퇴거 확정 먼저)
+  [<-- router : 안내 응답
+else 비교 가능
+  svc -> domain : 같은 공간 + 같은 사진 종류(전체·가까이)끼리 짝짓기,\n남는 사진은 찍은 순서, 추가 기록은 칸 나눔, 짝 없는 공간은 "입주 기록 없음"
+  activate domain
+  domain --> svc : 짝 목록
+  deactivate domain
+  svc -> storage : 짝 사진 짧은 기한 읽기 주소 발급
+  activate storage
+  storage --> svc : 읽기 주소 목록
+  deactivate storage
+  svc --> router : 짝 목록, 읽기 주소
+  [<-- router : 성공 응답
+end
+deactivate svc
+deactivate router
+
+@enduml

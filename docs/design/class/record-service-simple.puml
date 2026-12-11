@@ -1,0 +1,182 @@
+@startuml record-service-simple
+!theme mono
+
+title 기록 서비스(record-service, REC) - 요약 클래스 다이어그램 (Python Layered Architecture + DIP)
+
+' 작성: 아키(소프트웨어 아키텍트) / 2026-12-11 / 설계 Phase 2 Step 3-3
+' 유저스토리: UFR-REC-010 ~ 040, 060 ~ 170, 190 ~ 220, NFR-REC-010 ~ 050, 070 ~ 090
+' 상세판: docs/design/class/record-service.puml (프라퍼티·메서드는 상세판에만 적음)
+' MVP AI 없음(0개). AI Pipeline 클래스 없음
+
+package "record-service.app.domain" {
+    class Member <<dataclass>>
+    class Record <<dataclass>>
+    class House <<dataclass>>
+    class SpaceEntry <<dataclass>>
+    class Photo <<dataclass>>
+    class Addition <<dataclass>>
+    class Confirmation <<dataclass>>
+    class ProgressSummary <<dataclass>>
+    class ConfirmCheck <<dataclass>>
+    class PhotoPair <<dataclass>>
+    class LoginState <<dataclass>>
+    class auth_rules <<module>>
+    class house_rules <<module>>
+    class capture_rules <<module>>
+    class progress_rules <<module>>
+    class confirm_rules <<module>>
+    class compare_rules <<module>>
+}
+
+package "record-service.app.application" {
+    package "models" {
+        class RecordError
+        class "요청·응답 DTO (yaml 스키마 이름 그대로)" as Dtos <<pydantic>>
+        class "내부 계약 DTO\nConfirmedRecordView 등" as ReadDtos <<pydantic>>
+        class ServicePolicy <<dataclass>>
+    }
+    package "ports" {
+        interface IdentityProviderPort <<Protocol>>
+        interface MemberRepositoryPort <<Protocol>>
+        interface RecordRepositoryPort <<Protocol>>
+        interface PhotoStoragePort <<Protocol>>
+        interface ClockPort <<Protocol>>
+        interface AuthTokenPort <<Protocol>>
+        interface AlertPort <<Protocol>>
+    }
+    package "services" {
+        class AuthService
+        class HouseService
+        class CaptureService
+        class ProgressService
+        class ConfirmService
+        class AdditionService
+        class ArchiveService
+        class CompareService
+        class RecordQueryService
+        class HealthService
+        class RecordServices <<dataclass>>
+    }
+}
+
+package "record-service.app.infrastructure" {
+    class KakaoIdentityGateway
+    class SqlMemberRepository
+    class SqlRecordRepository
+    class ObjectPhotoStorage
+    class KstClock
+    class FixedClock
+    class JwtAuthToken
+    class MessengerAlertGateway
+    class Settings <<dataclass>>
+    class settings_loader <<module>>
+}
+
+package "record-service.app.presentation" {
+    class api <<module>>
+    class request_guard <<module>>
+    class AuthRouter <<module>>
+    class HouseRouter <<module>>
+    class CaptureRouter <<module>>
+    class ProgressRouter <<module>>
+    class ConfirmRouter <<module>>
+    class ArchiveRouter <<module>>
+    class HealthRouter <<module>>
+    class RecordReadPortAdapter
+}
+
+package "record-service.app" {
+    class bootstrap <<module>>
+}
+
+note bottom of AuthRouter
+  경로 함수 ↔ API 매핑 (공개 16개 + 내부 계약 2개 = 18개)
+  login_tenant_with_kakao: POST /auth/kakao/app-login 임차인 앱 카카오 로그인
+  handle_landlord_kakao_callback: GET /auth/kakao/web-callback 임대인 웹 카카오 로그인 돌아오기
+  create_record_with_house_info: POST /records 입주 정보 저장(기록 시작)
+  change_move_out_date: PATCH /records/{recordId}/move-out-date 퇴거 예정일 바꾸기
+  set_space_status: PUT /records/{recordId}/spaces/{spaceCode}/status 공간 상태 정하기
+  upload_photo: POST /records/{recordId}/photos 사진 올리기
+  save_defect_detail: PUT /photos/{photoNo}/detail 상세 기록 저장
+  delete_draft_photo: DELETE /photos/{photoNo} 확정 전 사진 지우기
+  get_progress_board: GET /records/{recordId}/progress 진행판 조회
+  get_final_check: GET /records/{recordId}/final-check 최종확인 내용 조회
+  confirm_record: POST /records/{recordId}/confirm 기록 확정·잠금
+  register_addition: POST /records/{recordId}/additions 입주 7일 안 추가 기록 등록
+  get_my_records: GET /me/records 내 기록 모아 보기
+  issue_original_read_url: GET /photos/{photoNo}/original-url 원본 사진 읽기 주소 발급
+  get_move_in_out_comparison: GET /records/{recordId}/comparison 입주·퇴거 나란히 비교
+  check_health: GET /health 상태 확인 창구
+  read_confirmed_record: [내부] /internal/record-read/records/{recordId}/confirmed 확정 기록 조회
+  read_record_owner: [내부] /internal/record-read/records/{recordId}/owner 기록 주인 계정 조회
+  (내부 2개는 RecordReadPortAdapter 메서드. https 앞단이 넘기지 않음)
+end note
+
+Record *-- House
+PhotoPair o-- Photo
+AuthService ..> auth_rules
+HouseService ..> house_rules
+CaptureService ..> capture_rules
+ProgressService ..> progress_rules
+ConfirmService ..> confirm_rules
+AdditionService ..> confirm_rules
+ArchiveService ..> progress_rules
+CompareService ..> compare_rules
+RecordQueryService ..> ReadDtos
+
+AuthService --> MemberRepositoryPort
+AuthService --> IdentityProviderPort
+AuthService --> AuthTokenPort
+AuthService --> AlertPort
+HouseService --> RecordRepositoryPort
+CaptureService --> RecordRepositoryPort
+CaptureService --> PhotoStoragePort
+CaptureService --> AlertPort
+ProgressService --> RecordRepositoryPort
+ProgressService --> PhotoStoragePort
+ConfirmService --> RecordRepositoryPort
+ConfirmService --> PhotoStoragePort
+ConfirmService --> AlertPort
+AdditionService --> RecordRepositoryPort
+ArchiveService --> PhotoStoragePort
+CompareService --> PhotoStoragePort
+RecordQueryService --> RecordRepositoryPort
+HealthService --> RecordRepositoryPort
+HealthService --> PhotoStoragePort
+HouseService --> ClockPort
+CaptureService --> ClockPort
+ConfirmService --> ClockPort
+AdditionService --> ClockPort
+
+KakaoIdentityGateway ..|> IdentityProviderPort
+SqlMemberRepository ..|> MemberRepositoryPort
+SqlRecordRepository ..|> RecordRepositoryPort
+ObjectPhotoStorage ..|> PhotoStoragePort
+KstClock ..|> ClockPort
+FixedClock ..|> ClockPort
+JwtAuthToken ..|> AuthTokenPort
+MessengerAlertGateway ..|> AlertPort
+settings_loader ..> Settings
+
+request_guard --> AuthService
+AuthRouter --> AuthService
+HouseRouter --> HouseService
+CaptureRouter --> CaptureService
+ProgressRouter --> ProgressService
+ConfirmRouter --> ConfirmService
+ConfirmRouter --> AdditionService
+ArchiveRouter --> ArchiveService
+ArchiveRouter --> CompareService
+HealthRouter --> HealthService
+RecordReadPortAdapter --> RecordQueryService
+api ..> RecordServices
+
+bootstrap ..> settings_loader : 설정 로딩
+bootstrap ..> SqlRecordRepository : 생성
+bootstrap ..> ObjectPhotoStorage : 생성
+bootstrap ..> KakaoIdentityGateway : 생성
+bootstrap ..> RecordServices : 포트 주입·생성
+bootstrap ..> RecordReadPortAdapter : 생성
+api ..> bootstrap : services 미주입 시에만
+
+@enduml

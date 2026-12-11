@@ -1,0 +1,65 @@
+@startuml delivery-보냄기록
+' 유저스토리: UFR-DLV-020(링크 보내기와 보냈다고 남기기), UFR-DLV-080(2번째 전달 보냄 기록, S), NFR-REC-090
+' 외부 시퀀스: outer/05-공유링크만들기와보내기.puml, outer/08-추가기록과2번째전달.puml
+' 휴대폰 공유하기·"보내셨나요?" 묻기·확인 알림 예약은 앱 안 처리. 서버는 보낸 수단·시각만 저장
+' 구조: Python Layered(DIP). Service는 포트만 호출함. 포트·구현체 이름은 가칭이며 클래스 설계·물리 설계에서 확정
+' 공통 검사 계층(Gatekeeper): presentation은 DIP상 저장소를 직접 부를 수 없어 로그인 검사만 하고,
+'   기록 주인·잠금·링크 묶인 계정 검사는 Service가 포트로 조회해 요청마다 다시 수행함
+!theme mono
+
+title delivery - 보냈다고 남기기
+
+participant "LinkRouter\n(presentation)" as router
+participant "공통 검사 계층\n(Gatekeeper, presentation)" as guard
+participant "LinkService\n(application)" as svc
+participant "RecordReaderPort\n(InProcessRecordReader)" as reader
+participant "DeliveryRepositoryPort\n(SqlDeliveryRepository)" as repo
+participant "ClockPort\n(KstClock)" as clock
+participant "기록 서비스(E)" as rec
+database "전달확인 데이터(E)" as db
+
+-> router : 보냈다고 남기기(링크, 보낸 수단, 전달 차수: 처음 / 2번째, 같은 요청 키)
+activate router
+router -> guard : 로그인 검사
+activate guard
+guard --> router : 회원 번호
+deactivate guard
+router -> svc : 보냄 기록(회원 번호, 요청 값)
+activate svc
+svc -> repo : 링크 조회(기록 번호, 사용 중 여부)
+activate repo
+repo -> db : 링크 조회
+db --> repo : 링크
+repo --> svc : 링크
+deactivate repo
+svc -> reader : 기록 주인 계정 조회(읽기만)
+activate reader
+reader -> rec : 기록 주인 조회
+rec --> reader : 주인 번호
+reader --> svc : 주인 번호
+deactivate reader
+alt 링크 없음·폐기됨 또는 기록 주인 아님
+  svc --> router : 거절
+  [<-- router : 거절 응답
+else 정상
+  svc -> clock : 지금 시각(한국 시간)
+  activate clock
+  clock --> svc : 보낸 시각
+  deactivate clock
+  svc -> repo : 보냄 줄 쌓기(보낸 수단, 보낸 시각, 차수, 같은 요청 키는 1줄)
+  activate repo
+  repo -> db : 보냄 한 줄 저장
+  db --> repo : 저장 결과
+  repo --> svc : 저장 결과
+  deactivate repo
+  note right of svc
+    "보냈다고 남기기"는 임차인이 스스로 남긴 값임.
+    서비스가 확인한 사실은 임대인 로그인 열람부터임
+  end note
+  svc --> router : 보낸 시각
+  [<-- router : 성공 응답(앱이 확인 알림 예약)
+end
+deactivate svc
+deactivate router
+
+@enduml

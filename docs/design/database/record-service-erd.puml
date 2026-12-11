@@ -1,0 +1,136 @@
+@startuml record-service-erd
+!theme mono
+
+title 기록 서비스(record-service) - Entity Relationship Diagram (스키마 rec)
+
+' 작성: 아키(소프트웨어 아키텍트) / 2026-12-11 / 설계 Phase 2 Step 4
+' 근거: docs/design/class/record-service.puml 도메인 Entity(Member, Record+House, SpaceEntry, Photo,
+'       Addition, Confirmation)와 RecordRepositoryPort의 같은 요청 키 계약(IdempotencyScope)
+' DBMS: PostgreSQL. 전달확인 서비스(dlv 스키마)와 FK 없음
+
+!define TABLE(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define PK(x) <b>x</b>
+!define FK(x) <i>x</i>
+!define UNIQUE(x) <u>x</u>
+
+TABLE(member, "MEMBER\n(회원)") {
+    PK(member_id: UUID)
+    --
+    UNIQUE(kakao_account_no: VARCHAR(64)) NOT NULL
+    privacy_agreed_at: TIMESTAMPTZ NOT NULL
+    policy_version: VARCHAR(20) NOT NULL
+    created_at: TIMESTAMPTZ NOT NULL
+}
+
+TABLE(record, "RECORD\n(기록 + 집 정보)") {
+    PK(record_id: UUID)
+    --
+    FK(owner_member_id: UUID) NOT NULL
+    .. 집 정보(House) ..
+    address: VARCHAR(200) NOT NULL
+    address_detail: VARCHAR(50) NOT NULL
+    move_in_date: DATE NOT NULL
+    move_out_date: DATE
+    move_out_alert_dates: DATE[] NOT NULL
+    .. 확정(잠금) ..
+    move_in_confirmed_at: TIMESTAMPTZ
+    move_out_confirmed_at: TIMESTAMPTZ
+    --
+    created_at: TIMESTAMPTZ NOT NULL
+}
+
+TABLE(space_entry, "SPACE_ENTRY\n(공간 상태)") {
+    PK(FK(record_id: UUID))
+    PK(phase: VARCHAR(10))
+    PK(space_code: VARCHAR(20))
+    --
+    status: VARCHAR(20) NOT NULL
+    updated_at: TIMESTAMPTZ NOT NULL
+}
+
+TABLE(photo, "PHOTO\n(사진 정보, 올리기 시도 1회 = 1줄)") {
+    PK(photo_row_id: BIGINT IDENTITY)
+    --
+    photo_no: UUID NOT NULL
+    attempt_no: SMALLINT NOT NULL
+    FK(record_id: UUID) NOT NULL
+    phase: VARCHAR(10) NOT NULL
+    space_code: VARCHAR(20) NOT NULL
+    space_status: VARCHAR(20) NOT NULL
+    shot_type: VARCHAR(10) NOT NULL
+    .. 저장 키(파일은 사진 저장소) ..
+    UNIQUE(original_key: VARCHAR(512)) NOT NULL
+    thumbnail_key: VARCHAR(512) NOT NULL
+    .. 신뢰 장치 ..
+    received_at: TIMESTAMPTZ NOT NULL
+    captured_at: TIMESTAMPTZ
+    client_hash: CHAR(64) NOT NULL
+    server_hash: CHAR(64) NOT NULL
+    hash_match: VARCHAR(10) NOT NULL
+    .. 상세 기록 ..
+    label: VARCHAR(20)
+    text: VARCHAR(100)
+    detail_saved_at: TIMESTAMPTZ
+    FK(addition_id: UUID)
+    .. 상태 ..
+    deleted: BOOLEAN NOT NULL
+    deleted_at: TIMESTAMPTZ
+    locked: BOOLEAN NOT NULL
+    locked_at: TIMESTAMPTZ
+}
+
+TABLE(addition, "ADDITION\n(입주 7일 안 추가 기록)") {
+    PK(addition_id: UUID)
+    --
+    FK(record_id: UUID) NOT NULL
+    day_n: SMALLINT NOT NULL
+    registered_at: TIMESTAMPTZ NOT NULL
+    label: VARCHAR(20)
+    text: VARCHAR(100)
+    late_reason: VARCHAR(100)
+}
+
+TABLE(confirmation, "CONFIRMATION\n(확정, 쌓기만)") {
+    PK(FK(record_id: UUID))
+    PK(phase: VARCHAR(10))
+    --
+    confirmed_at: TIMESTAMPTZ NOT NULL
+    first_confirmation: BOOLEAN NOT NULL
+    locked_photo_count: INTEGER NOT NULL
+    photo_hashes: JSONB NOT NULL
+}
+
+TABLE(idempotency_result, "IDEMPOTENCY_RESULT\n(같은 요청 키 결과, 24시간 이상)") {
+    PK(member_id: UUID)
+    PK(operation_id: VARCHAR(64))
+    PK(idem_key: UUID)
+    --
+    request_digest: CHAR(64) NOT NULL
+    result: JSONB NOT NULL
+    created_at: TIMESTAMPTZ NOT NULL
+}
+
+member ||--o{ record : "owner_member_id"
+record ||--o{ space_entry : "record_id"
+record ||--o{ photo : "record_id"
+record ||--o{ addition : "record_id"
+record ||--o{ confirmation : "record_id (시점당 1줄, 최대 2줄)"
+addition |o--o{ photo : "addition_id"
+
+note right of photo
+  - (photo_no, attempt_no) 복합 유일, "일치" 줄은 photo_no당 1개(부분 유일 인덱스)
+  - 5장 상한은 일치 + 안 지운 줄만 셈
+  - DELETE 금지, 키·시각·지문값 변경 금지, 잠긴 줄 변경 금지(트리거)
+end note
+
+note right of idempotency_result
+  member_id는 FK를 두지 않음(요청 키 범위 값일 뿐)
+  operation_id: confirmRecord, registerAddition
+end note
+
+note bottom of record
+  확정 시각이 있으면 해당 시점 잠금.
+  7일 마감·늦게 올라감 표시는 저장하지 않고 계산(P5)
+end note
+
+@enduml

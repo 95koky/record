@@ -1,0 +1,88 @@
+@startuml record-상세기록저장과사진지우기
+' 유저스토리: UFR-REC-090(상세 기록), UFR-REC-110 조각①(확정 전 지우고 다시 찍기, S)
+' 외부 시퀀스: outer/03-입주촬영.puml
+' 구조: Python Layered(DIP). Service는 포트만 호출함. 포트·구현체 이름은 가칭이며 클래스 설계·물리 설계에서 확정
+' 공통 검사 계층(Gatekeeper): presentation은 DIP상 저장소를 직접 부를 수 없어 로그인 검사만 하고,
+'   기록 주인·잠금·링크 묶인 계정 검사는 Service가 포트로 조회해 요청마다 다시 수행함
+!theme mono
+
+title record - 상세 기록 저장과 확정 전 사진 지우기
+
+participant "PhotoRouter\n(presentation)" as router
+participant "공통 검사 계층\n(Gatekeeper, presentation)" as guard
+participant "PhotoService\n(application)" as svc
+participant "도메인 규칙\n(domain)" as domain
+participant "RecordRepositoryPort\n(SqlRecordRepository)" as repo
+database "기록 데이터(E)" as db
+
+== 상세 기록 저장 ==
+-> router : 상세 기록 저장 요청(사진 번호, 흠 이름표, 줄글)
+activate router
+router -> guard : 로그인 검사
+activate guard
+guard --> router : 회원 번호
+deactivate guard
+router -> svc : 상세 기록 저장(회원 번호, 요청 값)
+activate svc
+svc -> repo : 사진이 속한 기록 조회(주인, 잠금 상태)
+activate repo
+repo -> db : 사진·기록 조회
+db --> repo : 조회 결과
+repo --> svc : 기록(주인, 잠금 상태)
+deactivate repo
+svc -> domain : 검사(기록 주인, 잠금 전, 줄글 100자 이내, 이름표 값 범위)
+activate domain
+domain --> svc : 검사 결과
+deactivate domain
+alt 검사 실패
+  svc --> router : 거절(이유)
+  [<-- router : 거절 응답
+else 통과
+  svc -> repo : 흠 이름표·줄글 저장
+  activate repo
+  repo -> db : 상세 기록 저장
+  db --> repo : 저장 결과
+  repo --> svc : 저장 결과
+  deactivate repo
+  svc --> router : 저장 결과
+  [<-- router : 성공 응답
+end
+deactivate svc
+deactivate router
+
+== 확정 전 사진 지우기(UFR-REC-110 조각①) ==
+-> router : 사진 지우기 요청(사진 번호)
+activate router
+router -> guard : 로그인 검사
+activate guard
+guard --> router : 회원 번호
+deactivate guard
+router -> svc : 확정 전 사진 지우기(회원 번호, 사진 번호)
+activate svc
+svc -> repo : 사진이 속한 기록 조회(주인, 잠금 상태)
+activate repo
+repo -> db : 사진·기록 조회
+db --> repo : 조회 결과
+repo --> svc : 기록
+deactivate repo
+alt 기록 주인 아님 또는 잠김(확정 뒤)
+  svc --> router : 거절(확정 기록은 고치거나 지울 수 없음)
+  [<-- router : 거절 응답
+else 확정 전
+  svc -> repo : 사진 정보를 "지움"으로 표시(진행판 숫자에서 빠짐)
+  activate repo
+  repo -> db : 사진 상태 갱신
+  db --> repo : 갱신 결과
+  repo --> svc : 갱신 결과
+  deactivate repo
+  note right of svc
+    원본 파일은 덮어쓰지 않음. 파일 정리 시점은
+    보관 기간 결정(NFR-REC-060, W) 뒤 정함
+  end note
+  svc --> router : 지우기 결과
+  [<-- router : 성공 응답
+end
+deactivate svc
+deactivate router
+
+@enduml

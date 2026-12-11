@@ -1,0 +1,70 @@
+@startuml 08-추가기록과2번째전달
+' 유저스토리: UFR-REC-150(입주 7일 안 추가 기록), UFR-DLV-080(추가 기록 2번째 전달, S)
+' 논리 아키텍처 플로우: F9
+' 작성: 아키 / 2026-12-11 / API 경로는 API 설계 단계에서 확정
+' 7일 마감은 저장하지 않고 요청마다 서비스 시계로 계산(입주 당일 1일째, 8일째 0시 전까지)
+!theme mono
+
+title 입주 7일 안 추가 기록과 2번째 전달 - 외부 시퀀스
+
+actor "임차인" as user
+participant "임차인 앱" as app
+participant "https 앞단" as gw
+participant "기록 서비스\n(Record Service)" as rec
+participant "전달확인 서비스\n(Delivery Service)" as dlv
+database "기록 데이터" as recdb
+database "전달확인 데이터" as dlvdb
+database "사진 저장소\n(비공개)" as store
+participant "휴대폰 공유하기(E)" as share
+
+== 추가 사진 올리기 ==
+user -> app : 추가 기록 화면에서 앱 카메라로 촬영
+app -> app : 줄이기·위치값 빼기·지문값 계산(03 플로우와 같음)
+app -> gw : [HTTPS] 추가 사진 올리기(기록 시점=추가, 사진 번호, 지문값)
+gw -> rec : 요청 전달(공통 검사: 로그인·기록 주인)
+rec -> store : 보존 원본·작은 사본 저장
+store --> rec : 저장 키
+rec -> recdb : 사진 정보 저장(받은 시각, 지문값 대조 결과)
+rec --> gw : 저장 완료
+gw --> app : 저장 완료 응답
+
+== 추가 기록 등록(바로 잠금) ==
+user -> app : 흠 이름표·줄글(선택), 늦게 남긴 사유(선택) 입력 후 "등록하기"
+app -> gw : [HTTPS] 추가 기록 등록(기록 번호, 사진 번호들, 같은 요청 키)
+gw -> rec : 등록 전달(공통 검사: 로그인·기록 주인)
+rec -> rec : 마감 계산(서비스 시계, 입주일 기준 8일째 0시 전인지)
+alt 마감 지남
+  rec --> gw : 거절("추가 기록 기간이 끝났어요")
+  gw --> app : 거절 응답
+  app --> user : "7일이 지나도 집주인에게 수리를 요청할 수 있어요"
+else 마감 전
+  rec -> recdb : 추가 기록 저장과 잠금 한 번에 처리\n(처음 확정 기록은 그대로, 덧붙이기만, 핵심 지표 다시 세지 않음)
+  recdb --> rec : 저장 결과
+  rec --> gw : 등록 성공("입주 n일째 추가")
+  gw --> app : 등록 성공 응답
+  app --> user : "입주 n일째 추가" 표시,\n"7일은 서비스 규칙이며 법으로 정한 기한이 아니에요"
+end
+
+== 2번째 전달(UFR-DLV-080) ==
+user -> app : 추가 기록 한꺼번에 보내기
+app -> gw : [HTTPS] 2번째 메시지 초안 요청(기록 번호)
+gw -> dlv : 요청 전달(공통 검사: 로그인)
+dlv -> rec : [기록 읽기 포트, 읽기만] 추가 기록 요약·기록 주인 계정 조회
+rec --> dlv : 추가 기록 요약, 기록 주인 계정 번호
+dlv -> dlvdb : 사용 중 고정 링크 조회(같은 링크 사용)
+dlvdb --> dlv : 고정 링크
+dlv --> gw : 같은 링크 + 2번째 메시지 초안
+gw --> app : 초안 응답
+app -> share : 휴대폰 공유하기로 보냄
+share --> app : 앱으로 돌아옴
+app -> gw : [HTTPS] 보냈다고 남기기(2번째 전달)
+gw -> dlv : 요청 전달
+dlv -> dlvdb : 2번째 보낸 수단·시각 저장
+dlv --> gw : 저장 성공
+gw --> app : 저장 성공 응답
+
+note over rec, dlv
+  기록 서비스 → 전달확인 서비스 호출 없음. 2번째 전달은 임차인 앱이 전달확인에 요청함.
+end note
+
+@enduml

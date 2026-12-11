@@ -1,0 +1,99 @@
+@startuml delivery-service-erd
+!theme mono
+
+title 전달확인 서비스(delivery-service) - Entity Relationship Diagram (스키마 dlv)
+
+' 작성: 아키(소프트웨어 아키텍트) / 2026-12-11 / 설계 Phase 2 Step 4
+' 근거: docs/design/class/delivery-service.puml 도메인 Entity(ShareLink, DeliveryLine, AccessStepLine,
+'       ViewSummary, ResponseLine + ResponseTargetValue)와 DeliveryRepositoryPort의 같은 요청 키 계약
+' DBMS: PostgreSQL. 기록 서비스(rec 스키마)와 FK 없음. record_id·member_id는 참조 값만 담음
+
+!define TABLE(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define PK(x) <b>x</b>
+!define FK(x) <i>x</i>
+!define UNIQUE(x) <u>x</u>
+
+TABLE(share_link, "SHARE_LINK\n(공유 링크)") {
+    PK(link_id: UUID)
+    --
+    record_id: UUID NOT NULL (참조 값)
+    UNIQUE(token: VARCHAR(64)) NOT NULL
+    created_at: TIMESTAMPTZ NOT NULL
+    revoked_at: TIMESTAMPTZ
+    .. 열람 계정 묶기 ..
+    bound_member_id: UUID (참조 값)
+    bound_at: TIMESTAMPTZ
+}
+
+TABLE(delivery_line, "DELIVERY_LINE\n(보낸 줄, 쌓기만)") {
+    PK(delivery_id: UUID)
+    --
+    record_id: UUID NOT NULL (참조 값)
+    FK(link_id: UUID) NOT NULL
+    channel: VARCHAR(10) NOT NULL
+    round: VARCHAR(10) NOT NULL
+    sent_at: TIMESTAMPTZ NOT NULL
+}
+
+TABLE(access_step_line, "ACCESS_STEP_LINE\n(링크 단계 줄, 쌓기만)") {
+    PK(step_line_id: BIGINT IDENTITY)
+    --
+    FK(link_id: UUID) NOT NULL
+    step: VARCHAR(30) NOT NULL
+    member_id: UUID (참조 값)
+    occurred_at: TIMESTAMPTZ NOT NULL
+}
+
+TABLE(view_summary, "VIEW_SUMMARY\n(열람 요약)") {
+    PK(FK(link_id: UUID))
+    PK(member_id: UUID)
+    --
+    first_viewed_at: TIMESTAMPTZ NOT NULL
+    last_viewed_at: TIMESTAMPTZ NOT NULL
+    view_count: INTEGER NOT NULL
+}
+
+TABLE(response_line, "RESPONSE_LINE\n(응답 줄, 쌓기만)") {
+    PK(response_id: UUID)
+    --
+    FK(link_id: UUID) NOT NULL
+    member_id: UUID NOT NULL (참조 값)
+    kind: VARCHAR(15) NOT NULL
+    .. 응답 대상(ResponseTargetValue) ..
+    target_scope: VARCHAR(5) NOT NULL
+    target_section: VARCHAR(10)
+    target_space_code: VARCHAR(20)
+    target_photo_no: UUID (참조 값)
+    target_addition_id: UUID (참조 값)
+    --
+    text: VARCHAR(300)
+    photo_keys: TEXT[] NOT NULL
+    responded_at: TIMESTAMPTZ NOT NULL
+}
+
+TABLE(idempotency_result, "IDEMPOTENCY_RESULT\n(같은 요청 키 결과, 24시간 이상)") {
+    PK(member_id: UUID)
+    PK(operation_id: VARCHAR(64))
+    PK(idem_key: UUID)
+    --
+    request_digest: CHAR(64) NOT NULL
+    result: JSONB NOT NULL
+    created_at: TIMESTAMPTZ NOT NULL
+}
+
+share_link ||--o{ delivery_line : "link_id"
+share_link ||--o{ access_step_line : "link_id"
+share_link ||--o{ view_summary : "link_id"
+share_link ||--o{ response_line : "link_id"
+
+note right of share_link
+  - 기록당 사용 중 링크 1개(record_id 부분 유일, revoked_at IS NULL)
+  - 응답 줄이 있으면 폐기·계정 풀기 거절(트리거)
+  - DELETE 금지, 폐기 되돌리기 금지
+end note
+
+note bottom of idempotency_result
+  operation_id: recordDelivery, submitLandlordResponse
+end note
+
+@enduml
