@@ -311,7 +311,7 @@ status
 
 ## 환경변수
 - AI_RUNTIME: Claude Code
-- NPD_PLUGIN_DIR: /Users/kyung/workspace/npd
+- NPD_PLUGIN_DIR: /Users/kyung/plugins/npd
 - PROJECT_DIR: /Users/kyung/workspace/record
 
 ## 산출물 작성 지침 추가  
