@@ -20,11 +20,20 @@ import { ALL_SPACES, REQUIRED_SPACES, SPACE_INFO, defectLabelText, type SpaceCod
 import { useConfirmRecord, useFinalCheck } from '@/hooks/tenant/useTenantApi'
 import { toApiFailure } from '@/services/api/errors'
 import { useDraftStore } from '@/store/draftStore'
+import DraftGate from './DraftGate'
 import { photoSrc } from './parts'
 import './capture.css'
 
 /** T-08 최종 확인: 채운 곳과 빠진 곳을 훑어보고 확정 */
 export default function ReviewPage() {
+  return (
+    <DraftGate>
+      <ReviewBody />
+    </DraftGate>
+  )
+}
+
+function ReviewBody() {
   const navigate = useNavigate()
   const recordId = useDraftStore((state) => state.recordId)
   const spaces = useDraftStore((state) => state.spaces)

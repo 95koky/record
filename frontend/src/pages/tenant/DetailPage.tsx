@@ -8,6 +8,7 @@ import { editDetail, flushDetails } from '@/hooks/tenant/usePhotoUpload'
 import { toApiFailure } from '@/services/api/errors'
 import { PHOTO_LIMITS } from '@/features/photo'
 import { useDraftStore } from '@/store/draftStore'
+import DraftGate from './DraftGate'
 import { UploadBadge, photoSrc } from './parts'
 import './capture.css'
 
@@ -19,7 +20,11 @@ export default function DetailPage() {
   const code = params.space
   const recordId = useDraftStore((state) => state.recordId)
   if (!isSpaceCode(code) || !recordId) return <Navigate to="/record" replace />
-  return <DetailBody code={code} />
+  return (
+    <DraftGate>
+      <DetailBody code={code} />
+    </DraftGate>
+  )
 }
 
 function DetailBody({ code }: { code: SpaceCode }) {

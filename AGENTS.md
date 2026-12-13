@@ -340,7 +340,7 @@ status
 - 진행 모드: 자동 진행
 - 개발 범위: Phase 1 MVP + Phase 2 확장 (설계서 14.1). 단, 인프라 설정 항목(다중 가용 영역 DB, 자동 확장, WAF, 인프라 코드화 마무리)은  
   개발 스킬이 아닌 배포 단계(/npd:deploy)에서 다룸. 코드 항목(React 전환, 쓰기 Valet Key, 지우기 작업, Rate Limiting)만 개발 범위
-- 마지막 완료 Phase/Step: Done (Phase 5. BE pytest 93+78+서버 38건, FE 시험 156건, API 시험 재시험 PASS 364·FAIL 3·미검증 15, 카카오·S3·Slack 실호출은 미검증. 상세: docs/develop/test/final-report.md)
+- 마지막 완료 Phase/Step: Done (Phase 5. BE pytest 94+83+서버 38건, FE 시험 171건, API 시험 재시험 PASS 364·FAIL 3·미검증 15, 카카오·S3·Slack 실호출은 미검증. 상세: docs/develop/test/final-report.md)
 - 지원 변수:
   - BACKEND_STACK: PYTHON (design 기록값 Python/FastAPI에서 변환)
   - PLATFORM: REACT (사용자 선택 2026-12-11: 설계서 ADR-011의 HTML/JS+Capacitor 대신 React로 새로 만들기. Capacitor 감싸기는 유지)

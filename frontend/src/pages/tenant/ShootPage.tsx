@@ -12,6 +12,7 @@ import { toApiFailure } from '@/services/api/errors'
 import { useUiStore } from '@/store'
 import { useDraftStore } from '@/store/draftStore'
 import CameraFinder from './CameraFinder'
+import DraftGate from './DraftGate'
 import { LookSheet, UploadBadge, photoSrc } from './parts'
 import SpaceCheckStep from './SpaceCheckStep'
 import './capture.css'
@@ -24,7 +25,11 @@ export default function ShootPage() {
   const recordId = useDraftStore((state) => state.recordId)
   if (!isSpaceCode(code)) return <Navigate to="/record" replace />
   if (!recordId) return <Navigate to="/record" replace />
-  return search.get('step') === 'check' ? <SpaceCheckStep code={code} /> : <CameraStep code={code} />
+  return (
+    <DraftGate>
+      {search.get('step') === 'check' ? <SpaceCheckStep code={code} /> : <CameraStep code={code} />}
+    </DraftGate>
+  )
 }
 
 function CameraStep({ code }: { code: SpaceCode }) {

@@ -356,3 +356,44 @@ describe('T-08 최종 확인 · T-09 확정', () => {
     expect(screen.getByTestId('elsewhere')).toBeInTheDocument()
   })
 })
+
+describe('새로고침해서 바로 연 화면(BR-05 잔여)', () => {
+  const board = {
+    recordId: RECORD,
+    spaces: [{ spaceCode: 'ENTRANCE', status: 'NO_DEFECT', photos: [] }],
+  }
+
+  it('초안이 비어 있으면 서버 진행판을 먼저 불러온 뒤에 최종 확인 화면을 그린다', async () => {
+    useDraftStore.setState({ recordId: RECORD })
+    service.getProgressBoard.mockResolvedValue(board)
+    renderAt(<ReviewPage />, { path: '/record/review' })
+    expect(screen.getByText('기록을 불러오는 중이에요')).toBeInTheDocument()
+    await waitFor(() => expect(useDraftStore.getState().hydratedFor).toBe(RECORD))
+    expect(service.getProgressBoard).toHaveBeenCalledWith(RECORD, 'MOVE_IN')
+    expect(useDraftStore.getState().spaces.ENTRANCE?.status).toBe('NO_DEFECT')
+    await waitFor(() => expect(screen.queryByText('기록을 불러오는 중이에요')).toBeNull())
+  })
+
+  it('촬영 화면도 같다. 불러오기 전에는 빈 화면을 그리지 않는다', async () => {
+    useDraftStore.setState({ recordId: RECORD })
+    service.getProgressBoard.mockResolvedValue(board)
+    renderAt(<ShootPage />, { path: '/record/shoot/ENTRANCE', route: '/record/shoot/:space' })
+    expect(screen.getByText('기록을 불러오는 중이에요')).toBeInTheDocument()
+    await waitFor(() => expect(useDraftStore.getState().hydratedFor).toBe(RECORD))
+  })
+
+  it('불러오기에 실패하면 다시 시도를 보여 준다', async () => {
+    useDraftStore.setState({ recordId: RECORD })
+    service.getProgressBoard.mockRejectedValue(apiError(503, 'SERVICE_UNAVAILABLE'))
+    renderAt(<ReviewPage />, { path: '/record/review' })
+    // 불러오기는 한 번 더 시도하므로(retry 1) 기본 대기보다 길게 기다린다
+    expect(await screen.findByRole('button', { name: '다시 시도' }, { timeout: 4000 })).toBeInTheDocument()
+  })
+
+  it('이 기기에서 방금 시작한 기록은 다시 불러오지 않고 바로 그린다', () => {
+    seedAllFilled()
+    service.getProgressBoard.mockResolvedValue(board)
+    renderAt(<ReviewPage />, { path: '/record/review' })
+    expect(screen.queryByText('기록을 불러오는 중이에요')).toBeNull()
+  })
+})
