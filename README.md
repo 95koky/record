@@ -95,7 +95,9 @@ docs/              기획·설계·개발·시험 문서
 - openssl(`tools/make-local-env.sh`가 사용)
 - 서비스별 가상환경: `record-service/.venv`, `delivery-service/.venv`가 있어야 함.  
   각 서비스에 `pyproject.toml`과 `uv.lock`이 있고 `run-backend.py`가 `.venv`의 Python을 씀.  
-  `record-service/.venv/pyvenv.cfg`에 uv 버전이 적혀 있어 uv로 만든 것으로 보임. 생성 명령 자체는 개발 기록에 없어 적지 않음 `[확인 필요]`
+  uv가 없으면 먼저 설치함(`brew install uv` 또는 `pip install uv`). 새로 받은 저장소에서 아래로 만들고 시험함(2026-12-14):  
+  `(cd record-service && uv sync --frozen --all-extras)` 와 `(cd delivery-service && uv sync --frozen --all-extras)`  
+  `--all-extras`가 있어야 시험 도구(pytest 등)가 설치됨
 - `server/tests`와 `run_server.py`도 `record-service/.venv`를 같이 씀(두 서비스의 의존 패키지가 같음)
 
 #### 환경변수
