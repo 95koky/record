@@ -194,6 +194,7 @@ jobs:
         env:
           PUBLIC_URL: ${{ vars.PUBLIC_URL }}
         run: |
+          PUBLIC_URL="${PUBLIC_URL%/}"   # 변수 끝의 / 가 있어도 // 경로가 되지 않게 함
           code() { curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$PUBLIC_URL$1" || true; }
           for _ in 1 2 3 4 5 6; do [ "$(code /)" = 200 ] && break; sleep 10; done
           fail=0
