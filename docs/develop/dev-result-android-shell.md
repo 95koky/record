@@ -61,7 +61,8 @@ CI에서 `android/app/src/main/assets/public`(웹 번들 복사본)은 저장소
 ## 5. 못 한 것 · 미검증
 
 - **APK 빌드 미실행**: JDK가 없어 `./gradlew`를 실행하지 않음. Gradle 설정이 실제로 빌드되는지, 템플릿 삭제 후 `testImplementation` 의존성이 무해한지 확인하지 못함
-- **딥링크 동작 미검증**: 인텐트 필터가 정의됐을 뿐, 실기기에서 중간 페이지 → 앱 복귀, `appUrlOpen` 1회 처리는 확인하지 못함. 중간 https 페이지 자체는 아직 만들어지지 않음(서버·배포 몫)
+- **딥링크 동작 미검증**: 인텐트 필터가 정의됐을 뿐, 실기기에서 중간 페이지 → 앱 복귀, `appUrlOpen` 1회 처리는 확인하지 못함. 중간 https 페이지는 2026-12-14 임대인 웹의 `/app/kakao-callback` 화면으로 만듦(`AppReturnPage.tsx`).  
+  배포 주소 `https://15-165-159-58.nip.io/app/kakao-callback`을 카카오 콘솔과 `KAKAO_APP_REDIRECT_URI`에 씀
 - **카메라·알림 실기기 미검증**: 권한 판단은 플러그인 문서와 매니페스트 판독에 근거함. 위치값 제거·알림 예약 등 dev-plan의 실기기 항목은 CI APK 이후
 - **앱 아이콘·스플래시**: Capacitor 기본 이미지 그대로(디자인 자산 없음)
 - **`versionCode` 자동 증가 훅**·서명 설정 없음(4장)

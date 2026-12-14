@@ -203,6 +203,13 @@ SP의 핵심 판단(요약)
   - 알게 된 점: 임대인 로그인 시작 뒤 1회용 쿠키는 10분만 유효함.  
     동의 화면에서 10분 넘게 머물면 `login=fail`로 돌아옴(의도된 동작)  
   - 남은 것: 휴대폰 앱 딥링크 복귀(B4·B5), 배포 주소 등록(B4). Slack 웹훅이 없어 실패 알림은 로그로만 남음  
+- EXT-01 배포 돌아올 주소(2026-12-14 카카오 콘솔에 등록함, 배포 전이라 실제 로그인은 아직 안 함)  
+  - 임대인 웹: `https://15-165-159-58.nip.io/api/auth/kakao/web-callback` (서버 `KAKAO_WEB_REDIRECT_URI`)  
+  - 휴대폰 앱: `https://15-165-159-58.nip.io/app/kakao-callback` (`KAKAO_APP_REDIRECT_URI`. 이 주소의 중간 페이지가  
+    `bangjeung://kakao-callback`으로 앱을 다시 여는 역할)  
+  - 중간 페이지: 2026-12-14 만듦. 임대인 웹의 `app/kakao-callback` 화면(`frontend/src/pages/landlord/AppReturnPage.tsx`).  
+    code·state·error만 앱 주소로 넘기고 나머지 값은 버림. 시험 6건 통과, 내 컴퓨터 화면 확인.  
+    휴대폰에서 실제로 앱이 다시 열리는지는 미검증(APK 필요, B5)  
 - EXT-01 내 컴퓨터 돌아올 주소(2026-12-14 코드 확인, 카카오 콘솔 REST API 키에 등록함)  
   - 임대인 웹: `http://localhost:3001/api/auth/kakao/web-callback` (임대인 웹 개발 서버가 `/api`를 서버 8000으로 넘김.  
     서버가 로그인 뒤 `/l/{링크}?login=ok` 상대 경로로 보내므로 3001 주소여야 임대인 화면으로 돌아옴)  
