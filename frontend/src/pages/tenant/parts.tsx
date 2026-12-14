@@ -1,6 +1,7 @@
 import { Chip, Icon, PhotoImage, Sheet, Button } from '@/components/common'
 import type { DraftPhoto } from '@/features/capture/draftTypes'
 import { LOOK_ITEMS, SPACE_INFO, type SpaceCode } from '@/features/capture/spaces'
+import { RETENTION_NOTICE } from '@/lib/retention'
 
 export const photoSrc = (photo: Pick<DraftPhoto, 'previewUrl' | 'thumbUrl'> | undefined): string | undefined =>
   photo?.previewUrl ?? photo?.thumbUrl
@@ -80,7 +81,7 @@ export function LookSheet({ onClose, current }: { onClose: () => void; current?:
   )
 }
 
-/** O-10 개인정보 처리방침 요약(정적). 보관 기간 숫자는 확정 전이라 적지 않는다 */
+/** O-10 개인정보 처리방침 요약(정적). 보관 기간은 퇴거 예정일부터 2년(lib/retention) */
 export function PrivacySheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="개인정보 처리방침 (요약)" onClose={onClose}>
@@ -89,7 +90,7 @@ export function PrivacySheet({ onClose }: { onClose: () => void }) {
         <li><b>쓰는 곳</b><br />입주 기록을 보관하고, 내가 보낸 링크를 집주인이 열었는지 알려 드리는 데만 써요.</li>
         <li><b>사진 위치 정보</b><br />사진에 든 위치 정보는 올리기 전에 지워요. 위치는 묻지 않아요.</li>
         <li><b>보관을 맡기는 곳</b><br />사진은 외부 사진 보관 업체에 맡겨 보관해요.</li>
-        <li><b>보관 기간</b><br />보관 기간은 정해지는 대로 이곳에 알려 드려요.</li>
+        <li><b>보관 기간</b><br />{RETENTION_NOTICE}.</li>
       </ul>
       <div className="bj-mt20">
         <Button variant="line" onClick={onClose}>닫기</Button>

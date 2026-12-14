@@ -273,6 +273,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/ForbiddenNotOwner'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/RecordLocked'
         '422':
@@ -332,6 +334,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/ForbiddenNotOwner'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           description: 해당 시점이 이미 잠김(`RECORD_LOCKED`) 또는 한 공간 5장 초과(`SPACE_PHOTO_LIMIT_EXCEEDED`)
           content:
@@ -1155,7 +1159,7 @@ components:
         moveInDate:
           type: string
           format: date
-          description: 입주일(서비스 시계 기준 오늘보다 뒤면 오류)
+          description: 입주일(서비스 시계 기준 오늘보다 뒤이거나 오늘부터 2년 전보다 앞서면 오류. 정확히 2년 전 같은 날은 허용, 2026-12-14 사용자 확정)
           example: '2026-12-08'
         moveOutDate:
           type: string

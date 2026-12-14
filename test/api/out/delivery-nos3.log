@@ -1,9 +1,9 @@
 ## 공유 링크(TC-29)
-    -> share-link R-02: 200 {"linkUrl":"http://localhost:3001/l/<LINK:L02>","linkCreatedAt":"2026-12-06T01:00:00Z","messageDraft":{"text":"새로 입주한 분이 보냈어요.\n서울특별시 가상구 시험로 22 202동 1202호, 2026-12-06 입주 때 집 상태 기록이에요.\n흠 5건: 방 긁힘, 방 얼룩, 욕실 곰팡이, 욕실 곰팡이, 창문 작동 안 됨\n아래 링크에서 카카오 로그인 후 볼 수 있어요.","defectCount":5,"omittedDefectCount":0}}
-[PASS] TC-29 공유 링크 가져오기 200·메시지 초안 | 기대: 200 + messageDraft | 실제: 200 흠 5건
+    -> share-link R-02: 200 {"linkUrl":"http://localhost:3001/l/<LINK:L02>","linkCreatedAt":"2026-12-09T01:00:00Z","messageDraft":{"text":"새로 입주한 분이 보냈어요.\n서울특별시 가상구 시험로 22 202동 1202호, 2026-12-09 입주 때 집 상태 기록이에요.\n흠 3건: 방 얼룩, 욕실 곰팡이, 창문 흠\n아래 링크에서 카카오 로그인 후 볼 수 있어요.","defectCount":3,"omittedDefectCount":0}}
+[PASS] TC-29 공유 링크 가져오기 200·메시지 초안 | 기대: 200 + messageDraft | 실제: 200 흠 3건
 [PASS] TC-29 같은 기록 재호출 시 같은 링크 | 기대: 같은 링크 | 실제: 같은 링크=True
 [PASS] TC-29 링크 값 길이 32자 이상·URL 안전 문자만 | 기대: [A-Za-z0-9_-]{32,64} | 실제: 길이 40
-[PASS] TC-42 메시지 초안에 법적 증거력 보장·불안 키우는 문구 없음 | 기대: 금지 문구 0건 | 실제: 새로 입주한 분이 보냈어요. / 서울특별시 가상구 시험로 22 202동 1202호, 2026-12-06 입주 때 집 상태 기록이에요. / 흠 5건: 방 긁힘, 방 얼룩, 욕실 곰팡이, 욕실 곰팡이, 창문 작동 안 됨 / 아래 링크에서 카카오 로그인 후 볼 수 있어요.
+[PASS] TC-42 메시지 초안에 법적 증거력 보장·불안 키우는 문구 없음 | 기대: 금지 문구 0건 | 실제: 새로 입주한 분이 보냈어요. / 서울특별시 가상구 시험로 22 202동 1202호, 2026-12-09 입주 때 집 상태 기록이에요. / 흠 3건: 방 얼룩, 욕실 곰팡이, 창문 흠 / 아래 링크에서 카카오 로그인 후 볼 수 있어요.
 [미검증] TC-29 흠 10건 초과 시 '외 n건' | 기대: 흠 10건 + 외 n건 | 실제: 시드에 흠 10건 넘는 확정 기록 없음(최대 5건)
 [PASS] TC-29 공유 링크 거절: draftKind 없음 | 기대: 400 | 실제: 400 VALIDATION_FAILED
 [PASS] TC-29 공유 링크 거절: draftKind 잘못된 값 | 기대: 400 | 실제: 400 VALIDATION_FAILED
@@ -18,7 +18,7 @@
 ## 보냈다고 남기기(TC-30)
 [PASS] TC-30 Idempotency-Key 없음 400 IDEMPOTENCY_KEY_REQUIRED | 기대: 400 | 실제: 400 IDEMPOTENCY_KEY_REQUIRED
 [PASS] TC-30 Idempotency-Key UUID 아님 400 | 기대: 400 | 실제: 400 VALIDATION_FAILED
-    -> deliveries R-06: 201 {"deliveryId":"08758fe3-e733-457e-8264-30cbf1a2bcae","channel":"SMS","round":"FIRST","sentAt":"2026-12-11T14:29:40.305053+09:00","replayed":false}
+    -> deliveries R-06: 201 {"deliveryId":"18a6d888-99b4-4026-a060-d1f707d8e701","channel":"SMS","round":"FIRST","sentAt":"2026-12-14T09:04:18.378386+09:00","replayed":false}
 [PASS] TC-30 보냄 줄 남기기 201 | 기대: 201 replayed=false | 실제: 201 replayed=False
 [PASS] TC-30 같은 키 재시도 200 replayed=true·줄 1개만 늘어남 | 기대: 200 replayed, +1줄 | 실제: 200 줄 2→3
 [PASS] TC-30 같은 키 + 다른 본문 422 IDEMPOTENCY_KEY_REUSED | 기대: 422 | 실제: 422 IDEMPOTENCY_KEY_REUSED
@@ -55,7 +55,7 @@
 [PASS] TC-32 이상한 링크 값 안전 처리: 경로 조작 | 기대: 4xx(500 아님) | 실제: 404 RESOURCE_NOT_FOUND
 [PASS] TC-32 이상한 링크 값 안전 처리: 아주 긴 값(4000자) | 기대: 4xx(500 아님) | 실제: 404 LINK_UNAVAILABLE
 [관찰] TC-32 이상한 링크 값이 404(LINK_UNAVAILABLE)로 통일되는지 — 400/422면 형식 정보 노출(관찰) | 기대:  | 실제: 404 LINK_UNAVAILABLE, 404 RESOURCE_NOT_FOUND
-    -> login-start: 200 {"authorizeUrl":"https://kauth.kakao.com/oauth/authorize?client_id=&redirect_uri=&response_type=code&state=<LINK:L06>.F-nsQz9NFYcT5NrGREMY3A"}
+    -> login-start: 200 {"authorizeUrl":"https://kauth.kakao.com/oauth/authorize?client_id=&redirect_uri=&response_type=code&state=<LINK:L06>.G6tBrXBqLUtzXRZuhxaKpg"}
 [PASS] TC-03 login-start 200 + 카카오 이동 주소에 state={링크}.{1회용값} | 기대: 200 | 실제: 200
 [PASS] TC-03 bj_oauth_nonce 쿠키 속성: HttpOnly·Secure·SameSite·Max-Age | 기대: HttpOnly; Secure; SameSite; 만료 있음 | 실제: bj_oauth_nonce=<NONCE>; HttpOnly; Max-Age=600; Path=/api/auth; SameSite=lax; Secure
 [PASS] TC-03 1회용 값이 요청마다 다름(추측·재사용 방지) | 기대: 다름 | 실제: 서로 다름
@@ -80,14 +80,14 @@
 [PASS] TC-33 위조 토큰(garbage)으로 열람 401 | 기대: 401 | 실제: 401 UNAUTHENTICATED
 [PASS] TC-33 없는 링크 열람 404 | 기대: 404 | 실제: 404 LINK_UNAVAILABLE
 [PASS] TC-31 폐기된 옛 링크(L-04 옛) 열람 404 — 묶였던 계정이어도 거절 | 기대: 404 | 실제: 404 LINK_UNAVAILABLE
-    -> views L-02 landlord-a: 503 {"code":"DEPENDENCY_UNAVAILABLE","message":"잠시 뒤 다시 시도해 주세요","traceId":"388096ca33"}
+    -> views L-02 landlord-a: 503 {"code":"DEPENDENCY_UNAVAILABLE","message":"잠시 뒤 다시 시도해 주세요","traceId":"71a64054ec"}
 [FAIL] TC-33 묶인 계정(landlord-a) 열람 200·mode=LANDLORD·응답 가능 | 기대: 200 LANDLORD | 실제: 503 DEPENDENCY_UNAVAILABLE mode=None
 [FAIL] TC-33 열람 수 +1 | 기대: +1 | 실제: 4→4
 [PASS] TC-45 열람 응답에 저장소 내부 키·회원 번호·지문값·비밀 이름이 없음 | 기대: 0건 | 실제: 없음
 [PASS] TC-33 열람 응답에 '늦게 올라감' 표시가 없음(임대인에게 숨김 규칙) | 기대: 없음 | 실제: lateUpload 없음
 [PASS] TC-34 다른 계정(landlord-b) 열람 403 LINK_BOUND_TO_OTHER_ACCOUNT | 기대: 403 | 실제: 403 LINK_BOUND_TO_OTHER_ACCOUNT
 [FAIL] TC-34 다른 계정 시도는 기록만 남고 열람 수는 그대로 | 기대: +1 / 불변 | 실제: 시도줄 1→2 열람수 4
-[PASS] TC-34 403 본문에 묶인 계정 번호가 새지 않음 | 기대: 없음 | 실제: {"code":"LINK_BOUND_TO_OTHER_ACCOUNT","message":"이 링크는 다른 계정에서 이미 열었어요. 보낸 분께 알려 주세요","traceId":"03add896b8"}
+[PASS] TC-34 403 본문에 묶인 계정 번호가 새지 않음 | 기대: 없음 | 실제: {"code":"LINK_BOUND_TO_OTHER_ACCOUNT","message":"이 링크는 다른 계정에서 이미 열었어요. 보낸 분께 알려 주세요","traceId":"9e1bd5775f"}
 [FAIL] TC-38 주인(임차인) 본인 접근은 OWNER_PREVIEW·열람 수 불변·묶지 않음 | 기대: 200 OWNER_PREVIEW, 0 | 실제: 503 DEPENDENCY_UNAVAILABLE mode=None 열람수 4→4
 [PASS] TC-34 제3자 임차인 계정도 묶인 링크 열람 403 | 기대: 403 | 실제: 403 LINK_BOUND_TO_OTHER_ACCOUNT
 [FAIL] TC-33 L-06 처음 열람 200·그 계정에 링크 묶임·열람 1건 | 기대: 200, 묶임, 1 | 실제: 503 DEPENDENCY_UNAVAILABLE 묶임= 열람=0
@@ -126,17 +126,17 @@
 [PASS] TC-36 응답 거절: 공간 코드 잘못된 값 | 기대: 400 | 실제: 400 VALIDATION_FAILED
 [PASS] TC-36 응답 거절: photoKeys가 문자열 | 기대: 400 | 실제: 400 VALIDATION_FAILED
 [PASS] TC-36 응답 거절: 빈 본문 | 기대: 400 | 실제: 400 VALIDATION_FAILED
-    -> 응답 확인: 201 {"responseId":"af8f5574-8351-4ab4-924d-a615d2e9969c","kind":"ACKNOWLEDGED","target":{"scope":"ALL","section":null,"spaceCode":null,"photoNo":null,"additionId":null},"text":null,"photoKeys":[],"photos":[],"respondedAt":"2026-12-11T14:29:43.532549+09:00","replayed":false}
-[PASS] TC-36 확인 응답 201 | 기대: 201 | 실제: 201 {"responseId":"af8f5574-8351-4ab4-924d-a615d2e9969c","kind":"ACKNOWLEDGED","target":{"scope":"ALL","section":null,"spaceCode":null,"photoNo"
+    -> 응답 확인: 201 {"responseId":"4d807f37-0966-4814-a095-8ac0205fbe58","kind":"ACKNOWLEDGED","target":{"scope":"ALL","section":null,"spaceCode":null,"photoNo":null,"additionId":null},"text":null,"photoKeys":[],"photos":[],"respondedAt":"2026-12-14T09:04:21.712716+09:00","replayed":false}
+[PASS] TC-36 확인 응답 201 | 기대: 201 | 실제: 201 {"responseId":"4d807f37-0966-4814-a095-8ac0205fbe58","kind":"ACKNOWLEDGED","target":{"scope":"ALL","section":null,"spaceCode":null,"photoNo"
 [PASS] TC-36 같은 키 재시도 200 replayed·응답 줄 1개만 늘어남 | 기대: 200, +1 | 실제: 200 줄 3→4
 [PASS] TC-36 같은 키 + 다른 본문 422 IDEMPOTENCY_KEY_REUSED | 기대: 422 | 실제: 422 IDEMPOTENCY_KEY_REUSED
 [PASS] TC-49 이의 글 300자 허용(바꾸면 새 줄) | 기대: 201 | 실제: 201
 [PASS] TC-36 응답은 쌓기만: 줄 수가 줄지 않고 이전 줄이 그대로 | 기대: +2 | 실제: 3→5
-    -> 없는 사진 대상: 400 {"code":"VALIDATION_FAILED","message":"입력값을 확인해 주세요","fieldErrors":[{"field":"target.photoNo","reason":"이 기록에 없는 사진이에요"}],"traceId":"c7cbd89143"}
+    -> 없는 사진 대상: 400 {"code":"VALIDATION_FAILED","message":"입력값을 확인해 주세요","fieldErrors":[{"field":"target.photoNo","reason":"이 기록에 없는 사진이에요"}],"traceId":"5eee879fcf"}
 [PASS] TC-36 존재하지 않는 사진을 대상으로 한 응답 거절 | 기대: 4xx | 실제: 400 VALIDATION_FAILED
 [PASS] TC-36 다른 기록(R-03)의 사진을 대상으로 한 응답 거절(대상 소속 검증) | 기대: 4xx | 실제: 400 VALIDATION_FAILED
 [PASS] TC-36 다른 기록(R-06)의 추가 기록을 대상으로 한 응답 거절 | 기대: 4xx | 실제: 400 VALIDATION_FAILED
-    -> 임의 저장소 키 주입: 400 {"code":"VALIDATION_FAILED","message":"입력값을 확인해 주세요","fieldErrors":[{"field":"photoKeys","reason":"이 링크로 올린 사진만 붙일 수 있어요"}],"traceId":"74594558f4"}
+    -> 임의 저장소 키 주입: 400 {"code":"VALIDATION_FAILED","message":"입력값을 확인해 주세요","fieldErrors":[{"field":"photoKeys","reason":"이 링크로 올린 사진만 붙일 수 있어요"}],"traceId":"493670d88c"}
 [PASS] TC-36 이의 사진 키로 이 링크가 올린 적 없는 저장소 키(다른 기록 원본)를 넣을 수 없음 | 기대: 4xx(받아들이면 임차인 조회 때 남의 원본 읽기 주소가 발급될 수 있음) | 실제: 400 VALIDATION_FAILED
 [PASS] TC-36 임차인 상태 응답에 주입 키의 읽기 주소가 나타나지 않음 | 기대: 없음 | 실제: 노출 없음
 [PASS] TC-49 photoKeys 200개 같은 과다 입력 거절(상한 없음이면 저장 폭증) | 기대: 4xx | 실제: 400 VALIDATION_FAILED
@@ -162,16 +162,16 @@
 [PASS] TC-31 로그인 없이 새 링크·계정 풀기 401 | 기대: 401 | 실제: 401 UNAUTHENTICATED, 401 UNAUTHENTICATED
 [PASS] TC-31 없는 기록 새 링크 404 | 기대: 404 | 실제: 404 LINK_UNAVAILABLE
 [PASS] TC-31 확정 전 기록 새 링크 거절(409/404) | 기대: 409 | 실제: 404 LINK_UNAVAILABLE
-    -> reissue R-05: 201 {"linkUrl":"http://localhost:3001/l/2dM3YpnJv00pB9UbmL-cqVKyemqWhJJyZIMM977DkNs","linkCreatedAt":"2026-12-11T14:29:45.319824+09:00","messageDraft":{"text":"새로 입주한 분이 보냈어요.\n인천광역시 가상구 샘플로 55 505호, 2026-11-11 입주 때 집 상태 기록이에요.\n남겨 둔 흠은 없어요.\n아래 링크에서 카카오 로그인 후 볼 수 있어요.","defectCount":0,"omittedDefectCount":0}}
+    -> reissue R-05: 201 {"linkUrl":"http://localhost:3001/l/3cgmxgEPVJMIxlKpNlpdi3fonfX8yXxg0nFkA7WAc2k","linkCreatedAt":"2026-12-14T09:04:23.513713+09:00","messageDraft":{"text":"새로 입주한 분이 보냈어요.\n인천광역시 가상구 샘플로 55 505호, 2026-11-14 입주 때 집 상태 기록이에요.\n남겨 둔 흠은 없어요.\n아래 링크에서 카카오 로그인 후 볼 수 있어요.","defectCount":0,"omittedDefectCount":0}}
 [PASS] TC-31 응답 없는 R-05 새 링크 201·새 값 | 기대: 201, 다른 링크 | 실제: 201
 [PASS] TC-31 새 링크 값이 32자 이상 무작위·옛 링크와 겹치지 않음 | 기대: 32자+ | 실제: 길이 43
 [PASS] TC-31 이전 링크(L-05) 열기 404 | 기대: 404 | 실제: 404 LINK_UNAVAILABLE
 [PASS] TC-31 이전 링크로 묶였던 계정이 열람해도 404 | 기대: 404 | 실제: 404 LINK_UNAVAILABLE
 [PASS] TC-31 이전 링크로 응답 404 | 기대: 404 | 실제: 404 LINK_UNAVAILABLE
 [FAIL] TC-31 새 링크는 새로 열람·묶기 가능(이전 묶음 이어받지 않음) | 기대: 200 | 실제: 503 DEPENDENCY_UNAVAILABLE
-    -> unbind R-02: 200 {"linkUrl":"http://localhost:3001/l/<LINK:L02>","unboundAt":"2026-12-11T14:29:45.496170+09:00"}
+    -> unbind R-02: 200 {"linkUrl":"http://localhost:3001/l/<LINK:L02>","unboundAt":"2026-12-14T09:04:23.690767+09:00"}
 [PASS] TC-39 응답 없는 R-02 계정 풀기 200 | 기대: 200 | 실제: 200 {"linkUrl":"http://localhost:3001/l/<LINK:L02>","unboundAt":"2026-12-1
 [관찰] TC-39 풀린 계정(landlord-a)이 다시 열람 → 200으로 다시 묶임(관찰). 시나리오 문구 '풀린 계정 거절'과 설계(묶음 비우고 같은 링크 재사용)가 어긋남 | 기대: 설계 확인 필요 | 실제: 503 DEPENDENCY_UNAVAILABLE
-    -> 풀린 뒤 landlord-b: 503 {"code":"DEPENDENCY_UNAVAILABLE","message":"잠시 뒤 다시 시도해 주세요","traceId":"84b7cf135f"}
+    -> 풀린 뒤 landlord-b: 503 {"code":"DEPENDENCY_UNAVAILABLE","message":"잠시 뒤 다시 시도해 주세요","traceId":"b26748bf9c"}
 [PASS] TC-39 계정 풀기 뒤 열람·단계 줄이 지워지지 않음(풀기 전보다 줄지 않음) | 기대: 줄지 않음 | 실제: 단계 줄 6→8, 열람 요약 줄 1→1
 [PASS] TC-39 링크 없는 기록(R-07) 계정 풀기 4xx(500 아님) | 기대: 404/409 | 실제: 404 LINK_UNAVAILABLE

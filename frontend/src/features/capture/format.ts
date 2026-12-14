@@ -31,3 +31,11 @@ export function todayKst(now: Date = new Date()): string {
   const p = parts(now, { year: 'numeric', month: '2-digit', day: '2-digit' })
   return `${p.year}-${p.month}-${p.day}`
 }
+
+/** 입주일로 고를 수 있는 가장 이른 날짜(오늘의 2년 전 같은 날, 경계일 포함). 서버 규칙과 같다. 2월 29일이면 2월 28일 */
+export function earliestMoveInKst(today: string = todayKst()): string {
+  const [year, month, day] = today.split('-').map(Number) as [number, number, number]
+  const lastDay = new Date(Date.UTC(year - 2, month, 0)).getUTCDate()
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${year - 2}-${pad(month)}-${pad(Math.min(day, lastDay))}`
+}

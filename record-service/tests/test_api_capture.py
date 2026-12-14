@@ -61,7 +61,7 @@ def test_upload_limit_is_five_per_space(world: World):
 
 
 def test_upload_validation_ownership_and_unauthenticated(world: World):
-    """captured_at 시간대 없음 400, 해시 모양 오류 400, 남의 기록·없는 기록 403, 로그인 없음 401."""
+    """captured_at 시간대 없음 400, 해시 모양 오류 400, 남의 기록 403, 없는 기록 404, 로그인 없음 401."""
     token, record_id = _ready(world)
     other = login(world.client, "u2")["accessToken"]
     r = upload(world.client, token, record_id, extra={"capturedAt": "2026-12-10T09:00:00"})
@@ -70,7 +70,8 @@ def test_upload_validation_ownership_and_unauthenticated(world: World):
     r = upload(world.client, token, record_id, client_hash="xyz")
     assert r.status_code == 400
     assert upload(world.client, other, record_id).status_code == 403
-    assert upload(world.client, token, str(uuid.uuid4())).status_code == 403
+    missing = upload(world.client, token, str(uuid.uuid4()))
+    assert (missing.status_code, missing.json()["code"]) == (404, "RESOURCE_NOT_FOUND")
     r = world.client.post(f"/api/records/{record_id}/photos", data={}, files={"file": ("a.jpg", b"x", "image/jpeg")})
     assert r.status_code == 401
     ok = upload(world.client, token, record_id, extra={"capturedAt": "2026-12-10T09:00:00+09:00"})
@@ -88,7 +89,7 @@ def test_upload_storage_failure_returns_503_and_alerts(world: World):
 
 
 def test_space_status_flow(world: World):
-    """부엌은 해당 없음으로 채울 수 있고 필수 공간은 안 됨. 없는 기록은 403임."""
+    """부엌은 해당 없음으로 채울 수 있고 필수 공간은 안 됨. 없는 기록은 404, 남의 기록은 403임."""
     token, record_id = _ready(world)
     url = f"/api/records/{record_id}/spaces/KITCHEN/status"
     r = world.client.put(url, headers=auth(token), json={"phase": "MOVE_IN", "status": "NOT_APPLICABLE"})
@@ -105,7 +106,14 @@ def test_space_status_flow(world: World):
         headers=auth(token),
         json={"phase": "MOVE_IN", "status": "NO_DEFECT"},
     )
-    assert r.status_code == 403
+    assert (r.status_code, r.json()["code"]) == (404, "RESOURCE_NOT_FOUND")
+    other = login(world.client, "u2")["accessToken"]
+    r = world.client.put(
+        f"/api/records/{record_id}/spaces/KITCHEN/status",
+        headers=auth(other),
+        json={"phase": "MOVE_IN", "status": "NO_DEFECT"},
+    )
+    assert (r.status_code, r.json()["code"]) == (403, "FORBIDDEN_NOT_OWNER")
     r = world.client.put(
         f"/api/records/{record_id}/spaces/NOWHERE/status",
         headers=auth(token),

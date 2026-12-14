@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { AppBar, Button, Note } from '@/components/common'
 import { failureMessage } from '@/features/capture/messages'
-import { formatYmd, todayKst } from '@/features/capture/format'
+import { earliestMoveInKst, formatYmd, todayKst } from '@/features/capture/format'
 import { useCreateRecord } from '@/hooks/tenant/useTenantApi'
 import { toApiFailure } from '@/services/api/errors'
 import './capture.css'
@@ -12,6 +12,7 @@ export default function HousePage() {
   const navigate = useNavigate()
   const create = useCreateRecord()
   const today = todayKst()
+  const earliest = earliestMoveInKst(today)
   const [address, setAddress] = useState('')
   const [addressDetail, setAddressDetail] = useState('')
   const [moveInDate, setMoveInDate] = useState('')
@@ -20,7 +21,7 @@ export default function HousePage() {
   const [message, setMessage] = useState<string | null>(null)
 
   const addressOk = address.trim().length > 0
-  const moveInOk = moveInDate !== '' && moveInDate <= today
+  const moveInOk = moveInDate !== '' && moveInDate >= earliest && moveInDate <= today
   const moveOutOk = moveOutDate === '' || (moveInDate !== '' && moveOutDate > moveInDate)
   const ready = addressOk && moveInOk && moveOutOk
 
@@ -84,6 +85,7 @@ export default function HousePage() {
               id="house-movein"
               className="bj-input"
               type="date"
+              min={earliest}
               max={today}
               value={moveInDate}
               onChange={(event) => setMoveInDate(event.target.value)}
@@ -92,7 +94,7 @@ export default function HousePage() {
             />
             <span id="house-movein-hint" className={moveInDate !== '' && !moveInOk ? 'bj-error-text' : 'tc-hint'}>
               {moveInDate !== '' && !moveInOk
-                ? '입주일은 오늘이거나 그 전 날짜여야 해요'
+                ? `입주일은 ${formatYmd(earliest)}부터 오늘까지만 적을 수 있어요`
                 : moveInDate
                   ? `${formatYmd(moveInDate)}${moveInDate === today ? ' (오늘)' : ''}`
                   : '날짜를 골라 주세요'}

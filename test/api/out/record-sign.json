@@ -148,7 +148,7 @@
   "name": "없는 경로 404 응답이 공통 오류 모양(code·traceId)",
   "status": "PASS",
   "expect": "ErrorResponse 모양",
-  "evidence": "404 {\"code\":\"RESOURCE_NOT_FOUND\",\"message\":\"찾을 수 없어요\",\"traceId\":\"f31e656fb3\"}",
+  "evidence": "404 {\"code\":\"RESOURCE_NOT_FOUND\",\"message\":\"찾을 수 없어요\",\"traceId\":\"8e8098ec32\"}",
   "sev": "Low"
  },
  {
@@ -156,7 +156,7 @@
   "name": "허용 안 된 메서드 405 응답이 공통 오류 모양",
   "status": "PASS",
   "expect": "ErrorResponse 모양",
-  "evidence": "405 {\"code\":\"VALIDATION_FAILED\",\"message\":\"요청 방식이나 주소를 확인해 주세요\",\"traceId\":\"704cd1bdc",
+  "evidence": "405 {\"code\":\"VALIDATION_FAILED\",\"message\":\"요청 방식이나 주소를 확인해 주세요\",\"traceId\":\"c58de606a",
   "sev": "Low"
  },
  {
@@ -276,7 +276,7 @@
   "name": "실패 시 bj_session 쿠키를 심지 않음",
   "status": "PASS",
   "expect": "bj_session 없음",
-  "evidence": "bj_oauth_nonce=\"\"; expires=Fri, 11 Dec 2026 05:28:12 GMT; HttpOnly; Max-Age=0; Path=/api/auth; SameSite=lax; Secure",
+  "evidence": "bj_oauth_nonce=\"\"; expires=Mon, 14 Dec 2026 00:04:37 GMT; HttpOnly; Max-Age=0; Path=/api/auth; SameSite=lax; Secure",
   "sev": ""
  },
  {
@@ -324,7 +324,7 @@
   "name": "health(sign 모드: 가짜 키라 저장소 확인은 실패. 관찰만)",
   "status": "관찰",
   "expect": "",
-  "evidence": "503 {\"status\":\"DOWN\",\"checks\":{\"database\":\"UP\",\"photoStore\":\"DOWN\"},\"checkedAt\":\"2026-12-11T14:28:12.359580+09:00\"}",
+  "evidence": "503 {\"status\":\"DOWN\",\"checks\":{\"database\":\"UP\",\"photoStore\":\"DOWN\"},\"checkedAt\":\"2026-12-14T09:04:37.772640+09:00\"}",
   "sev": ""
  },
  {
@@ -356,7 +356,7 @@
   "name": "health 응답에 비밀·내부 주소 없음",
   "status": "PASS",
   "expect": "민감 정보 없음",
-  "evidence": "{\"status\":\"DOWN\",\"checks\":{\"database\":\"UP\",\"photoStore\":\"DOWN\"},\"checkedAt\":\"2026-12-11T14:28:12.441",
+  "evidence": "{\"status\":\"DOWN\",\"checks\":{\"database\":\"UP\",\"photoStore\":\"DOWN\"},\"checkedAt\":\"2026-12-14T09:04:37.863",
   "sev": ""
  },
  {
@@ -364,7 +364,7 @@
   "name": "집 정보 저장 201, 알림 날짜 3개",
   "status": "PASS",
   "expect": "201 + 알림 날짜 3개",
-  "evidence": "201 {\"recordId\":\"40dd36da-61d7-4a70-a5dd-b1b1473a32aa\",\"moveOutAlertDates\":[\"2027-11-10\",\"2027-11-26\",\"2027-12-10\"]}",
+  "evidence": "201 {\"recordId\":\"9817b1ed-de50-4347-b93e-80f8322d4f8b\",\"moveOutAlertDates\":[\"2027-11-10\",\"2027-11-26\",\"2027-12-10\"]}",
   "sev": ""
  },
  {
@@ -490,9 +490,9 @@
  {
   "tc": "TC-04",
   "name": "비상식적 입주일(1900-01-01) 거절",
-  "status": "FAIL",
+  "status": "PASS",
   "expect": "400/422",
-  "evidence": "201",
+  "evidence": "400 VALIDATION_FAILED",
   "sev": "Low"
  },
  {
@@ -682,9 +682,9 @@
  {
   "tc": "TC-43",
   "name": "없는 기록 공간 상태 바꾸기 → 404(계약 응답 목록에 404 없음, 다른 API는 404)",
-  "status": "FAIL",
+  "status": "PASS",
   "expect": "404 RESOURCE_NOT_FOUND(다른 API와 같게)",
-  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "evidence": "404 RESOURCE_NOT_FOUND",
   "sev": "Low"
  },
  {
@@ -874,9 +874,9 @@
  {
   "tc": "TC-43",
   "name": "없는 기록에 올리기 404(계약 응답 목록에 404 있음)",
-  "status": "FAIL",
+  "status": "PASS",
   "expect": "404",
-  "evidence": "403 FORBIDDEN_NOT_OWNER",
+  "evidence": "404 RESOURCE_NOT_FOUND",
   "sev": "Low"
  },
  {
@@ -1116,7 +1116,7 @@
   "name": "R-01 최종확인 canConfirm=false·빠진 곳 BATHROOM",
   "status": "PASS",
   "expect": "200 canConfirm=false",
-  "evidence": "200 {\"recordId\":\"00000000-0000-4000-8000-000000000201\",\"requiredFilledCount\":3,\"missingRequired\":[\"BATHROOM\"],\"photoCount\":8,\"defectCount\":3,\"notApplicableSpaces\":[\"KITCHEN\",\"CLOSET\"],\"additionDeadline\":\"2026-12-18T00:00:00+09:00\",\"additionAvailableAfterConfirm\":t",
+  "evidence": "200 {\"recordId\":\"00000000-0000-4000-8000-000000000201\",\"requiredFilledCount\":3,\"missingRequired\":[\"BATHROOM\"],\"photoCount\":8,\"defectCount\":4,\"notApplicableSpaces\":[\"KITCHEN\",\"CLOSET\"],\"additionDeadline\":\"2026-12-21T00:00:00+09:00\",\"additionAvailableAfterConfirm\":t",
   "sev": ""
  },
  {
@@ -1380,7 +1380,7 @@
   "name": "추가 기록 등록 201(글 100자 경계)",
   "status": "PASS",
   "expect": "201",
-  "evidence": "201 {\"additionId\":\"693b52b2-fac3-4517-9a02-3acfd0c0d9e5\",\"recordId\":\"00000000-0000-4000-8000-000000000202\",\"dayN\":6,\"registeredAt\":\"2026-12-11T14:28:13.994805+09:00",
+  "evidence": "201 {\"additionId\":\"1ae9515b-afcf-424f-a36a-46c010d2df5c\",\"recordId\":\"00000000-0000-4000-8000-000000000202\",\"dayN\":6,\"registeredAt\":\"2026-12-14T09:04:39.338992+09:00",
   "sev": ""
  },
  {
@@ -1460,7 +1460,7 @@
   "name": "읽기 주소 기한 600초 이내",
   "status": "PASS",
   "expect": "expiresAt 존재",
-  "evidence": "expiresAt=2026-12-11T14:38:14.559244+09:00",
+  "evidence": "expiresAt=2026-12-14T09:14:39.877030+09:00",
   "sev": ""
  },
  {

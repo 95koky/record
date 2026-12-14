@@ -149,7 +149,11 @@ describe('T-02 입주 정보', () => {
     fireEvent.change(screen.getByLabelText('집 주소'), { target: { value: '서울시 관악구 봉천로 123' } })
     fireEvent.change(screen.getByLabelText('입주일'), { target: { value: '2999-01-01' } })
     expect(submit).toBeDisabled()
-    expect(screen.getByText('입주일은 오늘이거나 그 전 날짜여야 해요')).toBeInTheDocument()
+    expect(screen.getByText(/입주일은 .+부터 오늘까지만 적을 수 있어요/)).toBeInTheDocument()
+    // D-05: 오늘부터 2년 전보다 앞선 날짜도 막는다
+    fireEvent.change(screen.getByLabelText('입주일'), { target: { value: '1900-01-01' } })
+    expect(submit).toBeDisabled()
+    expect(screen.getByText(/입주일은 .+부터 오늘까지만 적을 수 있어요/)).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('입주일'), { target: { value: '2026-12-08' } })
     expect(submit).toBeEnabled()
   })
@@ -395,5 +399,14 @@ describe('새로고침해서 바로 연 화면(BR-05 잔여)', () => {
     service.getProgressBoard.mockResolvedValue(board)
     renderAt(<ReviewPage />, { path: '/record/review' })
     expect(screen.queryByText('기록을 불러오는 중이에요')).toBeNull()
+  })
+})
+
+describe('보관 기간 안내(퇴거 예정일부터 2년)', () => {
+  it('시작 화면의 세 번째 동의 문구와 처리방침 요약이 같은 기간을 알린다', () => {
+    renderAt(<WelcomePage />, { path: '/welcome' })
+    expect(screen.getByText(/퇴거 예정일부터 2년간 보관하는 것을 확인했어요/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /개인정보/ }))
+    expect(screen.getByText('입력하신 퇴거 예정일부터 2년간 보관해요.')).toBeInTheDocument()
   })
 })

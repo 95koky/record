@@ -605,7 +605,7 @@ export interface components {
             addressDetail: string;
             /**
              * Format: date
-             * @description 입주일(서비스 시계 기준 오늘보다 뒤면 오류)
+             * @description 입주일(서비스 시계 기준 오늘보다 뒤이거나 오늘부터 2년 전보다 앞서면 오류. 정확히 2년 전 같은 날은 허용, 2026-12-14 사용자 확정)
              * @example 2026-12-08
              */
             moveInDate: string;
@@ -1448,6 +1448,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["ForbiddenNotOwner"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["RecordLocked"];
             422: components["responses"]["UnprocessableRule"];
         };
@@ -1489,6 +1490,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["ForbiddenNotOwner"];
+            404: components["responses"]["NotFound"];
             /** @description 해당 시점이 이미 잠김(`RECORD_LOCKED`) 또는 한 공간 5장 초과(`SPACE_PHOTO_LIMIT_EXCEEDED`) */
             409: {
                 headers: {

@@ -76,6 +76,18 @@ def test_house_validation_errors_use_camel_case_fields(world: World):
     assert r.json()["fieldErrors"][0]["field"] == "moveInDate"
 
 
+def test_house_move_in_lower_bound_is_two_years_back(world: World):
+    """D-05: 입주일은 오늘(시험 시계 2026-12-11)의 2년 전 같은 날까지 허용하고 그보다 앞서면 400임."""
+    token = login(world.client)["accessToken"]
+    body = {"address": "a", "addressDetail": "b"}
+    for old in ("1900-01-01", "2024-12-10"):
+        r = world.client.post("/api/records", headers=auth(token), json={**body, "moveInDate": old})
+        assert r.status_code == 400, old
+        assert r.json()["fieldErrors"][0]["field"] == "moveInDate"
+    r = world.client.post("/api/records", headers=auth(token), json={**body, "moveInDate": "2024-12-11"})
+    assert r.status_code == 201
+
+
 def test_house_accepts_blank_address_detail_but_not_missing_or_too_long(world: World):
     """BE-INT-01: 동·호수는 빈 문자열도 저장됨. 칸이 없거나 50자를 넘으면 400임(yaml required, maxLength)."""
     token = login(world.client)["accessToken"]

@@ -26,7 +26,8 @@ class HouseService:
     def create_record(self, member_id: str, request: HouseInfoRequest) -> HouseInfoResponse:
         """집 정보와 확정 전 입주 기록(초안)을 만듦.
 
-        예외: 입주일이 서비스 시계 기준 오늘보다 뒤면 RecordError(VALIDATION_FAILED, 400, moveInDate 칸 안내).
+        예외: 입주일이 서비스 시계 기준 오늘보다 뒤이거나 오늘부터 2년 전보다 앞서면
+            RecordError(VALIDATION_FAILED, 400, moveInDate 칸 안내).
             퇴거 예정일이 입주일보다 앞서면 RecordError(VALIDATION_FAILED, 400, moveOutDate 칸 안내).
         """
         now = self.clock.now()
@@ -35,6 +36,12 @@ class HouseService:
                 ErrorCode.VALIDATION_FAILED,
                 "입력값을 확인해 주세요",
                 field_errors=[FieldError(field="moveInDate", reason="입주일은 오늘보다 뒤일 수 없어요")],
+            )
+        if house_rules.is_too_old_move_in(request.move_in_date, now.date()):
+            raise RecordError(
+                ErrorCode.VALIDATION_FAILED,
+                "입력값을 확인해 주세요",
+                field_errors=[FieldError(field="moveInDate", reason="입주일은 오늘부터 2년 전까지만 적을 수 있어요")],
             )
         self._check_move_out_order(request.move_in_date, request.move_out_date)
         alert_dates = house_rules.move_out_alert_dates(request.move_out_date)

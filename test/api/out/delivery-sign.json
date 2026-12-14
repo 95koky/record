@@ -4,7 +4,7 @@
   "name": "공유 링크 가져오기 200·메시지 초안",
   "status": "PASS",
   "expect": "200 + messageDraft",
-  "evidence": "200 흠 5건",
+  "evidence": "200 흠 3건",
   "sev": ""
  },
  {
@@ -28,7 +28,7 @@
   "name": "메시지 초안에 법적 증거력 보장·불안 키우는 문구 없음",
   "status": "PASS",
   "expect": "금지 문구 0건",
-  "evidence": "새로 입주한 분이 보냈어요. / 서울특별시 가상구 시험로 22 202동 1202호, 2026-12-06 입주 때 집 상태 기록이에요. / 흠 5건: 방 긁힘, 방 얼룩, 욕실 곰팡이, 욕실 곰팡이, 창문 작동 안 됨 / 아래 링크에서 카카오 로그인 후 볼 수 있어요.",
+  "evidence": "새로 입주한 분이 보냈어요. / 서울특별시 가상구 시험로 22 202동 1202호, 2026-12-09 입주 때 집 상태 기록이에요. / 흠 3건: 방 얼룩, 욕실 곰팡이, 창문 흠 / 아래 링크에서 카카오 로그인 후 볼 수 있어요.",
   "sev": ""
  },
  {
@@ -644,7 +644,7 @@
   "name": "403 본문에 묶인 계정 번호가 새지 않음",
   "status": "PASS",
   "expect": "없음",
-  "evidence": "{\"code\":\"LINK_BOUND_TO_OTHER_ACCOUNT\",\"message\":\"이 링크는 다른 계정에서 이미 열었어요. 보낸 분께 알려 주세요\",\"traceId\":\"034c2f6b72\"}",
+  "evidence": "{\"code\":\"LINK_BOUND_TO_OTHER_ACCOUNT\",\"message\":\"이 링크는 다른 계정에서 이미 열었어요. 보낸 분께 알려 주세요\",\"traceId\":\"c5f539d2e8\"}",
   "sev": ""
  },
  {
@@ -940,7 +940,7 @@
   "name": "확인 응답 201",
   "status": "PASS",
   "expect": "201",
-  "evidence": "201 {\"responseId\":\"d0c857e9-1258-4a46-96c8-1081f6e3ccec\",\"kind\":\"ACKNOWLEDGED\",\"target\":{\"scope\":\"ALL\",\"section\":null,\"spaceCode\":null,\"photoNo\"",
+  "evidence": "201 {\"responseId\":\"ccd8c54b-c246-4bcf-9258-1ec8e04371c7\",\"kind\":\"ACKNOWLEDGED\",\"target\":{\"scope\":\"ALL\",\"section\":null,\"spaceCode\":null,\"photoNo\"",
   "sev": ""
  },
  {

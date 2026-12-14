@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button, Icon, Note } from '@/components/common'
 import { consentAll, NO_CONSENT, useKakaoLogin, type ConsentChecks } from '@/features/auth/useKakaoLogin'
+import { RETENTION_CONSENT } from '@/lib/retention'
 import { useAuthStore } from '@/store'
 import { useDraftStore } from '@/store/draftStore'
 import { PrivacySheet } from './parts'
@@ -10,7 +11,7 @@ import './capture.css'
 const CHECKS: Array<{ key: keyof ConsentChecks; text: string }> = [
   { key: 'over14', text: '만 14세 이상이에요' },
   { key: 'collect', text: '입주 기록을 보관하려고 집 정보와 사진을 받는 데 동의해요' },
-  { key: 'retention', text: '사진을 보관 업체에 맡기고, 보관 기간을 안내받는 것을 확인했어요' },
+  { key: 'retention', text: RETENTION_CONSENT },
 ]
 
 /** T-01 시작하기: 동의 3칸 확인 뒤 카카오로 로그인 */

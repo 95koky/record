@@ -140,7 +140,7 @@
   "name": "2MB JSON 본문은 400/413으로 거절(처리 지연·500 없음)",
   "status": "PASS",
   "expect": "4xx 빠르게",
-  "evidence": "400 VALIDATION_FAILED 32ms",
+  "evidence": "400 VALIDATION_FAILED 34ms",
   "sev": "Low"
  },
  {
@@ -169,50 +169,10 @@
  },
  {
   "tc": "TC-45",
-  "name": "서버 로그에 링크 값 0건",
-  "status": "PASS",
-  "expect": "0건",
-  "evidence": "0회",
-  "sev": "Major"
- },
- {
-  "tc": "TC-45",
-  "name": "서버 로그에 카카오 인가 코드(code=) 값 0건",
-  "status": "PASS",
-  "expect": "0건",
-  "evidence": "0회",
-  "sev": "Major"
- },
- {
-  "tc": "TC-45",
-  "name": "서버 로그의 토큰 모양 문자열(관찰: 이번 시험이 쿼리 문자열 토큰 거절 시험으로 만든 것. 헤더·쿠키 값은 0건)",
-  "status": "관찰",
+  "name": "서버 로그 검사",
+  "status": "미검증",
   "expect": "",
-  "evidence": "0회",
-  "sev": ""
- },
- {
-  "tc": "TC-45",
-  "name": "서버 로그에 Authorization·bj_session 쿠키 값 0건",
-  "status": "PASS",
-  "expect": "0건",
-  "evidence": "0건",
-  "sev": ""
- },
- {
-  "tc": "TC-45",
-  "name": "서버 로그에 가짜 시험 비밀(서명 키 이름·값) 0건",
-  "status": "PASS",
-  "expect": "0건",
-  "evidence": "0건",
-  "sev": "Critical"
- },
- {
-  "tc": "TC-45",
-  "name": "서버 로그에 스택 트레이스·SQL 본문이 사용자 입력과 함께 남는지(관찰)",
-  "status": "관찰",
-  "expect": "",
-  "evidence": "Traceback 0회(동시성 시험의 500 1건 포함)",
+  "evidence": "SERVER_LOG가 주어지지 않음",
   "sev": ""
  },
  {

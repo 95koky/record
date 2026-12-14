@@ -9,17 +9,14 @@ from .ports import ClockPort, PhotoStoragePort, RecordRepositoryPort
 
 
 def load_owned_record(
-    records: RecordRepositoryPort, record_id: str, member_id: str, missing_as_forbidden: bool = False
+    records: RecordRepositoryPort, record_id: str, member_id: str
 ) -> Record:
     """기록을 찾아 요청자가 주인인지 확인함. 검사 순서는 404 → 403임.
 
-    인자: missing_as_forbidden이 참이면 없는 기록도 403으로 돌려줌(yaml에 404가 없는 창구용, 기록 유무를 알리지 않음).
     예외: RecordError(RESOURCE_NOT_FOUND, 404) 또는 RecordError(FORBIDDEN_NOT_OWNER, 403).
     """
     record = records.find_record(record_id)
     if record is None:
-        if missing_as_forbidden:
-            raise RecordError(ErrorCode.FORBIDDEN_NOT_OWNER, "내 기록만 볼 수 있어요")
         raise RecordError(ErrorCode.RESOURCE_NOT_FOUND, "찾을 수 없어요")
     if record.owner_member_id != member_id:
         raise RecordError(ErrorCode.FORBIDDEN_NOT_OWNER, "내 기록만 볼 수 있어요")

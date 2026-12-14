@@ -57,10 +57,10 @@ class CaptureService:
     ) -> SpaceStatusResponse:
         """공간 한 칸의 상태를 저장함(해당 없음·주방 없음을 사진 없이 남기는 길).
 
-        예외: 주인 아님 403(없는 기록 포함), 잠긴 시점 409 RECORD_LOCKED,
+        예외: 없는 기록 404, 주인 아님 403, 잠긴 시점 409 RECORD_LOCKED,
             현관·방·욕실의 해당 없음 422 SPACE_STATUS_NOT_ALLOWED.
         """
-        record = load_owned_record(self.records, record_id, member_id, missing_as_forbidden=True)
+        record = load_owned_record(self.records, record_id, member_id)
         phase = RecordPhase(request.phase)
         if record.is_locked(phase):
             raise RecordError(ErrorCode.RECORD_LOCKED, LOCKED_MESSAGE)
@@ -96,7 +96,7 @@ class CaptureService:
         """사진 1장을 받아 지문값을 대조하고 원본·작은 사본을 저장함.
 
         반환값: (응답, 새로 저장했는지). 같은 사진 번호가 이미 "일치"이면 저장하지 않고 (첫 결과, False).
-        예외(검사 순서): 400 capturedAt 시간대 없음 → 403 주인 아님 → 409 잠김·미확정 → 415 사진 아님
+        예외(검사 순서): 400 capturedAt 시간대 없음 → 404 없는 기록 → 403 주인 아님 → 409 잠김·미확정 → 415 사진 아님
             → 422 위치값·해당 없음 불허·덧붙이기 마감 → 409 5장 초과 → 503 저장 실패(실패 알림 비동기).
         """
         if captured_at is not None and captured_at.tzinfo is None:
@@ -105,7 +105,7 @@ class CaptureService:
                 "입력값을 확인해 주세요",
                 field_errors=[FieldError(field="capturedAt", reason="시간대(+09:00)가 필요해요")],
             )
-        record = load_owned_record(self.records, record_id, member_id, missing_as_forbidden=True)
+        record = load_owned_record(self.records, record_id, member_id)
         existing = self.records.find_photo(photo_no)
         if existing is not None:
             if existing.record_id != record_id:

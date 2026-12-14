@@ -40,6 +40,15 @@ def test_alert_dates_clamp_to_month_end():
     assert house_rules.move_out_alert_dates(None) == []
 
 
+def test_move_in_lower_bound_is_two_years_back_with_boundary_allowed():
+    """입주일은 오늘의 2년 전 같은 날부터 받음(경계일 포함). 2월 29일이면 2월 28일로 맞춤."""
+    assert house_rules.earliest_move_in_date(date(2026, 12, 11)) == date(2024, 12, 11)
+    assert house_rules.earliest_move_in_date(date(2028, 2, 29)) == date(2026, 2, 28)
+    assert not house_rules.is_too_old_move_in(date(2024, 12, 11), date(2026, 12, 11))
+    assert house_rules.is_too_old_move_in(date(2024, 12, 10), date(2026, 12, 11))
+    assert house_rules.is_too_old_move_in(date(1900, 1, 1), date(2026, 12, 11))
+
+
 def test_status_allowed_rules():
     """필수 공간은 해당 없음 불가, 부엌은 가능(주방 없음)."""
     assert not capture_rules.status_allowed(SpaceCode.ROOM, SpaceStatus.NOT_APPLICABLE)

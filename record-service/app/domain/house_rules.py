@@ -11,6 +11,21 @@ def is_future_date(target: date, today: date) -> bool:
     return target > today
 
 
+MOVE_IN_LOOKBACK_YEARS = 2  # 입주일은 오늘부터 2년 전까지만 받음(2026-12-14 사용자 확정)
+
+
+def earliest_move_in_date(today: date) -> date:
+    """입주일로 받을 수 있는 가장 이른 날짜(오늘의 2년 전 같은 날, 경계일 포함). 2월 29일이면 2월 28일로 맞춤."""
+    year = today.year - MOVE_IN_LOOKBACK_YEARS
+    last_day = calendar.monthrange(year, today.month)[1]
+    return date(year, today.month, min(today.day, last_day))
+
+
+def is_too_old_move_in(target: date, today: date) -> bool:
+    """입주일이 받을 수 있는 가장 이른 날짜보다 앞서는지."""
+    return target < earliest_move_in_date(today)
+
+
 def is_move_out_before_move_in(move_in_date: date, move_out_date: date | None) -> bool:
     """퇴거 예정일이 입주일보다 앞서는지(같은 날은 허용). 퇴거 예정일이 없으면 거짓."""
     return move_out_date is not None and move_out_date < move_in_date

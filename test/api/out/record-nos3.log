@@ -1,10 +1,10 @@
 ## 공통 인증
-    -> GET /me/records forged=expired: 401 {"code":"UNAUTHENTICATED","message":"다시 로그인해 주세요","traceId":"9b1fbb2bf2"}
-    -> GET /me/records forged=tampered: 401 {"code":"UNAUTHENTICATED","message":"다시 로그인해 주세요","traceId":"9d5587260d"}
-    -> GET /me/records forged=alg_none: 401 {"code":"UNAUTHENTICATED","message":"다시 로그인해 주세요","traceId":"05f88b00c4"}
-    -> GET /me/records forged=wrong_key: 401 {"code":"UNAUTHENTICATED","message":"다시 로그인해 주세요","traceId":"754c802ede"}
-    -> GET /me/records forged=no_exp: 401 {"code":"UNAUTHENTICATED","message":"다시 로그인해 주세요","traceId":"60b0b0df05"}
-    -> GET /me/records forged=garbage: 401 {"code":"UNAUTHENTICATED","message":"다시 로그인해 주세요","traceId":"4d501855fe"}
+    -> GET /me/records forged=expired: 401 {"code":"UNAUTHENTICATED","message":"다시 로그인해 주세요","traceId":"ae664af0b2"}
+    -> GET /me/records forged=tampered: 401 {"code":"UNAUTHENTICATED","message":"다시 로그인해 주세요","traceId":"930aa23dc7"}
+    -> GET /me/records forged=alg_none: 401 {"code":"UNAUTHENTICATED","message":"다시 로그인해 주세요","traceId":"73dff7b10c"}
+    -> GET /me/records forged=wrong_key: 401 {"code":"UNAUTHENTICATED","message":"다시 로그인해 주세요","traceId":"85a9285bf9"}
+    -> GET /me/records forged=no_exp: 401 {"code":"UNAUTHENTICATED","message":"다시 로그인해 주세요","traceId":"0884bfdd3e"}
+    -> GET /me/records forged=garbage: 401 {"code":"UNAUTHENTICATED","message":"다시 로그인해 주세요","traceId":"84a2c0667b"}
     -> GET /me/records forged=unknown_member: 200 {"records":[]}
 [PASS] TC-43 위조 토큰(expired) 거절 | 기대: 401 UNAUTHENTICATED | 실제: 401 UNAUTHENTICATED
 [PASS] TC-43 위조 토큰(tampered) 거절 | 기대: 401 UNAUTHENTICATED | 실제: 401 UNAUTHENTICATED
@@ -25,8 +25,8 @@
 [PASS] TC-43 인증 없음 401: POST /records | 기대: 401 | 실제: 401 UNAUTHENTICATED
 [PASS] TC-43 인증 없음 401: GET /records/{rec}/landlord-status | 기대: 401 | 실제: 401 UNAUTHENTICATED
 [PASS] TC-43 인증 없음 401: POST /records/{rec}/confirm | 기대: 401 | 실제: 401 UNAUTHENTICATED
-[PASS] 공통 없는 경로 404 응답이 공통 오류 모양(code·traceId) | 기대: ErrorResponse 모양 | 실제: 404 {"code":"RESOURCE_NOT_FOUND","message":"찾을 수 없어요","traceId":"478fd9637d"}
-[PASS] 공통 허용 안 된 메서드 405 응답이 공통 오류 모양 | 기대: ErrorResponse 모양 | 실제: 405 {"code":"VALIDATION_FAILED","message":"요청 방식이나 주소를 확인해 주세요","traceId":"8ee59aa7e
+[PASS] 공통 없는 경로 404 응답이 공통 오류 모양(code·traceId) | 기대: ErrorResponse 모양 | 실제: 404 {"code":"RESOURCE_NOT_FOUND","message":"찾을 수 없어요","traceId":"7b5affe39d"}
+[PASS] 공통 허용 안 된 메서드 405 응답이 공통 오류 모양 | 기대: ErrorResponse 모양 | 실제: 405 {"code":"VALIDATION_FAILED","message":"요청 방식이나 주소를 확인해 주세요","traceId":"5a342c1bc
 [PASS] 공통 내부 계약 경로(/internal/record-read)가 바깥에서 안 열림 | 기대: 404(미등록) | 실제: 404, 404
 ## 로그인
 [PASS] TC-02 app-login 빈 본문 400 | 기대: 400 VALIDATION_FAILED | 실제: 400 VALIDATION_FAILED
@@ -35,7 +35,7 @@
 [PASS] TC-02 인가 코드 513자 400 | 기대: 400 | 실제: 400 VALIDATION_FAILED
 [PASS] TC-02 동의 값이 문자열 "yes"일 때 400(불리언만 허용해야 함) | 기대: 400 | 실제: 400 VALIDATION_FAILED
 [PASS] TC-02 등록되지 않은 redirectUri 400(카카오 호출 전 거절) | 기대: 400 | 실제: 400 VALIDATION_FAILED
-    -> app-login 정상 본문(크리덴셜 없음): 503 {"code":"IDP_UNAVAILABLE","message":"잠시 뒤 다시 시도해 주세요","traceId":"70f3753be2"}
+    -> app-login 정상 본문(크리덴셜 없음): 503 {"code":"IDP_UNAVAILABLE","message":"잠시 뒤 다시 시도해 주세요","traceId":"2bc5408f1d"}
 [미검증] TC-01 카카오 로그인 성공(회원 생성·토큰 발급) | 기대: 200 + 회원 생성 | 실제: 카카오 크리덴셜 없음. 정상 본문 응답 503 IDP_UNAVAILABLE
 [PASS] TC-02 카카오 확인 실패/불가가 401 또는 503으로 정리됨(500 아님) | 기대: 401 KAKAO_AUTH_FAILED 또는 503 IDP_UNAVAILABLE | 실제: 503 IDP_UNAVAILABLE
 [PASS] TC-02 app-login JSON 아닌 본문(text/xml) 4xx | 기대: 4xx | 실제: 400 VALIDATION_FAILED
@@ -43,7 +43,7 @@
 [PASS] TC-03 state에 주소(URL)를 넣어도 열린 이동 없음(400) | 기대: 400, Location 없음 | 실제: 400 VALIDATION_FAILED location=None
 [PASS] TC-03 state 링크 자리에 경로 조작 문자 거절 | 기대: 400 | 실제: 400 VALIDATION_FAILED
 [PASS] TC-03 1회용 값(nonce) 쿠키 없음 → login=fail로 고정 경로 이동 | 기대: 302 /l/{링크}?login=fail | 실제: 302 Location=/l/abcdefghijklmnopqrstuvwxyz012345?login=fail
-[PASS] TC-03 실패 시 bj_session 쿠키를 심지 않음 | 기대: bj_session 없음 | 실제: bj_oauth_nonce=""; expires=Fri, 11 Dec 2026 05:29:37 GMT; HttpOnly; Max-Age=0; Path=/api/auth; SameSite=lax; Secure
+[PASS] TC-03 실패 시 bj_session 쿠키를 심지 않음 | 기대: bj_session 없음 | 실제: bj_oauth_nonce=""; expires=Mon, 14 Dec 2026 00:03:57 GMT; HttpOnly; Max-Age=0; Path=/api/auth; SameSite=lax; Secure
 [PASS] TC-03 동의 거부(error=access_denied)는 login=fail | 기대: 302 ?login=fail | 실제: 302 /l/abcdefghijklmnopqrstuvwxyz012345?login=fail
     -> nonce 일치+카카오 불가: 302  Location=/l/abcdefghijklmnopqrstuvwxyz012345?login=fail
 [PASS] TC-03 nonce 일치 + 카카오 불가 시 login=fail(성공으로 오인 안 함) | 기대: 302 ?login=fail, 쿠키 없음 | 실제: 302 /l/abcdefghijklmnopqrstuvwxyz012345?login=fail
@@ -52,15 +52,15 @@
 ## 모아 보기 / 건강
 [PASS] TC-24 모아 보기: 사진 있는 계정은 503(PHOTO_BUCKET 비어 있음, 알려진 이슈 BE-INT-02 현상 유지) | 기대: 503 PHOTO_STORE_FAILED(사진 서명 불가) | 실제: {'tenant-draft': '503 PHOTO_STORE_FAILED', 'tenant-confirmed': '503 PHOTO_STORE_FAILED', 'tenant-moveout': '503 PHOTO_STORE_FAILED', 'tenant-other': '503 PHOTO_STORE_FAILED', 'tenant-empty': '200', 'tenant-boundary': '503 PHOTO_STORE_FAILED', 'tenant-moving-out': '503 PHOTO_STORE_FAILED'}
 [PASS] TC-24 모아 보기: 기록 없는 계정은 200·0건 | 기대: 200, 0건 | 실제: 200 count=0
-[PASS] TC-40 health: DB UP, 사진 저장소 DOWN이면 503·DOWN 보고 | 기대: S3 불가 시 503 status DOWN | 실제: 503 {"status":"DOWN","checks":{"database":"UP","photoStore":"DOWN"},"checkedAt":"2026-12-11T14:29:37.312756+09:00"}
+[PASS] TC-40 health: DB UP, 사진 저장소 DOWN이면 503·DOWN 보고 | 기대: S3 불가 시 503 status DOWN | 실제: 503 {"status":"DOWN","checks":{"database":"UP","photoStore":"DOWN"},"checkedAt":"2026-12-14T09:03:57.726101+09:00"}
 [미검증] TC-40 health: DB·S3 모두 UP일 때 200 | 기대: 200 UP | 실제: S3 없음. DB는 UP, 사진 저장소 DOWN만 확인
 [미검증] TC-40 알림(Slack) 실패가 응답에 영향 없음 | 기대: 영향 없음 | 실제: MESSENGER_WEBHOOK_URL 비어 있어 전송 경로 미실행
 [PASS] TC-40 health는 로그인 검사 없음(엉터리 토큰이어도 응답) | 기대: 200/503 | 실제: 503
-[PASS] TC-40 health 응답에 비밀·내부 주소 없음 | 기대: 민감 정보 없음 | 실제: {"status":"DOWN","checks":{"database":"UP","photoStore":"DOWN"},"checkedAt":"2026-12-11T14:29:37.324
+[PASS] TC-40 health 응답에 비밀·내부 주소 없음 | 기대: 민감 정보 없음 | 실제: {"status":"DOWN","checks":{"database":"UP","photoStore":"DOWN"},"checkedAt":"2026-12-14T09:03:57.737
 ## 집 정보 입력
-    -> create: 201 {"recordId":"5de35ef3-bf47-48d4-8fbc-e350f672ac79","moveOutAlertDates":["2027-11-10","2027-11-26","2027-12-10"]}
-[PASS] TC-04 집 정보 저장 201, 알림 날짜 3개 | 기대: 201 + 알림 날짜 3개 | 실제: 201 {"recordId":"5de35ef3-bf47-48d4-8fbc-e350f672ac79","moveOutAlertDates":["2027-11-10","2027-11-26","2027-12-10"]}
-    -> create again: 201 {"recordId":"7fb1542b-cc1c-4afb-ba4a-020761271e37","moveOutAlertDates":["2027-11-10","2027-11-26","2027-12-10"]}
+    -> create: 201 {"recordId":"41d05cea-77a2-48e2-b871-861ccd2fad4a","moveOutAlertDates":["2027-11-10","2027-11-26","2027-12-10"]}
+[PASS] TC-04 집 정보 저장 201, 알림 날짜 3개 | 기대: 201 + 알림 날짜 3개 | 실제: 201 {"recordId":"41d05cea-77a2-48e2-b871-861ccd2fad4a","moveOutAlertDates":["2027-11-10","2027-11-26","2027-12-10"]}
+    -> create again: 201 {"recordId":"f60df13d-b978-4cff-8524-8832e7126f38","moveOutAlertDates":["2027-11-10","2027-11-26","2027-12-10"]}
 [관찰] TC-04 같은 계정이 확정 전 기록을 한 번 더 만들 때 동작(관찰: 중복 초안 허용 여부) | 기대: 계약상 정의 없음 | 실제: 201(두 번째 초안 생성 허용)
 [PASS] TC-04 집 정보 거절: 주소 없음 | 기대: 400 VALIDATION_FAILED | 실제: 400 VALIDATION_FAILED
 [PASS] TC-04 집 정보 거절: 주소 빈 문자열 | 기대: 400 VALIDATION_FAILED | 실제: 400 VALIDATION_FAILED
@@ -75,11 +75,11 @@
 [PASS] TC-04 집 정보 거절: 주소가 null | 기대: 400 VALIDATION_FAILED | 실제: 400 VALIDATION_FAILED
 [PASS] TC-04 경계값 주소 200자·동호수 50자 허용 | 기대: 201 | 실제: 201
 [PASS] TC-04 동·호수 빈 문자열 허용(BE-INT-01 수정분) | 기대: 201 | 실제: 201
-    -> 퇴거일이 입주일보다 빠름: 400 {"code":"VALIDATION_FAILED","message":"입력값을 확인해 주세요","fieldErrors":[{"field":"moveOutDate","reason":"퇴거 예정일은 입주일보다 앞설 수 없어요"}],"traceId":"85430747d6"}
+    -> 퇴거일이 입주일보다 빠름: 400 {"code":"VALIDATION_FAILED","message":"입력값을 확인해 주세요","fieldErrors":[{"field":"moveOutDate","reason":"퇴거 예정일은 입주일보다 앞설 수 없어요"}],"traceId":"28ec52c096"}
 [PASS] TC-04 퇴거 예정일이 입주일보다 이른 값 거절 | 기대: 400/422(논리 오류 거절) | 실제: 400 VALIDATION_FAILED
-    -> 입주일 1900: 201 {"recordId":"7d6ccefb-4ba9-47c8-abf1-ec0ca0b4591b","moveOutAlertDates":["2027-11-10","2027-11-26","2027-12-10"]}
-[FAIL] TC-04 비상식적 입주일(1900-01-01) 거절 | 기대: 400/422 | 실제: 201
-    -> 입주일 9999: 400 {"code":"VALIDATION_FAILED","message":"입력값을 확인해 주세요","fieldErrors":[{"field":"moveInDate","reason":"입주일은 오늘보다 뒤일 수 없어요"}],"traceId":"6342d23e53"}
+    -> 입주일 1900: 400 {"code":"VALIDATION_FAILED","message":"입력값을 확인해 주세요","fieldErrors":[{"field":"moveInDate","reason":"입주일은 오늘부터 2년 전까지만 적을 수 있어요"}],"traceId":"f8b9b948f2"}
+[PASS] TC-04 비상식적 입주일(1900-01-01) 거절 | 기대: 400/422 | 실제: 400 VALIDATION_FAILED
+    -> 입주일 9999: 400 {"code":"VALIDATION_FAILED","message":"입력값을 확인해 주세요","fieldErrors":[{"field":"moveInDate","reason":"입주일은 오늘보다 뒤일 수 없어요"}],"traceId":"4917b4b58b"}
 [PASS] TC-04 비상식적 입주일(9999-12-31) 거절 또는 오류 없이 처리(500 아님) | 기대: 500 아님 | 실제: 400 VALIDATION_FAILED
 [PASS] TC-04 주소에 스크립트·SQL 문자가 있어도 안전하게 저장(500 아님) | 기대: 201(문자열로만 저장) | 실제: 201
 [PASS] TC-04 깨진 JSON 400 | 기대: 400 | 실제: 400 VALIDATION_FAILED
@@ -105,12 +105,12 @@
     -> 확정 전 기록에 MOVE_OUT: 200 {"recordId":"00000000-0000-4000-8000-000000000201","spaceCode":"ROOM","phase":"MOVE_OUT","status":"DEFECT","filled":false}
 [관찰] TC-26 입주 확정 전 기록에 퇴거(MOVE_OUT) 시점 공간 상태 지정(관찰: 계약에 정의 없음) | 기대: 계약에 정의 없음 | 실제: 200
 [PASS] TC-43 남의 기록 공간 상태 바꾸기 403 | 기대: 403 FORBIDDEN_NOT_OWNER | 실제: 403 FORBIDDEN_NOT_OWNER
-[FAIL] TC-43 없는 기록 공간 상태 바꾸기 → 404(계약 응답 목록에 404 없음, 다른 API는 404) | 기대: 404 RESOURCE_NOT_FOUND(다른 API와 같게) | 실제: 403 FORBIDDEN_NOT_OWNER
+[PASS] TC-43 없는 기록 공간 상태 바꾸기 → 404(계약 응답 목록에 404 없음, 다른 API는 404) | 기대: 404 RESOURCE_NOT_FOUND(다른 API와 같게) | 실제: 404 RESOURCE_NOT_FOUND
 [PASS] TC-20 확정된 기록 공간 상태 바꾸기 409 RECORD_LOCKED | 기대: 409 RECORD_LOCKED | 실제: 409 RECORD_LOCKED
 [관찰] TC-43 검사 순서(관찰): 남의 기록 + 올바른 본문 → 403(401→400→404→403→409→422 순서 중 403 단계 확인) | 기대: 403 | 실제: 403 FORBIDDEN_NOT_OWNER
 [PASS] TC-43 recordId UUID 아님 400 | 기대: 400 | 실제: 400 VALIDATION_FAILED
 ## 사진 올리기
-    -> 정상 사진 올리기(S3 없음): 503 {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"638316f7e2"}
+    -> 정상 사진 올리기(S3 없음): 503 {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"4aa63ec377"}
 [미검증] TC-07 사진 올리기 201(원본·썸네일 저장) | 기대: 201 — S3 없으면 503 PHOTO_STORE_FAILED | 실제: 503 PHOTO_STORE_FAILED
 [PASS] TC-07 S3 불가 시 503 PHOTO_STORE_FAILED(500 아님) | 기대: 503 PHOTO_STORE_FAILED | 실제: 503 PHOTO_STORE_FAILED
 [PASS] TC-07 저장 실패한 올리기가 DB에 사진 줄을 남기지 않음(롤백) — 관찰 | 기대: 변화 0 기대(재시도 때 같은 번호 재사용 가능해야 함) | 실제: photo 줄 62 → 62
@@ -122,7 +122,7 @@
 [PASS] TC-10 SVG(스크립트 가능) 415 | 기대: 415 | 실제: 415 UNSUPPORTED_FILE_TYPE
 [PASS] TC-09 위치값(GPS) 든 파일 422 PHOTO_HAS_LOCATION | 기대: 422 PHOTO_HAS_LOCATION | 실제: 422 PHOTO_HAS_LOCATION
 [PASS] TC-09 위치값 든 파일 저장 0건 | 기대: 변화 0 | 실제: photo 줄 62 (이전 62)
-    -> 11MB 파일: 503 {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"7a66add9ee"}
+    -> 11MB 파일: 503 {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"83961d6029"}
 [PASS] TC-10 과대 파일(11MB) 거절 또는 처리(500 아님) | 기대: 413/415/422 등 4xx. 계약에 상한 명시 없음 | 실제: 503 PHOTO_STORE_FAILED
 [PASS] TC-12 clientHash 형식 오류 400 | 기대: 400 | 실제: 400 VALIDATION_FAILED
 [PASS] TC-12 clientHash 누락 400 | 기대: 400 | 실제: 400 VALIDATION_FAILED
@@ -133,9 +133,9 @@
 [PASS] TC-06 방에 해당 없음 사진 422 SPACE_STATUS_NOT_ALLOWED | 기대: 422 | 실제: 422 SPACE_STATUS_NOT_ALLOWED
 [PASS] TC-07 capturedAt 형식 오류 400 | 기대: 400 | 실제: 400 VALIDATION_FAILED
 [PASS] TC-43 남의 기록에 사진 올리기 403 | 기대: 403 | 실제: 403 FORBIDDEN_NOT_OWNER
-[FAIL] TC-43 없는 기록에 올리기 404(계약 응답 목록에 404 있음) | 기대: 404 | 실제: 403 FORBIDDEN_NOT_OWNER
+[PASS] TC-43 없는 기록에 올리기 404(계약 응답 목록에 404 있음) | 기대: 404 | 실제: 404 RESOURCE_NOT_FOUND
 [PASS] TC-20 확정된 기록에 사진 올리기 409 RECORD_LOCKED | 기대: 409 RECORD_LOCKED | 실제: 409 RECORD_LOCKED
-    -> 방 6번째 사진(이미 5장): 409 {"code":"SPACE_PHOTO_LIMIT_EXCEEDED","message":"이 공간은 5장까지 남길 수 있어요","traceId":"127569f58f"}
+    -> 방 6번째 사진(이미 5장): 409 {"code":"SPACE_PHOTO_LIMIT_EXCEEDED","message":"이 공간은 5장까지 남길 수 있어요","traceId":"d1e7cc9af0"}
 [PASS] TC-08 한 공간 6번째 사진 409 SPACE_PHOTO_LIMIT_EXCEEDED(저장소 쓰기 전에 판단되는지) | 기대: 409. 한도 검사가 S3 쓰기 뒤에 있으면 503이 먼저 나옴 | 실제: 409 SPACE_PHOTO_LIMIT_EXCEEDED
 [미검증] TC-08 동시 3건 경쟁 시 5장 유지 | 기대: 5장 | 실제: S3 없이 올리기 성공 경로 불가
 [미검증] TC-11 같은 photoNo 재시도 1장 처리 | 기대: 1장 | 실제: 올리기 성공 경로 불가(S3)
@@ -161,27 +161,27 @@
 [PASS] TC-48 지운 사진이 DB에서 '지움' 표시로 남고 줄은 보존 | 기대: deleted=true 줄 보존 | 실제: t
 [PASS] TC-48 DELETE에 본문을 붙여도 처리(500 아님) | 기대: <500 | 실제: 204
 ## 진행판·최종확인
-    -> R-01 진행판: 503 {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"f791742483"}
+    -> R-01 진행판: 503 {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"8aac32ef63"}
 [PASS] TC-14 R-01 진행판: 사진 서명이 필요해 503(알려진 이슈 BE-INT-02) | 기대: 503 PHOTO_STORE_FAILED(설정 비었을 때) | 실제: 503 PHOTO_STORE_FAILED
 [PASS] TC-43 남의 기록 진행판 403 | 기대: 403 | 실제: 403 FORBIDDEN_NOT_OWNER
 [PASS] TC-43 없는 기록 진행판 404 | 기대: 404 | 실제: 404 RESOURCE_NOT_FOUND
 [PASS] TC-14 phase 쿼리 잘못된 값 400 | 기대: 400 | 실제: 400 VALIDATION_FAILED
 [PASS] TC-14 진행판 로그인 없음 401 | 기대: 401 | 실제: 401 UNAUTHENTICATED
-    -> R-01 최종확인: 200 {"recordId":"00000000-0000-4000-8000-000000000201","requiredFilledCount":3,"missingRequired":["BATHROOM"],"photoCount":8,"defectCount":3,"notApplicableSpaces":["KITCHEN","CLOSET"],"additionDeadline":"2026-12-18T00:00:00+09:00","additionAvailableAfterConfirm":true,"canConfirm":false}
-[PASS] TC-16 R-01 최종확인 canConfirm=false·빠진 곳 BATHROOM | 기대: 200 canConfirm=false | 실제: 200 {"recordId":"00000000-0000-4000-8000-000000000201","requiredFilledCount":3,"missingRequired":["BATHROOM"],"photoCount":8,"defectCount":3,"notApplicableSpaces":["KITCHEN","CLOSET"],"additionDeadline":"2026-12-18T00:00:00+09:00","additionAvailableAfterConfirm":t
+    -> R-01 최종확인: 200 {"recordId":"00000000-0000-4000-8000-000000000201","requiredFilledCount":3,"missingRequired":["BATHROOM"],"photoCount":8,"defectCount":4,"notApplicableSpaces":["KITCHEN","CLOSET"],"additionDeadline":"2026-12-21T00:00:00+09:00","additionAvailableAfterConfirm":true,"canConfirm":false}
+[PASS] TC-16 R-01 최종확인 canConfirm=false·빠진 곳 BATHROOM | 기대: 200 canConfirm=false | 실제: 200 {"recordId":"00000000-0000-4000-8000-000000000201","requiredFilledCount":3,"missingRequired":["BATHROOM"],"photoCount":8,"defectCount":4,"notApplicableSpaces":["KITCHEN","CLOSET"],"additionDeadline":"2026-12-21T00:00:00+09:00","additionAvailableAfterConfirm":t
 [PASS] TC-43 남의 기록 최종확인 403 | 기대: 403 | 실제: 403 FORBIDDEN_NOT_OWNER
 ## 확정
 [PASS] TC-18 확정에 Idempotency-Key 없음 400 IDEMPOTENCY_KEY_REQUIRED | 기대: 400 IDEMPOTENCY_KEY_REQUIRED | 실제: 400 IDEMPOTENCY_KEY_REQUIRED
 [PASS] TC-18 Idempotency-Key UUID 아님 400 | 기대: 400 | 실제: 400 VALIDATION_FAILED
-    -> R-01 확정(필수 미충족): 422 {"code":"CONFIRM_REQUIREMENTS_UNMET","message":"다시 올릴 공간이 있어요","details":{"spacesToReupload":["ROOM","BATHROOM"]},"traceId":"a33feb4a62"}
+    -> R-01 확정(필수 미충족): 422 {"code":"CONFIRM_REQUIREMENTS_UNMET","message":"다시 올릴 공간이 있어요","details":{"spacesToReupload":["ROOM","BATHROOM"]},"traceId":"f0feb8bb37"}
 [PASS] TC-19 필수 공간 미충족 확정 422 CONFIRM_REQUIREMENTS_UNMET | 기대: 422 CONFIRM_REQUIREMENTS_UNMET(S3 파일 확인 전에 판단돼야 함) | 실제: 422 CONFIRM_REQUIREMENTS_UNMET
 [PASS] TC-19 미충족 확정 뒤 아무것도 안 바뀜(확정 줄 수 7 유지) | 기대: 7 | 실제: 7
 [PASS] TC-17 phase 잘못된 값 400 | 기대: 400 | 실제: 400 VALIDATION_FAILED
 [PASS] TC-43 남의 기록 확정 403 | 기대: 403 | 실제: 403 FORBIDDEN_NOT_OWNER
 [PASS] TC-43 없는 기록 확정 404 | 기대: 404 | 실제: 404 RESOURCE_NOT_FOUND
-    -> 확정된 R-02 다시 확정(새 키): 200 {"recordId":"00000000-0000-4000-8000-000000000202","phase":"MOVE_IN","confirmedAt":"2026-12-06T09:30:00+09:00","firstConfirmation":false,"lockedPhotoCount":11,"replayed":true}
+    -> 확정된 R-02 다시 확정(새 키): 200 {"recordId":"00000000-0000-4000-8000-000000000202","phase":"MOVE_IN","confirmedAt":"2026-12-09T09:30:00+09:00","firstConfirmation":false,"lockedPhotoCount":11,"replayed":true}
 [PASS] TC-20 이미 확정된 기록 다른 키로 확정 → 409 RECORD_LOCKED 또는 같은 결과(1건 유지) | 기대: 409 또는 200, 확정 줄 1건 | 실제: 200 확정줄=1
-    -> R-04 퇴거 확정(필수 4곳 미충족): 422 {"code":"CONFIRM_REQUIREMENTS_UNMET","message":"다시 올릴 공간이 있어요","details":{"spacesToReupload":["KITCHEN","BATHROOM"]},"traceId":"5089512366"}
+    -> R-04 퇴거 확정(필수 4곳 미충족): 422 {"code":"CONFIRM_REQUIREMENTS_UNMET","message":"다시 올릴 공간이 있어요","details":{"spacesToReupload":["KITCHEN","BATHROOM"]},"traceId":"08ce8883f6"}
 [PASS] TC-27 퇴거 확정: 필수 4곳 미충족 422(저장소 확인 전에 판단) | 기대: 422 CONFIRM_REQUIREMENTS_UNMET | 실제: 422 CONFIRM_REQUIREMENTS_UNMET
 [PASS] TC-27 이미 퇴거 확정된 R-03 다시 확정 거절/같은 결과 | 기대: 409 RECORD_LOCKED 또는 200 | 실제: 200
 [미검증] TC-17 입주 확정 성공(잠금·지문값 목록) | 기대: 200 | 실제: 확정은 S3 파일 확인을 거쳐 성공 경로 도달 불가
@@ -199,7 +199,7 @@
     -> 퇴거 확정된 R-03 퇴거 예정일 변경: 200 {"recordId":"00000000-0000-4000-8000-000000000203","moveOutDate":"2027-06-30","moveOutAlertDates":["2027-05-30","2027-06-16","2027-06-30"]}
 [PASS] TC-48 퇴거 확정 뒤에도 퇴거 예정일 변경 허용(계약: 확정 뒤에도 가능) | 기대: 200 | 실제: 200
 ## 추가 기록
-    -> R-07 닫힘: 422 {"code":"ADDITION_PERIOD_ENDED","message":"추가 기록 기간이 끝났어요","traceId":"a2baf95fe4"}
+    -> R-07 닫힘: 422 {"code":"ADDITION_PERIOD_ENDED","message":"추가 기록 기간이 끝났어요","traceId":"eee90de188"}
 [PASS] TC-23 8일째 닫힌 R-07 추가 기록 422 ADDITION_PERIOD_ENDED | 기대: 422 ADDITION_PERIOD_ENDED | 실제: 422 ADDITION_PERIOD_ENDED
 [PASS] TC-22 사진 0장 추가 기록 400 | 기대: 400 | 실제: 400 VALIDATION_FAILED
 [PASS] TC-22 추가 기록 글 101자 400 | 기대: 400 | 실제: 400 VALIDATION_FAILED
@@ -207,36 +207,36 @@
 [PASS] TC-22 추가 기록 Idempotency-Key 없음 400 | 기대: 400 | 실제: 400 IDEMPOTENCY_KEY_REQUIRED
 [PASS] TC-43 남의 기록 추가 기록 403 | 기대: 403 | 실제: 403 FORBIDDEN_NOT_OWNER
 [PASS] TC-43 없는 기록 404 | 기대: 404 | 실제: 404 RESOURCE_NOT_FOUND
-    -> 확정 전 R-01에 추가 기록: 409 {"code":"RECORD_NOT_CONFIRMED","message":"입주 기록을 먼저 확정해 주세요","traceId":"e04c23c7d1"}
+    -> 확정 전 R-01에 추가 기록: 409 {"code":"RECORD_NOT_CONFIRMED","message":"입주 기록을 먼저 확정해 주세요","traceId":"9d1533fb38"}
 [PASS] TC-22 입주 확정 전 기록에 추가 기록 거절(409/422) | 기대: 409/422 | 실제: 409 RECORD_NOT_CONFIRMED
-    -> 없는 사진 번호: 422 {"code":"CONFIRM_REQUIREMENTS_UNMET","message":"먼저 올린 추가 사진을 확인해 주세요","details":{"photoNos":["00000000-0000-4000-8000-000000499999"]},"traceId":"ac4102e26a"}
+    -> 없는 사진 번호: 422 {"code":"CONFIRM_REQUIREMENTS_UNMET","message":"먼저 올린 추가 사진을 확인해 주세요","details":{"photoNos":["00000000-0000-4000-8000-000000499999"]},"traceId":"e5964c99e2"}
 [PASS] TC-22 존재하지 않는 사진 번호로 추가 기록 → 4xx(500 아님) | 기대: 404/422 | 실제: 422 CONFIRM_REQUIREMENTS_UNMET
-    -> 남의(다른 시점) 사진 번호: 422 {"code":"CONFIRM_REQUIREMENTS_UNMET","message":"먼저 올린 추가 사진을 확인해 주세요","details":{"photoNos":["00000000-0000-4000-8000-000000402001"]},"traceId":"b5301fbe11"}
+    -> 남의(다른 시점) 사진 번호: 422 {"code":"CONFIRM_REQUIREMENTS_UNMET","message":"먼저 올린 추가 사진을 확인해 주세요","details":{"photoNos":["00000000-0000-4000-8000-000000402001"]},"traceId":"8cf8e4d94d"}
 [PASS] TC-22 이미 입주로 잠긴 사진을 추가 기록에 묶기 거절 | 기대: 4xx | 실제: 422 CONFIRM_REQUIREMENTS_UNMET
-    -> R-02 정상 추가 기록(글 100자): 201 {"additionId":"47951e7d-8503-4abe-bdb4-d2b2c60a5fa4","recordId":"00000000-0000-4000-8000-000000000202","dayN":6,"registeredAt":"2026-12-11T14:29:38.766090+09:00","lockedPhotoNos":["00000000-0000-4000-8000-000000402016"],"replayed":false}
-[PASS] TC-22 추가 기록 등록 201(글 100자 경계) | 기대: 201 | 실제: 201 {"additionId":"47951e7d-8503-4abe-bdb4-d2b2c60a5fa4","recordId":"00000000-0000-4000-8000-000000000202","dayN":6,"registeredAt":"2026-12-11T14:29:38.766090+09:00
-    -> 같은 키 재시도: 200 {"additionId":"47951e7d-8503-4abe-bdb4-d2b2c60a5fa4","recordId":"00000000-0000-4000-8000-000000000202","dayN":6,"registeredAt":"2026-12-11T14:29:38.766090+09:00","lockedPhotoNos":["00000000-0000-4000-8000-000000402016"],"replayed":true}
+    -> R-02 정상 추가 기록(글 100자): 201 {"additionId":"1ca05deb-274e-4a94-8cb0-0c4f9cd3178c","recordId":"00000000-0000-4000-8000-000000000202","dayN":6,"registeredAt":"2026-12-14T09:03:59.212901+09:00","lockedPhotoNos":["00000000-0000-4000-8000-000000402016"],"replayed":false}
+[PASS] TC-22 추가 기록 등록 201(글 100자 경계) | 기대: 201 | 실제: 201 {"additionId":"1ca05deb-274e-4a94-8cb0-0c4f9cd3178c","recordId":"00000000-0000-4000-8000-000000000202","dayN":6,"registeredAt":"2026-12-14T09:03:59.212901+09:00
+    -> 같은 키 재시도: 200 {"additionId":"1ca05deb-274e-4a94-8cb0-0c4f9cd3178c","recordId":"00000000-0000-4000-8000-000000000202","dayN":6,"registeredAt":"2026-12-14T09:03:59.212901+09:00","lockedPhotoNos":["00000000-0000-4000-8000-000000402016"],"replayed":true}
 [PASS] TC-22 같은 Idempotency-Key 재시도: 같은 결과(replayed)·추가 기록 1건만 늘어남 | 기대: 200 replayed=true, 줄 수 불변 | 실제: 200 replayed=True 줄수=3→3
 [PASS] TC-22 같은 키 + 다른 본문 422 IDEMPOTENCY_KEY_REUSED | 기대: 422 IDEMPOTENCY_KEY_REUSED | 실제: 422 IDEMPOTENCY_KEY_REUSED
-    -> 같은 사진을 새 키로 다시 묶기: 422 {"code":"CONFIRM_REQUIREMENTS_UNMET","message":"먼저 올린 추가 사진을 확인해 주세요","details":{"photoNos":["00000000-0000-4000-8000-000000402016"]},"traceId":"935c9ffcef"}
+    -> 같은 사진을 새 키로 다시 묶기: 422 {"code":"CONFIRM_REQUIREMENTS_UNMET","message":"먼저 올린 추가 사진을 확인해 주세요","details":{"photoNos":["00000000-0000-4000-8000-000000402016"]},"traceId":"aae4ce2cc7"}
 [PASS] TC-22 이미 추가 기록에 묶인 사진을 새 키로 또 묶기 거절(중복 방지) | 기대: 409/422 | 실제: 422 CONFIRM_REQUIREMENTS_UNMET
-    -> 남의 사진(R-02 것)을 내 기록(R-06)에 묶기: 422 {"code":"CONFIRM_REQUIREMENTS_UNMET","message":"먼저 올린 추가 사진을 확인해 주세요","details":{"photoNos":["00000000-0000-4000-8000-000000402016"]},"traceId":"160bc2d646"}
+    -> 남의 사진(R-02 것)을 내 기록(R-06)에 묶기: 422 {"code":"CONFIRM_REQUIREMENTS_UNMET","message":"먼저 올린 추가 사진을 확인해 주세요","details":{"photoNos":["00000000-0000-4000-8000-000000402016"]},"traceId":"a3e0b739a7"}
 [PASS] TC-43 다른 기록의 사진 번호를 내 추가 기록에 끼워 넣기 거절 | 기대: 4xx(실제 묶이면 Critical) | 실제: 422 CONFIRM_REQUIREMENTS_UNMET
 [PASS] TC-43 끼워 넣기 후 R-02 추가 사진 소속이 바뀌지 않음 | 기대: 00000000-0000-4000-8000-000000000202 | 실제: 00000000-0000-4000-8000-000000000202
 [PASS] TC-22 추가 기록 후 핵심 지표(처음 확정 입주 6) 그대로 | 기대: 6 | 실제: 6
 [PASS] TC-22 사진 번호 UUID 아님 → 4xx(500 아님) | 기대: 400 | 실제: 422 CONFIRM_REQUIREMENTS_UNMET
 [PASS] TC-22 같은 사진 번호 5번 중복 보내기 4xx(500 아님) | 기대: 4xx | 실제: 422 CONFIRM_REQUIREMENTS_UNMET
 ## 원본 주소·비교
-    -> 원본 주소(주인): 503 {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"7c96fcaa07"}
-[PASS] TC-24 원본 읽기 주소 주인 200(기한 600초, 서명 주소) | 기대: 200(서명 가능 모드) / 503(설정 없음) | 실제: 503 PHOTO_STORE_FAILED {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"7c96fcaa07"}
+    -> 원본 주소(주인): 503 {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"3284b4e200"}
+[PASS] TC-24 원본 읽기 주소 주인 200(기한 600초, 서명 주소) | 기대: 200(서명 가능 모드) / 503(설정 없음) | 실제: 503 PHOTO_STORE_FAILED {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"3284b4e200"}
 [PASS] TC-24 남의 사진 원본 주소 403 | 기대: 403 | 실제: 403 FORBIDDEN_NOT_OWNER
 [PASS] TC-24 로그인 없이 원본 주소 401 | 기대: 401 | 실제: 401 UNAUTHENTICATED
 [PASS] TC-24 없는 사진 404 | 기대: 404 | 실제: 404 RESOURCE_NOT_FOUND
-    -> 지문값 불일치 줄도 있는 번호: 503 {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"845315b92c"}
-    -> 지운 사진 원본 주소: 404 {"code":"RESOURCE_NOT_FOUND","message":"찾을 수 없어요","traceId":"b961c5620d"}
+    -> 지문값 불일치 줄도 있는 번호: 503 {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"7b6c63f11c"}
+    -> 지운 사진 원본 주소: 404 {"code":"RESOURCE_NOT_FOUND","message":"찾을 수 없어요","traceId":"6f71d03c76"}
 [PASS] TC-48 지운 사진의 원본 주소는 내주지 않음(404 기대) | 기대: 404(503이면 서명 불가로 가려짐) | 실제: 404 RESOURCE_NOT_FOUND
 [PASS] TC-24 photoNo UUID 아님 400 | 기대: 400 | 실제: 400 VALIDATION_FAILED
-    -> R-03 비교: 503 {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"fb9623b7a9"}
+    -> R-03 비교: 503 {"code":"PHOTO_STORE_FAILED","message":"잠시 뒤 다시 시도해 주세요","traceId":"f3a9e40277"}
 [PASS] TC-28 R-03 나란히 비교 200(발코니 입주 짝 없음 포함) | 기대: 200(서명 가능) / 503(설정 없음) | 실제: 503 PHOTO_STORE_FAILED
 [PASS] TC-28 퇴거 미확정 R-02 비교 409 MOVE_OUT_NOT_CONFIRMED | 기대: 409 | 실제: 409 MOVE_OUT_NOT_CONFIRMED
 [PASS] TC-43 남의 기록 비교 403 | 기대: 403 | 실제: 403 FORBIDDEN_NOT_OWNER
