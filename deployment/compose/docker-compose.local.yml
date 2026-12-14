@@ -1,0 +1,12 @@
+# 내 컴퓨터(Windows Docker Desktop) 확인용 덮어쓰기. VM에서는 쓰지 않음.
+# 사용: docker compose -p recordlocal -f docker-compose.yml -f docker-compose.local.yml up -d
+# - 게이트웨이를 127.0.0.1:8080 에만 묶음(개발용 컨테이너의 5432·8333 과 부딪치지 않음, 443 은 8443)
+# - 인증서가 없으므로 사진 저장소 주소를 내부 http 주소로 바꿈
+services:
+  gateway:
+    ports: !override
+      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8443:443"
+  server:
+    environment:
+      AWS_ENDPOINT_URL_S3: http://seaweedfs:8333

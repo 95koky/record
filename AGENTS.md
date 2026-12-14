@@ -351,3 +351,13 @@ status
 - RAG 원본 문서: 해당 없음 (MVP에 AI 기능 없음, AI 서비스 SKIP)
 - 기술스택: 백엔드 Python 3.15.2 / FastAPI / SQLAlchemy 2.1 / uv, Node 22.23.5, 프론트 React 19.3.1 + Vite 8.4 + TypeScript 7 (상세: dev-plan.md 10-5)
 - 메모: Gemini API Key는 묻지 않음(이미지는 프로젝트 지침의 tools/codex_image.py로 생성)
+
+### deploy-compose
+- 진행 모드: 자동 진행
+- BACKEND_STACK: PYTHON
+- CLOUD: AWS (부트캠프 지급 VM 1대)
+- VM_HOST: bangjeung (15.165.159.58, ubuntu, Ubuntu 26.04, 8 vCPU / 31GB / 28GB). Docker 29.10.2·compose v5.8.1 설치
+- ACCESS_MODE: HTTPS, WEB_PORT: 80·443, SSL_DOMAIN: 15-165-159-58.nip.io (사진 저장소 s3.15-165-159-58.nip.io)
+- PUBLIC_URL: https://15-165-159-58.nip.io
+- 사진 저장소: SeaweedFS(S3 호환, VM 안). AWS S3 미사용(VM만 지원)
+- 마지막 완료 Phase/Step: Phase 2 / Step 3 (로컬 확인 완료: Windows Docker Desktop에서 빌드·기동·게이트웨이 응답 확인, VM 미적용, 2026-12-14)

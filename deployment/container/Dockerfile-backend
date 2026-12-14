@@ -1,0 +1,41 @@
+# 방증 서버 이미지(기록 서비스 + 전달확인 서비스를 한 프로세스로 묶은 run_server.py).
+# 같은 이미지로 서버 실행(CMD)과 DB 마이그레이션(compose의 migrate 서비스가 명령만 바꿔 실행)을 모두 함.
+# server/ 와 run_server.py 는 record-service/.venv 를 함께 쓰므로 가상환경을 그 자리(/app/record-service/.venv)에 만듦.
+# delivery-service 의 의존 패키지는 record-service 의 부분집합임(pyproject.toml 대조 확인).
+
+# Build stage - 시험 도구(dev 추가 패키지) 없이 잠금 파일 그대로 설치
+FROM python:3.15-slim AS builder
+ARG PROJECT_FOLDER=record-service
+ENV UV_PYTHON_DOWNLOADS=never \
+    UV_LINK_MODE=copy \
+    UV_COMPILE_BYTECODE=1
+RUN pip install --no-cache-dir uv
+WORKDIR /app/${PROJECT_FOLDER}
+COPY ${PROJECT_FOLDER}/pyproject.toml ${PROJECT_FOLDER}/uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
+
+# Run stage
+FROM python:3.15-slim
+ARG PROJECT_FOLDER=record-service
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH=/app/${PROJECT_FOLDER}/.venv/bin:$PATH \
+    SERVER_PORT=8000
+
+RUN adduser --system --group k8s
+WORKDIR /app
+COPY --from=builder /app/${PROJECT_FOLDER}/.venv /app/${PROJECT_FOLDER}/.venv
+COPY record-service/ record-service/
+COPY delivery-service/ delivery-service/
+COPY server/ server/
+COPY run_server.py ./
+COPY deployment/container/healthcheck.py ./healthcheck.py
+
+USER k8s
+
+# HEALTHCHECK: 서버 프로세스가 응답하는지만 봄(200 또는 503이면 정상). 503은 DB·사진 저장소가 아직 닿지 않는 상태로,
+# 이 경우에도 게이트웨이가 먼저 떠야 HTTPS 인증서를 받을 수 있으므로 "살아 있음"으로 취급함. 실제 연결 상태는 /api/health 본문으로 확인.
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=5 \
+  CMD ["python", "/app/healthcheck.py"]
+
+CMD ["python", "run_server.py"]

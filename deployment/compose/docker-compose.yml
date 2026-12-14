@@ -1,0 +1,135 @@
+# 방증 배포 묶음(VM 1대, docker compose). 외부 공개 포트는 gateway(80, 443)뿐임.
+# 비밀값은 git 미추적 파일(.env, env/)로만 주입함. 만드는 법: scripts/generate-env.sh
+name: record
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: ${DB_ADMIN_USER:-record}
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?DB_ADMIN_PASSWORD를 .env에 설정}
+      POSTGRES_DB: ${DB_NAME:-bangjeung}
+      REC_APP_PASSWORD: ${REC_APP_PASSWORD:?REC_APP_PASSWORD를 .env에 설정}
+      DLV_APP_PASSWORD: ${DLV_APP_PASSWORD:?DLV_APP_PASSWORD를 .env에 설정}
+    volumes:
+      # PostgreSQL 18 이미지는 버전별 하위 폴더를 쓰므로 /var/lib/postgresql 에 마운트
+      - postgres-data:/var/lib/postgresql
+      - ../../db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+    restart: unless-stopped
+
+  # 사진 저장소(S3 호환). 접속 키는 env/s3.json(git 미추적)에서 읽음
+  seaweedfs:
+    image: chrislusf/seaweedfs
+    command: ["server", "-dir=/data", "-s3", "-s3.port=8333", "-s3.config=/etc/seaweedfs/s3.json"]
+    volumes:
+      - seaweedfs-data:/data
+      - ./env/s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9333/cluster/status >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    mem_limit: 512m
+    restart: unless-stopped
+
+  # 1회성: 마이그레이션(기록 → 전달확인 순서) + 사진 버킷 만들기·CORS 설정. 끝나면 Exited (0)
+  migrate:
+    build:
+      context: ../..
+      dockerfile: deployment/container/Dockerfile-backend
+      args:
+        PROJECT_FOLDER: record-service
+    image: record/server:local
+    env_file: [env/migrate.env]
+    environment:
+      # 같은 네트워크 안의 직접 주소(바깥 https 주소가 아님)
+      AWS_ENDPOINT_URL_S3: http://seaweedfs:8333
+    command:
+      - sh
+      - -ec
+      - |
+        cd /app/record-service && python -m alembic upgrade head
+        cd /app/delivery-service && python -m alembic upgrade head
+        cd /app && python deploy_prepare_bucket.py
+    volumes:
+      - ./scripts/prepare_bucket.py:/app/deploy_prepare_bucket.py:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+    mem_limit: 256m
+    restart: "no"
+
+  server:
+    image: record/server:local
+    env_file: [env/server.env]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    mem_limit: 512m
+    restart: unless-stopped
+
+  landlord-web:
+    build:
+      context: ../..
+      dockerfile: deployment/container/Dockerfile-frontend
+      args:
+        PROJECT_FOLDER: frontend
+        BUILD_FOLDER: deployment/container
+    image: record/landlord-web:local
+    mem_limit: 64m
+    restart: unless-stopped
+
+  gateway:
+    image: nginx:stable-alpine
+    ports:
+      - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-80}:80"
+      - "${WEB_BIND:-0.0.0.0}:${HTTPS_PORT:-443}:443"
+    volumes:
+      # 디렉토리 단위 마운트: git pull로 파일이 교체돼도 컨테이너에 반영됨
+      - ./nginx:/etc/nginx/conf.d:ro
+      - ./snippets:/etc/nginx/snippets:ro
+      - ./runtime:/usr/share/nginx/runtime:ro
+      - ./certbot/www:/var/www/certbot:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+    networks:
+      default:
+        # 서버가 사진 저장소 바깥 주소(https://s3...)를 불러도 VM 밖으로 나가지 않고 게이트웨이로 오게 함
+        aliases:
+          - 15-165-159-58.nip.io
+          - s3.15-165-159-58.nip.io
+    depends_on:
+      landlord-web:
+        condition: service_healthy
+        restart: true
+      server:
+        condition: service_healthy
+        restart: true
+      seaweedfs:
+        condition: service_healthy
+        restart: true
+    mem_limit: 64m
+    restart: unless-stopped
+
+  certbot:
+    image: certbot/certbot
+    profiles: ["certbot"]
+    volumes:
+      - ./certbot/www:/var/www/certbot
+      - ./certbot/conf:/etc/letsencrypt
+
+volumes:
+  postgres-data:
+  seaweedfs-data:
