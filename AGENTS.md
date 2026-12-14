@@ -372,4 +372,4 @@ status
 - WORKFLOW_FILE: .github/workflows/compose-cicd.yaml
 - 메모: 저장소 95koky/record 기본 브랜치 master(공개). 배포 담당 계정 권한은 WRITE라 Secrets·Variables 등록은 소유자(팀원)가 해야 함
 - 실행 시도: 2/10 (Phase 3, 마지막 실행 ID 49235694009). 1회차 스모크 404(PUBLIC_URL 끝 슬래시) → 슬래시 제거로 2회차 성공
-- 마지막 완료 Phase/Step: Phase 4 / Step 1 (결과서 작성·커밋. 소유자 키·Secrets·Variables 등록 완료, 첫 실행 성공. Done 표기는 클로니)
+- 마지막 완료 Phase/Step: Done (2026-12-14. 첫 실행 2/10 성공, 결과서 완료)
