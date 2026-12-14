@@ -1,0 +1,208 @@
+name: compose-cicd
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'record-service/**'
+      - 'delivery-service/**'
+      - 'server/**'
+      - 'run_server.py'
+      - 'frontend/**'
+      - 'db/init/**'
+      - 'test-data/**'
+      - 'deployment/**'
+      - '.dockerignore'
+      - '.github/workflows/compose-cicd.yaml'
+      - '!**/*.md'
+  workflow_dispatch:
+    inputs:
+      skip_checks:
+        description: '빌드 검증·테스트 생략 (긴급 재배포)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compose-deploy
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_checks) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # 시험 전용 계정·비밀번호만 사용 (운영 환경파일 값 아님). DB 시험은 이 PostgreSQL에서 실행
+    env:
+      CI_DB_ADMIN_PASSWORD: ci-test-admin-pw
+      CI_REC_APP_PASSWORD: ci-test-rec-pw
+      CI_DLV_APP_PASSWORD: ci-test-dlv-pw
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: record
+          POSTGRES_PASSWORD: ci-test-admin-pw
+          POSTGRES_DB: bangjeung
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U record -d bangjeung" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Python 설정
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.15'
+
+      - name: uv 설치
+        run: python -m pip install -q uv
+
+      - name: 백엔드 의존성 설치 (uv.lock 고정)
+        run: |
+          for service in record-service delivery-service; do
+            echo "== $service"
+            (cd "$service" && uv sync --frozen --all-extras)
+          done
+
+      - name: 백엔드 빌드 검증 (문법)
+        run: |
+          for service in record-service delivery-service; do
+            record-service/.venv/bin/python -m compileall -q "$service/app"
+          done
+          record-service/.venv/bin/python -m compileall -q server run_server.py
+
+      - name: 시험용 DB 준비 (스키마·계정·마이그레이션)
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGPASSWORD: ${{ env.CI_DB_ADMIN_PASSWORD }}
+          POSTGRES_USER: record
+          POSTGRES_DB: bangjeung
+          REC_APP_PASSWORD: ${{ env.CI_REC_APP_PASSWORD }}
+          DLV_APP_PASSWORD: ${{ env.CI_DLV_APP_PASSWORD }}
+          DB_ADMIN_DSN: postgresql://record:ci-test-admin-pw@localhost:5432/bangjeung
+        run: |
+          bash db/init/01-role-passwords.sh
+          psql -v ON_ERROR_STOP=1 -U record -d bangjeung -f db/init/10-rec-schema-role.sql
+          psql -v ON_ERROR_STOP=1 -U record -d bangjeung -f db/init/20-dlv-schema-role.sql
+          (cd record-service && .venv/bin/python -m alembic upgrade head)
+          (cd delivery-service && .venv/bin/python -m alembic upgrade head)
+
+      - name: 백엔드 테스트 (pytest)
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGPASSWORD: ${{ env.CI_DB_ADMIN_PASSWORD }}
+          DB_ADMIN_DSN: postgresql://record:ci-test-admin-pw@localhost:5432/bangjeung
+          REC_DB_DSN: postgresql://rec_app:ci-test-rec-pw@localhost:5432/bangjeung
+          DLV_DB_DSN: postgresql://dlv_app:ci-test-dlv-pw@localhost:5432/bangjeung
+          TOKEN_SIGNING_KEY: ci-test-signing-key-0123456789abcdef0123456789abcdef
+          TOKEN_TTL_SECONDS: '600'
+          IDEMPOTENCY_RETENTION_HOURS: '24'
+          LATE_UPLOAD_THRESHOLD_MINUTES: '10'
+          READ_URL_TTL_SECONDS: '600'
+          LINK_BASE_URL: https://localhost
+          KAKAO_CLIENT_ID: ci-test-client
+          KAKAO_CLIENT_SECRET: ci-test-kakao-secret
+          KAKAO_WEB_REDIRECT_URI: https://localhost/auth/web-callback
+          KAKAO_APP_REDIRECT_URI: bangjeung://auth
+          KAKAO_TIMEOUT_SECONDS: '5.0'
+          PHOTO_BUCKET: ci-test-bucket
+          AWS_REGION: ap-northeast-2
+          AWS_ACCESS_KEY_ID: ci-test-access-key
+          AWS_SECRET_ACCESS_KEY: ci-test-secret-key
+        run: |
+          (cd record-service && .venv/bin/python -m pytest -q)
+          (cd delivery-service && .venv/bin/python -m pytest -q)
+          # server/tests는 시험 데이터(test-data/seed)가 들어 있는 DB가 필요 (시험용 DB에만 적재)
+          for seed in test-data/seed/*.sql; do
+            psql -v ON_ERROR_STOP=1 -q -1 -U record -d bangjeung -f "$seed"
+          done
+          # server/tests는 record-service 가상환경으로 저장소 루트에서 실행
+          record-service/.venv/bin/python -m pytest server/tests -q
+
+      - name: Node.js 설정
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 프론트엔드 시험 + 임대인 웹 빌드 검증
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+          npm run build:landlord
+          npm run check:landlord-bundle
+
+  deploy:
+    needs: verify
+    if: ${{ always() && (needs.verify.result == 'success' || needs.verify.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: SSH 설정
+        env:
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+          VM_KNOWN_HOSTS: ${{ secrets.VM_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$VM_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: VM 소스 반영 + compose 재배포
+        env:
+          GIT_TOKEN: ${{ github.token }}
+          VM_TARGET: ${{ vars.VM_USER }}@${{ vars.VM_HOST }}
+          APP_DIR: ${{ vars.VM_APP_DIR }}
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          # 첫 줄 = 토큰(표준입력으로만 전달), 나머지 = VM에서 실행할 스크립트
+          {
+            printf '%s\n' "$GIT_TOKEN"
+            cat <<'REMOTE'
+          set -euo pipefail
+          APP_DIR="$1"; BRANCH="$2"; SHA="$3"
+          cd "$HOME/$APP_DIR"
+          case "$(git remote get-url origin)" in
+            https://github.com/*) ;;
+            *) echo "origin이 https://github.com 주소가 아님"; exit 1 ;;
+          esac
+          AUTH=$(printf 'x-access-token:%s' "$GIT_TOKEN" | base64 | tr -d '\n')
+          unset GIT_TOKEN
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader \
+            GIT_CONFIG_VALUE_0="Authorization: Basic $AUTH" git fetch --quiet origin "$BRANCH"
+          unset AUTH
+          git merge --ff-only "$SHA"
+          test "$(git rev-parse HEAD)" = "$SHA" || { echo "VM HEAD가 배포 커밋과 다름"; exit 1; }
+          bash deployment/compose/scripts/deploy.sh
+          REMOTE
+          } | ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o ServerAliveInterval=30 \
+                "$VM_TARGET" "read -r GIT_TOKEN && export GIT_TOKEN && bash -s -- '$APP_DIR' '$BRANCH' '$SHA'"
+
+      - name: 스모크 테스트
+        env:
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+        run: |
+          code() { curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$PUBLIC_URL$1" || true; }
+          for _ in 1 2 3 4 5 6; do [ "$(code /)" = 200 ] && break; sleep 10; done
+          fail=0
+          for path in / /l/x; do
+            c=$(code "$path"); echo "$path -> $c"; [ "$c" = 200 ] || fail=1
+          done
+          # 서버 상태: 200 + "status":"UP"
+          body=$(mktemp)
+          c=$(curl -s -o "$body" -w '%{http_code}' --max-time 15 "$PUBLIC_URL/api/health" || true)
+          echo "/api/health -> $c"
+          { [ "$c" = 200 ] && grep -q '"status":"UP"' "$body"; } || { echo "/api/health 응답이 UP이 아님"; fail=1; }
+          exit $fail
