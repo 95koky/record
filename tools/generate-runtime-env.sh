@@ -42,6 +42,8 @@ API_GROUP=$(get_env "API_GROUP" "/api")
 API_ORIGIN=$(get_env "API_ORIGIN" "")
 KAKAO_CLIENT_ID=$(get_env "KAKAO_CLIENT_ID" "")
 KAKAO_APP_REDIRECT_URI=$(get_env "KAKAO_APP_REDIRECT_URI" "")
+# 문의 창구(공개 이메일 주소나 채널 주소). 비밀값이 아니며 비우면 앱이 "준비하고 있어요"를 보여 줌
+INQUIRY_CONTACT=$(get_env "INQUIRY_CONTACT" "")
 
 case "$API_MODE" in
   mock|server) ;;
@@ -61,7 +63,8 @@ window.__runtime_config__ = {
   RECORD_HOST: "$(js_escape "$API_ORIGIN")",
   DELIVERY_HOST: "$(js_escape "$API_ORIGIN")",
   KAKAO_CLIENT_ID: "$(js_escape "$KAKAO_CLIENT_ID")",
-  KAKAO_APP_REDIRECT_URI: "$(js_escape "$KAKAO_APP_REDIRECT_URI")"
+  KAKAO_APP_REDIRECT_URI: "$(js_escape "$KAKAO_APP_REDIRECT_URI")",
+  INQUIRY_CONTACT: "$(js_escape "$INQUIRY_CONTACT")"
 };
 JS
 

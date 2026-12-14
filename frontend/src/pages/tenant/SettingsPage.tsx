@@ -7,7 +7,7 @@ import { toApiFailure } from '@/services/api/errors'
 import { syncAlertsAfterDateChange, useAlertSetting, useChangeMoveOutDate, useCurrentRecord, useToggleAlert } from '@/hooks/useTenantLate'
 import { failureText } from '@/lib/errorText'
 import { formatDateValue } from '@/lib/dates'
-import { INQUIRY_NOTICE } from '@/lib/inquiry'
+import { inquiryMessage } from '@/lib/inquiry'
 import { useAuthStore, useUiStore } from '@/store'
 
 interface RowProps {
@@ -161,7 +161,7 @@ export default function SettingsPage() {
         <h2 className="bj-small bj-mt16" style={{ fontWeight: 700 }}>도움</h2>
         <ul className="bj-setlist bj-mt8">
           <Row icon="lock" title="개인정보 처리방침" onClick={() => setOpen('privacy')} />
-          <Row icon="msg" title="문의하기" sub="링크·기록에 문제가 있을 때" onClick={() => showToast(INQUIRY_NOTICE)} />
+          <Row icon="msg" title="문의하기" sub="링크·기록에 문제가 있을 때" onClick={() => showToast(inquiryMessage())} />
           <Row icon="left" title="로그아웃" onClick={() => setOpen('logout')} />
         </ul>
         <div className="bj-pad bj-mt8">

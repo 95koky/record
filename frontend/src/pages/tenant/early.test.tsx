@@ -407,6 +407,22 @@ describe('보관 기간 안내(퇴거 예정일부터 2년)', () => {
     renderAt(<WelcomePage />, { path: '/welcome' })
     expect(screen.getByText(/퇴거 예정일부터 2년간 보관하는 것을 확인했어요/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: /개인정보/ }))
-    expect(screen.getByText('입력하신 퇴거 예정일부터 2년간 보관해요.')).toBeInTheDocument()
+    expect(screen.getByText(/입력하신 퇴거 예정일부터 2년간 보관해요\. 퇴거 예정일을 적지 않으면 적을 때까지 보관해요\./)).toBeInTheDocument()
+  })
+})
+
+describe('문의 창구와 탈퇴 안내', () => {
+  it('문의 창구가 없으면 준비 중 안내, 있으면 그 주소를 알린다', async () => {
+    const { inquiryMessage, INQUIRY_NOTICE } = await import('@/lib/inquiry')
+    window.__runtime_config__ = { ...window.__runtime_config__, INQUIRY_CONTACT: '' }
+    expect(inquiryMessage()).toBe(INQUIRY_NOTICE)
+    window.__runtime_config__ = { ...window.__runtime_config__, INQUIRY_CONTACT: 'help@example.test' }
+    expect(inquiryMessage()).toBe('문의는 help@example.test 로 보내 주세요')
+  })
+
+  it('처리방침 요약에 탈퇴·삭제 안내가 있다', () => {
+    renderAt(<WelcomePage />, { path: '/welcome' })
+    fireEvent.click(screen.getByRole('button', { name: /개인정보/ }))
+    expect(screen.getByText(/탈퇴를 원하시면 문의하기로 알려 주세요\. 확인한 뒤 내 사진과 기록을 지워 드려요\./)).toBeInTheDocument()
   })
 })

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router'
 import { Chip, Icon, PrivacySheet } from '@/components/common'
-import { INQUIRY_NOTICE } from '@/lib/inquiry'
+import { inquiryMessage } from '@/lib/inquiry'
 import { useUiStore } from '@/store'
 import '@/pages/landlord/landlord.css'
 
@@ -30,7 +30,7 @@ export default function LandlordLayout() {
           <button type="button" onClick={() => setPrivacyOpen(true)}>
             개인정보 처리방침
           </button>
-          <button type="button" onClick={() => showToast(INQUIRY_NOTICE)}>
+          <button type="button" onClick={() => showToast(inquiryMessage())}>
             문의하기
           </button>
         </div>

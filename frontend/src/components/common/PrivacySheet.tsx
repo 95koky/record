@@ -1,6 +1,6 @@
 import Button from './Button'
 import Sheet from './Sheet'
-import { RETENTION_NOTICE } from '@/lib/retention'
+import { RETENTION_NO_DATE_NOTICE, RETENTION_NOTICE, WITHDRAWAL_NOTICE } from '@/lib/retention'
 
 /** O-10: 개인정보 처리방침 요약(정적). 보관 기간은 퇴거 예정일부터 2년(lib/retention) */
 export default function PrivacySheet({ onClose }: { onClose: () => void }) {
@@ -22,7 +22,13 @@ export default function PrivacySheet({ onClose }: { onClose: () => void }) {
         <li className="bj-line bj-line-text">
           <div>
             <b>보관 기간</b>
-            <div className="bj-line-sm">{RETENTION_NOTICE}</div>
+            <div className="bj-line-sm">{RETENTION_NOTICE}. {RETENTION_NO_DATE_NOTICE}.</div>
+          </div>
+        </li>
+        <li className="bj-line bj-line-text">
+          <div>
+            <b>탈퇴·삭제</b>
+            <div className="bj-line-sm">{WITHDRAWAL_NOTICE}.</div>
           </div>
         </li>
       </ul>

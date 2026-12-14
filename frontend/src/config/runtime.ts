@@ -7,6 +7,8 @@ export interface RuntimeConfig {
   DELIVERY_HOST: string
   KAKAO_CLIENT_ID: string
   KAKAO_APP_REDIRECT_URI: string
+  /** 문의 창구(공개 이메일 주소나 채널 주소). 비우면 "준비하고 있어요" 안내를 보여 준다 */
+  INQUIRY_CONTACT: string
 }
 
 declare global {
@@ -24,6 +26,7 @@ const FALLBACK: RuntimeConfig = {
   DELIVERY_HOST: '',
   KAKAO_CLIENT_ID: '',
   KAKAO_APP_REDIRECT_URI: '',
+  INQUIRY_CONTACT: '',
 }
 
 export function getRuntimeConfig(): RuntimeConfig {

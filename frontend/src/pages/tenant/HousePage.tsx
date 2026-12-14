@@ -4,6 +4,7 @@ import { AppBar, Button, Note } from '@/components/common'
 import { failureMessage } from '@/features/capture/messages'
 import { earliestMoveInKst, formatYmd, todayKst } from '@/features/capture/format'
 import { useCreateRecord } from '@/hooks/tenant/useTenantApi'
+import { RETENTION_NO_DATE_NOTICE } from '@/lib/retention'
 import { toApiFailure } from '@/services/api/errors'
 import './capture.css'
 
@@ -118,12 +119,14 @@ export default function HousePage() {
               <span id="house-moveout-hint" className={moveOutOk ? 'tc-hint' : 'bj-error-text'}>
                 {moveOutOk ? '한 달 전, 2주 전, 당일에 휴대폰 알림을 맞춰 둬요' : '퇴거 예정일은 입주일 뒤여야 해요'}
               </span>
+              <span className="tc-hint">입력하신 날짜부터 2년간 보관해요</span>
             </div>
           ) : (
             <button type="button" className="tc-addbtn" onClick={() => setShowMoveOut(true)}>
               퇴거 예정일도 넣기 (선택)
             </button>
           )}
+          {!showMoveOut ? <span className="tc-hint">{RETENTION_NO_DATE_NOTICE}</span> : null}
           {message ? <Note tone="danger" icon="alert" live>{message}</Note> : null}
         </div>
       </form>
