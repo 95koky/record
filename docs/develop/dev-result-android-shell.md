@@ -24,8 +24,12 @@ dev-plan 10장의 "Node 22"와 어긋나므로 CI는 Node 24로 잡아야 함(4�
 
 - **딥링크(카카오 로그인 복귀)**: `bangjeung://kakao-callback` 인텐트 필터(VIEW·DEFAULT·BROWSABLE)를 `MainActivity`에 추가.
   `useKakaoLogin.ts`의 `appUrlOpen` 처리와 `parseKakaoCallback`은 주소 모양에 무관하게 `code`·`state` 쿼리만 읽으므로 코드 변경 없음
-- **카메라 권한 미선언**: 앱 카메라는 `Camera.getPhoto(source: Camera, saveToGallery: false)`(`nativeCamera.ts`)이고 플러그인 문서상 이 경우 권한이 필요 없음
-  (`CAMERA`를 선언하면 플러그인이 런타임 요청을 하게 되는데, 이 경로엔 불필요). 웹 카메라(`getUserMedia`)는 컴퓨터 브라우저 전용이라 앱에서 쓰이지 않음. 실기기에서 거부 동작이 나오면 재검토
+- **카메라 권한 선언(2026-12-14 변경)**: 처음에는 `Camera.getPhoto`(`nativeCamera.ts`)라 권한을 선언하지 않았음.  
+  실기기 시험에서 폰 기본 카메라 앱이 열리고 렌즈를 고를 수 없어(안드로이드에서 `direction` 무시) 전면으로 켜지는 문제가 나옴.  
+  앱 안 카메라 화면(`webCamera.ts`, `getUserMedia`, 후면 우선)으로 바꾸고 `CAMERA` 권한과  
+  `uses-feature android.hardware.camera required=false`를 선언함. 웹뷰의 카메라 요청은 Capacitor 9.1.1  
+  `BridgeWebChromeClient.onPermissionRequest`가 안드로이드 실행 중 권한 요청으로 넘김(추가 처리 없음).  
+  되돌리기: `cameraSession.ts`의 `USE_NATIVE_CAMERA_APP`을 `true`로
 - **알림 권한**: `@capacitor/local-notifications` 플러그인 매니페스트가 `POST_NOTIFICATIONS`·`SCHEDULE_EXACT_ALARM`·`RECEIVE_BOOT_COMPLETED`·`WAKE_LOCK`을 이미 병합해 줌(앱 매니페스트에 중복 선언하지 않음).
   `SCHEDULE_EXACT_ALARM`은 정확한 시각 알림용이며 앱 장터에 올릴 때 사용 사유 신고 대상이 될 수 있음(MVP는 장터 출시 안 함)
 - **`allowBackup=false`**: 로그인 정보가 기기 백업에 실려 다른 기기로 옮겨지지 않게 함. 사진·기록은 서버에 있어 앱 데이터 복원이 필요 없음
@@ -63,7 +67,10 @@ CI에서 `android/app/src/main/assets/public`(웹 번들 복사본)은 저장소
 - **APK 빌드 미실행**: JDK가 없어 `./gradlew`를 실행하지 않음. Gradle 설정이 실제로 빌드되는지, 템플릿 삭제 후 `testImplementation` 의존성이 무해한지 확인하지 못함
 - **딥링크 동작 미검증**: 인텐트 필터가 정의됐을 뿐, 실기기에서 중간 페이지 → 앱 복귀, `appUrlOpen` 1회 처리는 확인하지 못함. 중간 https 페이지는 2026-12-14 임대인 웹의 `/app/kakao-callback` 화면으로 만듦(`AppReturnPage.tsx`).  
   배포 주소 `https://15-165-159-58.nip.io/app/kakao-callback`을 카카오 콘솔과 `KAKAO_APP_REDIRECT_URI`에 씀
-- **카메라·알림 실기기 미검증**: 권한 판단은 플러그인 문서와 매니페스트 판독에 근거함. 위치값 제거·알림 예약 등 dev-plan의 실기기 항목은 CI APK 이후
+- **카메라 실기기 확인(2026-12-14 14:01, 배포 담당 안드로이드 휴대폰, 사용자 보고)**: 권한 창 → 허락 → 앱 안 후면 미리보기,  
+  입주·추가·퇴거 촬영 3곳 올리기와 진행판·모아 보기 표시, 화질(밝은 방·어두운 욕실·흠집 근접), 권한 거절 안내 모두 "잘 됨".  
+  화면 캡처·사진 크기 같은 세부 증거는 받지 못함. Mac에서 서명 전 디버그 APK(`assembleDebug`)를 만들어 씀(4장 절차, 서명 키는 아직 없음)  
+- **알림 실기기 미검증**: 알림 예약 등은 아직 확인하지 못함
 - **앱 아이콘·스플래시**: Capacitor 기본 이미지 그대로(디자인 자산 없음)
 - **`versionCode` 자동 증가 훅**·서명 설정 없음(4장)
 - 앱 장터 출시 아님. 설치 파일을 직접 전달하는 시험용 APK가 목표

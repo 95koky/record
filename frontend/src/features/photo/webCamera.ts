@@ -1,6 +1,9 @@
 import { CaptureUnavailableError, PHOTO_LIMITS, type CapturePort, type RawCapture } from './types'
 
-/** 컴퓨터 브라우저에서 개발·확인할 때 쓰는 카메라. 파일 고르기가 아니라 카메라 화면에서 직접 찍는다 */
+/**
+ * 앱 안 카메라 화면(안드로이드 앱 웹뷰와 컴퓨터 브라우저). 파일 고르기가 아니라 카메라 화면에서 직접 찍는다.
+ * 앱에서는 웹뷰의 카메라 요청을 Capacitor(BridgeWebChromeClient.onPermissionRequest)가 안드로이드 권한 요청으로 넘긴다
+ */
 export interface WebCamera {
   port: CapturePort
   /** 미리보기 화면(video)에 카메라 화면을 이어 준다 */
@@ -14,7 +17,19 @@ function koreanNowIso(date: Date): string {
   return `${shifted.toISOString().slice(0, 19)}+09:00`
 }
 
-export function createWebCamera(): WebCamera {
+export interface WebCameraOptions {
+  /** 카메라 사용을 거절당했을 때 기본 안내 뒤에 붙일 다시 허락하는 방법 */
+  deniedHint?: string
+}
+
+const DENIED_TEXT = '카메라를 열지 못했어요. 카메라 사용을 허락했는지 확인해 주세요'
+
+function isPermissionDenied(error: unknown): boolean {
+  const name = (error as { name?: string } | null)?.name
+  return name === 'NotAllowedError' || name === 'SecurityError'
+}
+
+export function createWebCamera(options: WebCameraOptions = {}): WebCamera {
   let stream: MediaStream | null = null
   let video: HTMLVideoElement | null = null
 
@@ -36,8 +51,9 @@ export function createWebCamera(): WebCamera {
           video: { facingMode: { ideal: 'environment' }, width: { ideal: PHOTO_LIMITS.maxEdge } },
           audio: false,
         })
-      } catch {
-        throw new CaptureUnavailableError('카메라를 열지 못했어요. 카메라 사용을 허락했는지 확인해 주세요')
+      } catch (error) {
+        const hint = isPermissionDenied(error) && options.deniedHint ? ` ${options.deniedHint}` : ''
+        throw new CaptureUnavailableError(`${DENIED_TEXT}${hint}`)
       }
       video = target
       target.srcObject = stream
