@@ -180,3 +180,23 @@ def test_comparison_requires_move_out_and_pairs_by_space_and_shot(world: World):
     other = login(world.client, "u2")["accessToken"]
     assert world.client.get(f"/api/records/{record_id}/comparison", headers=auth(other)).status_code == 403
     assert world.client.get(f"/api/records/{uuid.uuid4()}/comparison", headers=auth(token)).status_code == 404
+
+
+def test_kitchen_not_applicable_at_move_in_and_move_out(world: World):
+    """입주·퇴거 모두 "주방 없음"이면 사진 3곳만으로 두 번 다 확정되고, 비교에 주방 짝이 생기지 않음."""
+    token = login(world.client)["accessToken"]
+    record_id = create_record(world.client, token)
+    for phase in ("MOVE_IN", "MOVE_OUT"):
+        for space in ("ENTRANCE", "ROOM", "BATHROOM"):
+            assert upload(world.client, token, record_id, space, phase).status_code == 201
+        r = world.client.put(
+            f"/api/records/{record_id}/spaces/KITCHEN/status",
+            headers=auth(token),
+            json={"phase": phase, "status": "NOT_APPLICABLE"},
+        )
+        assert r.status_code == 200, r.text
+        board = world.client.get(f"/api/records/{record_id}/progress?phase={phase}", headers=auth(token)).json()
+        assert board["canConfirm"] is True and board["missingRequired"] == []
+        assert confirm(world.client, token, record_id, phase).status_code == 200
+    body = world.client.get(f"/api/records/{record_id}/comparison", headers=auth(token)).json()
+    assert {p["spaceCode"] for p in body["pairs"]} == {"ENTRANCE", "ROOM", "BATHROOM"}

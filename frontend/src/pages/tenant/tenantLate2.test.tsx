@@ -8,12 +8,14 @@ import SettingsPage from './SettingsPage'
 import ArchivePage from './ArchivePage'
 import { recordLateService } from '@/services/api/recordLateService'
 import { deliveryService } from '@/services/api/deliveryService'
+import { captureService } from '@/services/api/captureService'
 import { useAuthStore } from '@/store'
 
 vi.mock('@/services/api/recordLateService', () => ({
   recordLateService: { getMyRecords: vi.fn(), getProgressBoard: vi.fn(), confirmRecord: vi.fn(), getMoveInOutComparison: vi.fn(), changeMoveOutDate: vi.fn(), issueOriginalReadUrl: vi.fn() },
 }))
 vi.mock('@/services/api/deliveryService', () => ({ deliveryService: { getLandlordStatus: vi.fn() } }))
+vi.mock('@/services/api/captureService', () => ({ captureService: { setSpaceStatus: vi.fn() } }))
 vi.mock('@/lib/notifications', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/notifications')>()),
   canScheduleAlerts: () => false,
@@ -107,6 +109,73 @@ describe('T-16 퇴거 진행판', () => {
     await userEvent.click(screen.getByRole('button', { name: '확정하기' }))
     await waitFor(() => expect(recordLateService.confirmRecord).toHaveBeenCalledTimes(1))
     expect(vi.mocked(recordLateService.confirmRecord).mock.calls[0]?.[1]).toBe('MOVE_OUT')
+  })
+})
+
+const kitchenRecord = (withMoveInPhoto: boolean, status = withMoveInPhoto ? 'NO_DEFECT' : 'NOT_APPLICABLE') => ({
+  ...fixtureRecord,
+  spaces: [
+    ...fixtureRecord.spaces,
+    { spaceCode: 'KITCHEN', required: true, status, filled: true, photoCount: withMoveInPhoto ? 1 : 0, photos: withMoveInPhoto ? [photo('k1')] : [] },
+  ],
+})
+const kitchenBoard = (kitchenFilled: boolean, canConfirm = kitchenFilled) => ({
+  ...doneBoard(canConfirm),
+  requiredFilledCount: kitchenFilled ? 3 : 2,
+  missingRequired: kitchenFilled ? [] : ['KITCHEN'],
+  spaces: [
+    ...doneBoard(canConfirm).spaces,
+    kitchenFilled
+      ? { spaceCode: 'KITCHEN', required: true, status: 'NOT_APPLICABLE', filled: true, photoCount: 0, photos: [] }
+      : { spaceCode: 'KITCHEN', required: true, status: null, filled: false, photoCount: 0, photos: [] },
+  ],
+})
+
+describe('퇴거 주방 없음', () => {
+  it('입주 때 주방 없음이면 퇴거 진행판에 주방 없음 버튼이 나오고 퇴거 상태로 남긴다', async () => {
+    vi.mocked(recordLateService.getMyRecords).mockResolvedValue({ records: [kitchenRecord(false)] } as never)
+    vi.mocked(recordLateService.getProgressBoard).mockResolvedValue(kitchenBoard(false) as never)
+    vi.mocked(captureService.setSpaceStatus).mockResolvedValue({} as never)
+    renderAt(<MoveOutPage />)
+    expect(await screen.findByText('입주 때 주방 없음')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '주방 찍기' })).toBeEnabled()
+    await userEvent.click(screen.getByRole('button', { name: '주방 없음' }))
+    await waitFor(() => expect(captureService.setSpaceStatus).toHaveBeenCalledWith('r1', 'KITCHEN', { phase: 'MOVE_OUT', status: 'NOT_APPLICABLE' }))
+  })
+  it('퇴거 주방 없음으로 채우면 칩이 주방 없음이고 확정 버튼이 열린다', async () => {
+    vi.mocked(recordLateService.getMyRecords).mockResolvedValue({ records: [kitchenRecord(false)] } as never)
+    vi.mocked(recordLateService.getProgressBoard).mockResolvedValue(kitchenBoard(true) as never)
+    renderAt(<MoveOutPage />)
+    expect(await screen.findByRole('button', { name: '퇴거 기록 확정하고 비교 보기' })).toBeEnabled()
+    expect(screen.getByText('주방 없음')).toBeInTheDocument()
+  })
+  it('입주 때 주방을 찍었으면 퇴거 때 주방 없음 버튼을 보여 주지 않는다', async () => {
+    vi.mocked(recordLateService.getMyRecords).mockResolvedValue({ records: [kitchenRecord(true)] } as never)
+    vi.mocked(recordLateService.getProgressBoard).mockResolvedValue(kitchenBoard(false) as never)
+    renderAt(<MoveOutPage />)
+    expect(await screen.findByRole('button', { name: '주방 찍기' })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: '주방 없음' })).not.toBeInTheDocument()
+    expect(screen.queryByText('입주 때 주방 없음')).not.toBeInTheDocument()
+  })
+  it('입주·퇴거 모두 주방 없음이면 비교 화면에 주방 탭이 남고 없음으로 보인다', async () => {
+    vi.mocked(recordLateService.getMyRecords).mockResolvedValue({ records: [kitchenRecord(false)] } as never)
+    vi.mocked(recordLateService.getMoveInOutComparison).mockResolvedValue({
+      recordId: 'r1', additions: [],
+      pairs: [{ spaceCode: 'ENTRANCE', shotType: 'WIDE', moveIn: photo('p1'), moveOut: photo('m1', 'MOVE_OUT'), noMoveInRecord: false }],
+    } as never)
+    renderAt(<ComparePage />, { path: '/compare/KITCHEN', route: '/compare/:space' })
+    expect(await screen.findByRole('tab', { name: '주방' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByText('입주·퇴거 모두 주방 없음')).toBeInTheDocument()
+  })
+  it('입주 때 주방을 찍었으면 비교 화면에 없는 주방 탭을 만들지 않는다', async () => {
+    vi.mocked(recordLateService.getMyRecords).mockResolvedValue({ records: [kitchenRecord(true)] } as never)
+    vi.mocked(recordLateService.getMoveInOutComparison).mockResolvedValue({
+      recordId: 'r1', additions: [],
+      pairs: [{ spaceCode: 'ENTRANCE', shotType: 'WIDE', moveIn: photo('p1'), moveOut: photo('m1', 'MOVE_OUT'), noMoveInRecord: false }],
+    } as never)
+    renderAt(<ComparePage />, { path: '/compare/ENTRANCE', route: '/compare/:space' })
+    await screen.findByRole('tab', { name: '현관' })
+    expect(screen.queryByRole('tab', { name: '주방' })).not.toBeInTheDocument()
   })
 })
 

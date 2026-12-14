@@ -173,6 +173,27 @@ describe('T-17 퇴거 촬영', () => {
     await waitFor(() => expect(captureService.setSpaceStatus).toHaveBeenCalledWith('r1', 'ROOM', { phase: 'MOVE_OUT', status: 'NO_DEFECT' }))
   })
 
+  it('입주 때 주방 없음이면 퇴거 촬영에 주방 없음 버튼이 있고 퇴거 상태를 해당 없음으로 남긴다', async () => {
+    vi.mocked(recordLateService.getMyRecords).mockResolvedValue({
+      records: [record({ spaces: [{ spaceCode: 'KITCHEN', required: true, filled: true, photoCount: 0, status: 'NOT_APPLICABLE', photos: [] }] })],
+    } as never)
+    vi.mocked(captureService.setSpaceStatus).mockResolvedValue({} as never)
+    renderAt(<OutShootPage />, at('KITCHEN'))
+    await userEvent.click(await screen.findByRole('button', { name: '주방 없음' }))
+    await waitFor(() => expect(captureService.setSpaceStatus).toHaveBeenCalledWith('r1', 'KITCHEN', { phase: 'MOVE_OUT', status: 'NOT_APPLICABLE' }))
+    expect(captureService.uploadPhoto).not.toHaveBeenCalled()
+    expect(await screen.findByTestId('elsewhere')).toBeInTheDocument()
+  })
+
+  it('입주 때 주방을 찍었으면 퇴거 촬영에 주방 없음 버튼이 없다', async () => {
+    vi.mocked(recordLateService.getMyRecords).mockResolvedValue({
+      records: [record({ spaces: [{ spaceCode: 'KITCHEN', required: true, filled: true, photoCount: 1, status: 'NO_DEFECT', photos: [view('k-w', 'WIDE')] }] })],
+    } as never)
+    renderAt(<OutShootPage />, at('KITCHEN'))
+    expect(await screen.findByRole('button', { name: '찍기' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '주방 없음' })).not.toBeInTheDocument()
+  })
+
   it('잘못된 공간 주소는 진행판으로 돌려보낸다', async () => {
     renderAt(<OutShootPage />, at('GARAGE'))
     expect(await screen.findByTestId('elsewhere')).toBeInTheDocument()

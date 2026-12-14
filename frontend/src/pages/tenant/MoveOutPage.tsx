@@ -5,11 +5,13 @@ import TenantScreen from '@/layouts/TenantScreen'
 import { toApiFailure } from '@/services/api/errors'
 import { newIdempotencyKey } from '@/services/api/idempotency'
 import type { SpaceCode } from '@/features/capture/spaces'
-import { useConfirmMoveOut, useCurrentRecord, useProgressBoard } from '@/hooks/useTenantLate'
+import { useConfirmMoveOut, useCurrentRecord, useProgressBoard, useSetMoveOutSpaceStatus } from '@/hooks/useTenantLate'
 import { failureText } from '@/lib/errorText'
 import { flawPhotos } from '@/lib/defects'
 import { defectLabelName, sortSpaces, spaceName, spaceShortName } from '@/lib/labels'
 import { formatDateValue } from '@/lib/dates'
+import { kitchenAbsentAtMoveIn } from '@/lib/kitchen'
+import { useUiStore } from '@/store'
 import './capture.css'
 
 /** T-16 퇴거 기록 진행판. 입주 때와 같은 공간을 같은 자리에서 다시 찍고 확정한다(촬영은 T-17) */
@@ -18,6 +20,7 @@ export default function MoveOutPage() {
   const { record, isPending: recordPending } = useCurrentRecord()
   const board = useProgressBoard(record?.recordId, 'MOVE_OUT')
   const confirm = useConfirmMoveOut(record?.recordId)
+  const setStatus = useSetMoveOutSpaceStatus(record?.recordId)
   const [sheet, setSheet] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const key = useRef<string | null>(null)
@@ -57,6 +60,18 @@ export default function MoveOutPage() {
     .map((item) => item.space)
   const next = spaces.find((space) => !space.filled)
   const total = data.requiredTotal
+  const noKitchenIn = kitchenAbsentAtMoveIn(record)
+  const kitchenNone = (space: (typeof spaces)[number]) => space.spaceCode === 'KITCHEN' && space.filled && space.status === 'NOT_APPLICABLE'
+
+  // 입주 때 "주방 없음"이었던 기록만 퇴거 때도 사진 없이 "주방 없음"으로 채울 수 있다(입주 화면과 같은 문구)
+  const noKitchen = async () => {
+    try {
+      await setStatus.mutateAsync({ code: 'KITCHEN', status: 'NOT_APPLICABLE' })
+      useUiStore.getState().showToast('주방 없음으로 채웠어요')
+    } catch (cause) {
+      useUiStore.getState().showToast(failureText(toApiFailure(cause)))
+    }
+  }
 
   const doConfirm = () => {
     setError(null)
@@ -117,10 +132,16 @@ export default function MoveOutPage() {
                   <span>
                     <span className="bj-nm" style={{ display: 'block' }}>{spaceName(space.spaceCode)}</span>
                     <span className="bj-pt" style={{ display: 'block' }}>
-                      {flaws.length > 0 ? `입주 때 ${flaws.map((photo) => defectLabelName(photo.label)).join(', ')}` : '입주 때 흠 없음'}
+                      {flaws.length > 0
+                        ? `입주 때 ${flaws.map((photo) => defectLabelName(photo.label)).join(', ')}`
+                        : space.spaceCode === 'KITCHEN' && noKitchenIn
+                          ? '입주 때 주방 없음'
+                          : '입주 때 흠 없음'}
                     </span>
                     <span className="bj-st">
-                      {space.filled ? (
+                      {kitchenNone(space) ? (
+                        <Chip tone="ok" icon="check">주방 없음</Chip>
+                      ) : space.filled ? (
                         <Chip tone="ok" icon="check">퇴거 사진 {space.photoCount}장</Chip>
                       ) : (
                         <Chip>입주 사진과 맞춰 찍기</Chip>
@@ -148,6 +169,11 @@ export default function MoveOutPage() {
           <Button icon="camera" onClick={() => navigate(`/moveout/shoot/${next.spaceCode}`)}>
             {spaceShortName(next.spaceCode)} 찍기
           </Button>
+          {next.spaceCode === 'KITCHEN' && noKitchenIn ? (
+            <Button variant="ghost" loading={setStatus.isPending} onClick={() => void noKitchen()}>
+              주방 없음
+            </Button>
+          ) : null}
         </Dock>
       ) : (
         <Dock hint={data.canConfirm ? '확정 뒤에는 고칠 수 없어요' : `아직 ${data.missingRequired.length}곳을 못 찍었어요`}>

@@ -6,6 +6,7 @@ import { toApiFailure } from '@/services/api/errors'
 import { useComparison, useCurrentRecord, useLandlordStatus } from '@/hooks/useTenantLate'
 import { failureText } from '@/lib/errorText'
 import { formatShortDate } from '@/lib/dates'
+import { kitchenAbsentAtMoveIn } from '@/lib/kitchen'
 import { moveInResponseView } from '@/lib/landlordResponse'
 import { defectLabelName, sortSpaces, spaceName, spaceShortName } from '@/lib/labels'
 import type { RecordSchemas } from '@/types/api'
@@ -134,8 +135,13 @@ export default function ComparePage() {
   }
 
   const pairsBySpace = comparison.data.pairs
+  // 입주·퇴거 모두 "주방 없음"이면 짝지을 사진이 없어 서버 목록에 주방이 빠진다. 탭은 남기고 없음으로 보여 준다
+  const kitchenNoneBoth =
+    kitchenAbsentAtMoveIn(record) &&
+    record?.spaces.find((space) => space.spaceCode === 'KITCHEN')?.status === 'NOT_APPLICABLE' &&
+    !pairsBySpace.some((pair) => pair.spaceCode === 'KITCHEN')
   const codes = sortSpaces(
-    Array.from(new Set(pairsBySpace.map((pair) => pair.spaceCode))).map((spaceCode) => ({ spaceCode })),
+    Array.from(new Set([...pairsBySpace.map((pair) => pair.spaceCode), ...(kitchenNoneBoth ? (['KITCHEN'] as const) : [])])).map((spaceCode) => ({ spaceCode })),
   ).map((item) => item.spaceCode)
   const current = codes.includes(spaceParam as never) ? (spaceParam as (typeof codes)[number]) : codes[0]
   const index = current ? codes.indexOf(current) : -1
@@ -153,6 +159,15 @@ export default function ComparePage() {
       {pairs.map((pair, i) => (
         <PairCard key={`${pair.shotType}-${i}`} pair={pair} />
       ))}
+      {current === 'KITCHEN' && pairs.length === 0 && kitchenNoneBoth ? (
+        <section className="bj-pair" aria-label="주방 비교">
+          <div className="bj-pair-hd">
+            <span>주방</span>
+            <Chip>입주·퇴거 모두 주방 없음</Chip>
+          </div>
+          <p className="bj-small bj-mt8">입주 때와 퇴거 때 모두 주방 없음으로 남겨서 비교할 사진이 없어요.</p>
+        </section>
+      ) : null}
       {current && record ? <LandlordResponseRow recordId={record.recordId} spaceCode={current} /> : null}
       {comparison.data.additions.length > 0 ? (
         <section className="bj-pair" aria-label="추가 기록">

@@ -9,6 +9,7 @@ import type { ProcessedPhoto } from '@/features/photo'
 import { usePhaseShots, type PhaseShot } from '@/hooks/tenant/usePhaseShots'
 import { useCurrentRecord, useOriginalUrl, useProgressBoard, useSetMoveOutSpaceStatus } from '@/hooks/useTenantLate'
 import { formatDateTime } from '@/lib/dates'
+import { kitchenAbsentAtMoveIn } from '@/lib/kitchen'
 import { failureText } from '@/lib/errorText'
 import { defectLabelName } from '@/lib/labels'
 import { toApiFailure } from '@/services/api/errors'
@@ -49,7 +50,8 @@ export default function OutShootPage() {
   const existing: PhaseShot[] = (board.data?.spaces.find((item) => item.spaceCode === space)?.photos ?? [])
     .filter((photo) => photo.phase === 'MOVE_OUT' && photo.hashMatch === 'MATCH')
     .map((photo) => ({ photoNo: photo.photoNo, spaceCode: space, shotType: photo.shotType, state: 'uploaded', thumbUrl: photo.thumbnail.url }))
-  return <OutShootBody key={space} recordId={record.recordId} code={space} moveIn={moveIn} existing={existing} />
+  const noKitchenAllowed = space === 'KITCHEN' && kitchenAbsentAtMoveIn(record)
+  return <OutShootBody key={space} recordId={record.recordId} code={space} moveIn={moveIn} existing={existing} noKitchenAllowed={noKitchenAllowed} />
 }
 
 function MoveInSheet({ photo, onClose }: { photo: Photo; onClose: () => void }) {
@@ -68,7 +70,7 @@ function MoveInSheet({ photo, onClose }: { photo: Photo; onClose: () => void }) 
   )
 }
 
-function OutShootBody({ recordId, code, moveIn, existing }: { recordId: string; code: SpaceCode; moveIn: Photo[]; existing: PhaseShot[] }) {
+function OutShootBody({ recordId, code, moveIn, existing, noKitchenAllowed }: { recordId: string; code: SpaceCode; moveIn: Photo[]; existing: PhaseShot[]; noKitchenAllowed: boolean }) {
   const navigate = useNavigate()
   const info = SPACE_INFO[code]
   const { shots, add, retry, remove, settled } = usePhaseShots({ recordId, phase: 'MOVE_OUT', initial: existing })
@@ -92,6 +94,21 @@ function OutShootBody({ recordId, code, moveIn, existing }: { recordId: string; 
     try {
       await setStatus.mutateAsync({ code, status: counted.some((shot) => shot.shotType === 'CLOSE') ? 'DEFECT' : 'NO_DEFECT' })
       useUiStore.getState().showToast(`${info.short} 퇴거 사진을 남겼어요`)
+      navigate('/moveout', { replace: true })
+    } catch (cause) {
+      setError(failureText(toApiFailure(cause)))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // 입주 때 "주방 없음"이었던 기록만: 입주 화면과 같은 문구·동작으로 퇴거 상태를 해당 없음으로 남긴다
+  const noKitchen = async () => {
+    setSaving(true)
+    setError(null)
+    try {
+      await setStatus.mutateAsync({ code, status: 'NOT_APPLICABLE' })
+      useUiStore.getState().showToast('주방 없음으로 채웠어요')
       navigate('/moveout', { replace: true })
     } catch (cause) {
       setError(failureText(toApiFailure(cause)))
@@ -125,6 +142,7 @@ function OutShootBody({ recordId, code, moveIn, existing }: { recordId: string; 
         onRetry={retry}
         onRetake={(photoNo) => void remove(photoNo)}
         onFinish={() => void finish()}
+        onNoKitchen={noKitchenAllowed && counted.length === 0 ? () => void noKitchen() : undefined}
       />
       {big ? <MoveInSheet photo={big} onClose={() => setBig(null)} /> : null}
     </>
@@ -149,6 +167,8 @@ interface OutCameraProps {
   onRetry: (photoNo: string) => void
   onRetake: (photoNo: string) => void
   onFinish: () => void
+  /** 입주 때 주방 없음이었고 아직 한 장도 안 찍었을 때만 */
+  onNoKitchen?: () => void
 }
 
 function OutCamera(props: OutCameraProps) {
@@ -171,6 +191,11 @@ function OutCamera(props: OutCameraProps) {
       </div>
       <CameraFinder shooter={shooter} tip={props.tip} />
       <div className="tc-camctl">
+        {props.onNoKitchen ? (
+          <button type="button" className="tc-nonechip" onClick={props.onNoKitchen} disabled={props.saving}>
+            주방 없음
+          </button>
+        ) : null}
         <div className="tc-kinds-static" aria-label="찍을 사진 종류">
           {props.kinds.map((kind) => (
             <span key={kind} aria-current={kind === props.current ? 'step' : undefined}>{kindText(kind)}</span>
