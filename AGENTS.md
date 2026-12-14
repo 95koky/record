@@ -360,4 +360,4 @@ status
 - ACCESS_MODE: HTTPS, WEB_PORT: 80·443, SSL_DOMAIN: 15-165-159-58.nip.io (사진 저장소 s3.15-165-159-58.nip.io)
 - PUBLIC_URL: https://15-165-159-58.nip.io
 - 사진 저장소: SeaweedFS(S3 호환, VM 안). AWS S3 미사용(VM만 지원)
-- 마지막 완료 Phase/Step: Phase 4 / Step 2 (VM 배포·HTTPS 전환·바깥 검증·결과서 완료, 2026-12-14. 카카오·실기기는 미확인)
+- 마지막 완료 Phase/Step: Done (2026-12-14. VM 배포·HTTPS·바깥 검증·결과서 완료. 카카오 로그인·실기기·Slack은 미확인)
