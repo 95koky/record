@@ -32,7 +32,7 @@
   <text x="92" y="84" text-anchor="end" font-size="11" fill="#555">10</text>
 
   <!-- 영역 이름 -->
-  <text x="178" y="285" text-anchor="middle" font-size="12" font-weight="bold">Bit Bets</text>
+  <text x="178" y="285" text-anchor="middle" font-size="12" font-weight="bold">Big Bets</text>
   <text x="178" y="301" text-anchor="middle" font-size="11">크게 걸어 볼 것</text>
   <text x="410" y="285" text-anchor="middle" font-size="12" font-weight="bold">No Brainers</text>
   <text x="410" y="301" text-anchor="middle" font-size="11">바로 할 것</text>

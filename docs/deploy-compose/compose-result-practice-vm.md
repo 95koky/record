@@ -1,5 +1,8 @@
 # Compose 배포 결과서 — 개인 실습 VM
 
+> **2026-12-15 VM 삭제함(사용자 보고).** 아래 주소·접속 방법은 더 이상 쓸 수 없음. 이 컴퓨터의 SSH 접속 설정(`Host 95koky`)과  
+> 서버 확인 기록(known_hosts)도 지움. 이 문서는 실습 기록으로만 남김
+
 > 팀 배포(bangjeung, `compose-result.md`)와 별개인 개인 실습용 두 번째 배포. 2026-12-14 수행.  
 > 팀 VM·AGENTS.md `### deploy-compose` 기록은 건드리지 않음
 
